@@ -1,0 +1,34 @@
+name: AI office housekeeping
+# Plain Python, no Claude usage. Times are UTC (Manila = UTC+8).
+on:
+  schedule:
+    - cron: "17 0-11 * * 1-6"   # gate: hourly, 8:17 AM to 7:17 PM Manila, Mon to Sat
+    - cron: "43 12 * * *"       # health: daily 8:43 PM Manila
+  workflow_dispatch:
+jobs:
+  gate:
+    if: github.event.schedule != '43 12 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/office_gate.py
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          FIRE_TOKEN_SALES: ${{ secrets.FIRE_TOKEN_SALES }}
+          FIRE_TOKEN_COPYWRITER: ${{ secrets.FIRE_TOKEN_COPYWRITER }}
+          FIRE_TOKEN_AD_SCRIPT_WRITER: ${{ secrets.FIRE_TOKEN_AD_SCRIPT_WRITER }}
+          FIRE_TOKEN_EDITOR: ${{ secrets.FIRE_TOKEN_EDITOR }}
+          FIRE_TOKEN_FIGMA_DESIGNER: ${{ secrets.FIRE_TOKEN_FIGMA_DESIGNER }}
+          FIRE_TOKEN_OUTREACH: ${{ secrets.FIRE_TOKEN_OUTREACH }}
+  health:
+    if: github.event.schedule == '43 12 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/office_health.py
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
