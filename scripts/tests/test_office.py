@@ -78,17 +78,18 @@ def test_secret_names():
 
 def test_health_start_dates_missed_shifts_and_budget():
     now = dt.datetime(2026, 12, 8, 12, 43, tzinfo=UTC)  # Tue Dec 8, 8:43 PM Manila
-    def ran(at):  # Manila shift time on Tue Dec 8, plus 3 minutes, as a UTC stamp
-        local = dt.datetime(2026, 12, 8, int(at[:2]), int(at[3:])) + dt.timedelta(minutes=3)
-        return (local - dt.timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:00.000Z")
-    runs = [run(a["name"], ran(s["at"]))
-            for a in CFG["agents"] for s in a["shifts"] if 2 in s["days"] and a["name"] != "Sales"]
+    local_now = dt.datetime(2026, 12, 8, 20, 43)
+    def stamp(start):  # shift start (Manila) plus 3 minutes, as a UTC stamp
+        return (start + dt.timedelta(minutes=3) - dt.timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:00.000Z")
+    # every shift that was due got a Run Log row, except Otto's
+    runs = [run(a["name"], stamp(st)) for a in CFG["agents"] if a["name"] != "Outreach"
+            for st in H.due_shifts(a, local_now)]
     runs.append(run("Figma designer", "2026-12-04T02:00:00.000Z", credits=600))
     acts = H.plan(CFG, roster(Ace="Planned", Edie="Planned"), runs, runs, set(), now)
     kinds = sorted((k, a["nick"]) for k, a, _, _ in acts)
-    assert kinds == [("budget", "Fig"), ("go_live", "Ace"), ("go_live", "Edie"), ("missed", "Rico")], kinds
+    assert kinds == [("budget", "Fig"), ("go_live", "Ace"), ("go_live", "Edie"), ("missed", "Otto")], kinds
     msg = [m for k, _, _, m in acts if k == "missed"][0]
-    assert msg == "Missed shift: Rico (Sales) Tue Dec 8, 9:07 AM", msg
+    assert msg == "Missed shift: Otto (Outreach) Tue Dec 8, 2:47 PM", msg
     # already logged today: not logged twice
     again = H.plan(CFG, roster(), runs, runs, {msg}, now)
     assert [k for k, *_ in again] == ["budget"], again
@@ -96,7 +97,7 @@ def test_health_start_dates_missed_shifts_and_budget():
 
 def test_health_date_only_rows_fall_back_to_created_time():
     now = dt.datetime(2026, 12, 2, 12, 43, tzinfo=UTC)  # Wed
-    r = run("Copywriter", "2026-12-02T03:40:00.000Z")
+    r = run("Copywriter", "2026-12-02T07:56:00.000Z")  # 3:56 PM Manila, just after her 3:53 PM shift
     r["Date"] = "2026-12-02"  # older rows have a date with no time
     acts = H.plan(CFG, roster(), [r], [r], set(), now)
     assert not any(k == "missed" and a["nick"] == "Cleo" for k, a, _, _ in acts)

@@ -4,15 +4,15 @@ Ten AI agents that run Viable Works' marketing in scheduled shifts and hand work
 
 | Agent | File | Shift (Manila) |
 |---|---|---|
-| Mara, Manager | .claude/agents/manager.md | Daily 7:41 AM |
-| Ivy, Inbox | .claude/agents/inbox.md | Daily 7:13 AM + 4:13 PM |
-| Rico, Sales | .claude/agents/sales.md | Daily 9:07 AM |
-| Cleo, Copywriter | .claude/agents/copywriter.md | Mon/Wed/Fri 11:23 AM |
+| Mara, Manager | .claude/agents/manager.md | Mon to Fri 12:17 PM (report before Belle starts at 1 PM) |
+| Ivy, Inbox | .claude/agents/inbox.md | Mon to Fri, 8:13 AM + 6:13 PM US Eastern (9:13 PM + 7:13 AM Manila) |
+| Rico, Sales | .claude/agents/sales.md | Mon/Wed/Fri 1:53 PM |
+| Cleo, Copywriter | .claude/agents/copywriter.md | Mon/Wed/Fri 3:53 PM |
 | Remy, Researcher | .claude/agents/researcher.md | Thu 1:19 PM |
-| Otto, Outreach | .claude/agents/outreach.md | Tue/Thu 10:29 AM |
-| Fig, Figma designer | .claude/agents/figma-designer.md | Wed/Fri 9:53 AM |
-| Sage, SEO/AEO | .claude/agents/seo-aeo.md | Mon/Fri 10:41 AM |
-| Ace, Ad script writer | .claude/agents/ad-script-writer.md | Tue/Thu 1:37 PM (from Dec 8) |
+| Otto, Outreach | .claude/agents/outreach.md | Tue/Thu 2:47 PM |
+| Fig, Figma designer | .claude/agents/figma-designer.md | Wed/Fri 2:23 PM |
+| Sage, SEO/AEO | .claude/agents/seo-aeo.md | Mon/Fri 3:17 PM |
+| Ace, Ad script writer | .claude/agents/ad-script-writer.md | Tue 1:37 PM (from Dec 8) |
 | Edie, Editor | .claude/agents/editor.md | Tue/Thu 3:07 PM (from Dec 8) |
 
 - Notion AI Office: https://app.notion.com/p/42939dee8f068127a84ada1203e6e136
