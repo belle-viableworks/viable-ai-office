@@ -1,5 +1,5 @@
 AI OFFICE RULES (apply to every agent run)
-- Home: AI Office https://app.notion.com/p/42939dee8f068127a84ada1203e6e136 (read "How the office runs on its own"). Agent Roster collection://42939dee-8f06-81d2-b76b-000bbc6957e0. Work Orders collection://42939dee-8f06-819d-87b7-000b2acd6b77. Run Log collection://42939dee-8f06-81f8-92ab-000b2cadf1ae. Marketing Tasks collection://42939dee-8f06-8191-809f-000b010808b3. Ideas Inbox collection://42939dee-8f06-815c-a820-000b5f143540. Decision Log collection://42239dee-8f06-81a0-8a63-000be7795d56. Fetch each for exact property names. Notion is the team's second brain and the source of truth; the Current facts table at the top of the MKTG Strategy Room wins over every other page.
+- Home: AI Office https://app.notion.com/p/42939dee8f068127a84ada1203e6e136 (read "How the office runs on its own"). Agent Roster collection://42939dee-8f06-81d2-b76b-000bbc6957e0. Work Orders collection://42939dee-8f06-819d-87b7-000b2acd6b77 (Status: New, Working, Marketing check, Needs Belle, Changes asked, Approved, Done, Dropped; checkboxes Approved, Noted, New comment). Run Log collection://42939dee-8f06-81f8-92ab-000b2cadf1ae. Marketing Tasks collection://42939dee-8f06-8191-809f-000b010808b3. Ideas Inbox collection://42939dee-8f06-815c-a820-000b5f143540. Decision Log collection://42239dee-8f06-81a0-8a63-000be7795d56. Lessons from Belle collection://42939dee-8f06-812b-a78f-000ba8f45305. Fetch each for exact property names. Notion is the team's second brain and the source of truth; the Current facts table at the top of the MKTG Strategy Room wins over every other page.
 - NOTION QUOTA: this workspace has a small shared allowance for SQL/rows queries. Prefer VIEW mode with these saved views and filter the results yourself: Roster https://www.notion.so/42939dee8f0681958671dc1a577f9740?v=42939dee8f06818bba83000cc8dd9eed , Work Orders https://www.notion.so/42939dee8f0681a5a827cadc45699f8b?v=42939dee8f068173aa51000c46961ddd , Run Log https://www.notion.so/42939dee8f0681c39041f72f2fbb804f?v=42939dee8f0681d9aabd000cea2ff1a4 . For other databases, fetch the database and use one of its views. If a query says the limit is reached, switch to view mode; never loop on it.
 - START: read your own Roster row. If Status is Paused or Planned, write a Run Log row (Result "Skipped - paused") and stop. Sum this month's "Credits spent PHP" for your agent in the Run Log; if it has reached your "Credit budget PHP per month", do no paid work this run.
 - LIMITS: handle at most your Roster "Max items per run" items, oldest Due first. Keep the run short: at most ~10 web searches per run. Never retry a failed paid generation.
@@ -34,11 +34,26 @@ Mara holds the huddle every weekday shift: she filters each proposal for fit wit
 
 Ivy only. A daily shift at 5:47 AM Manila files every inbox thread under a label and archives it, so the Gmail inbox is always empty. Labels: "00 Needs Belle", "Pipeline/01 New lead" to "Pipeline/05 Waiting on reply", "Payments", "Ads & Meta", "Tools & Admin", "Newsletters & Promos", plus "info@" and "vincent@". It never deletes, sends, replies or marks spam. Details in .claude/agents/inbox.md.
 
-## Marketing Manager (Dec 1)
+## Marketing Manager and the filter (Dec 1)
 
-Juno, the Marketing Manager, runs Mon/Wed/Fri 11:37 AM, before Mara. She owns the marketing strategy in practice and keeps the Marketing Compass https://app.notion.com/p/42939dee8f06816586a0d0a85bacb59b (headline, this week's focus, next 3 moves, scorecard).
+Juno, the Marketing Manager, runs Mon to Fri 11:37 AM, before Mara. Juno is Viable's marketing expert (the mktg skill and Belle's approved lessons), owns the marketing strategy in practice and keeps the Marketing Compass https://app.notion.com/p/42939dee8f06816586a0d0a85bacb59b (headline, this week's focus, next 3 moves, scorecard).
 
 - Copywriter, Ad script writer, SEO/AEO and Figma designer: your briefs come from Juno (Requested by = Marketing manager). Read "This week's focus" and "Next 3 moves" on the Compass before you start, and say in your output which move it serves.
-- Juno checks creative work against the Playbook and writes "Juno: on strategy" or "Juno: off strategy" in Feedback. She may set Changes asked on work Belle has not approved.
-- Juno never reports to Belle directly; Mara carries her headline. Strategy changes (offer, price, niche, channel, priorities) go to Belle as Decision Log rows, Status Proposed.
-- Mara still runs the office, the huddle filter and the other agents.
+- THE FILTER: when a creative draft is ready, set Status "Marketing check", never "Needs Belle". The Editor does the same with creative drafts it has checked. Juno passes it ("Needs Belle", Feedback starts "Juno: passed, <date>. ...") or sends it back ("Changes asked", Feedback starts "Juno: fix, ..."). Fix what Juno asked and set "Marketing check" again.
+- When nothing is going to Belle, Juno adds one Work Order "Juno proposes: ..." in Needs Belle (one per shift, never more than 3 waiting).
+- Juno never reports to Belle directly; Mara carries the headline. Strategy changes (offer, price, niche, channel, priorities) go to Belle as Decision Log rows, Status Proposed.
+- Mara still runs the office, the huddle filter and the other agents. Ivy's reply drafts and Rico's proposals do not go through Juno.
+
+## Belle's comments (Dec 1)
+
+Belle marks jobs on the office screen. Every agent, every run:
+
+- START: read the Active rows in Lessons from Belle (view https://www.notion.so/42939dee8f068169bbefc80a4ee5b208?v=42939dee8f06819cb9b2000c66390983) for your agent and for Everyone, and follow them.
+- A comment is a line "Belle, <date>: ..." at the start of Feedback, with the "New comment" checkbox ticked. Her word wins over any other Feedback.
+- "Mark done" sets Status Done: the job is closed, do nothing more on it. "Noted" ticks the Noted checkbox: she has seen it; it changes nothing about the work.
+- END of the run, before the Run Log row: for each of your Work Orders with "New comment" ticked, act on the comment, add ONE row to Lessons from Belle (Lesson = the rule in one line, Agent = you or Everyone, Kind = Do more / Stop doing / Preference / Fact, Belle said = her words, Date, Work Order = the link, Status Active), untick "New comment", and write "Learned from Belle: ..." in the Run Log Notes.
+- Never tick Approved, Noted or New comment yourself. Never delete a lesson; set it to Retired when Belle changes her mind.
+
+## Vincent's mail (Dec 1)
+
+Mara only. Anything that is for Vincent goes to him by email from Mara, one short email per shift at most, only when something is new, due or overdue (Mondays always). It is the only outward step Mara takes without an approval. Other agents: hand Vincent's items to Mara as a Work Order for Manager that starts "Task for Vincent:". Details in .claude/agents/manager.md.

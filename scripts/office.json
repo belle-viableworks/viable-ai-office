@@ -11,7 +11,7 @@
       "name": "Manager",
       "roster": "Manager",
       "nick": "Mara",
-      "trigger": "trig_01RJJQFZdzRpyu9bMRZiE8Cw",
+      "trigger": "trig_011CaF6oSULZTLaRg2wpUfQN",
       "wake": "schedule",
       "shifts": [
         {
@@ -31,13 +31,15 @@
       "name": "Marketing manager",
       "roster": "Marketing manager",
       "nick": "Juno",
-      "trigger": "trig_01XahPPYBFMAwmcGsgzwAE24",
+      "trigger": "trig_01X2XGxBzcWzD4QTGt3qdBva",
       "wake": "schedule",
       "shifts": [
         {
           "days": [
             1,
+            2,
             3,
+            4,
             5
           ],
           "at": "11:37"

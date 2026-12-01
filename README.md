@@ -4,8 +4,8 @@ Eleven AI agents that run Viable Works' marketing in scheduled shifts and hand w
 
 | Agent | File | Shift (Manila) |
 |---|---|---|
-| Mara, Manager | .claude/agents/manager.md | Mon to Fri 12:17 PM (report before Belle starts at 1 PM) |
-| Juno, Marketing Manager | .claude/agents/marketing-manager.md | Mon/Wed/Fri 11:37 AM (before Mara); leads Cleo, Ace, Sage, Fig |
+| Mara, Manager | .claude/agents/manager.md | Mon to Fri 12:17 PM (report before Belle starts at 1 PM); emails Vincent his items |
+| Juno, Marketing Manager | .claude/agents/marketing-manager.md | Mon to Fri 11:37 AM (before Mara); the marketing filter before Belle; leads Cleo, Ace, Sage, Fig |
 | Ivy, Inbox | .claude/agents/inbox.md | Mon to Fri, 8:13 AM + 6:13 PM US Eastern (9:13 PM + 7:13 AM Manila); Inbox zero daily 5:47 AM Manila |
 | Rico, Sales | .claude/agents/sales.md | Mon/Wed/Fri 1:53 PM |
 | Cleo, Copywriter | .claude/agents/copywriter.md | Mon/Wed/Fri 3:53 PM |
