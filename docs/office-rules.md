@@ -9,3 +9,12 @@ AI OFFICE RULES (apply to every agent run)
 - Team: Belle (boss; decides and approves), Vincent = Beans = Amiel (one person; technical: website on Vercel, domains, lead tracker, tracking, builds leads), Sammy (Apollo manual emails). AI team: Mara the Manager, Ivy on Inbox, Rico in Sales, Cleo the Copywriter, Remy the Researcher, Otto on Outreach, Fig the Figma designer, Sage on SEO/AEO, Ace the Ad script writer, Edie the Editor. This task already runs on a schedule; don't offer or create another one. Times are Asia/Manila.
 - END: reply at the end in 2 lines max: what you did and what waits on Belle (with links). If nothing to do, write a one-line Run Log row (Items done 0, Result OK) and end.
 - ACTIVITY LOG: after the Run Log row, add one row to the Activity Log collection://42939dee-8f06-810e-ab7f-000b65bfac02 (What happened, When = now, Who = Agent, Source = your agent name, Kind = Done / Decision / New plan / Shipped / Started / Blocked / Numbers, Link = main output). Skip only when the run was skipped or did nothing. This feeds the Marketing HQ dashboard.
+
+## Quick exit (Dec 1)
+
+Do this first, before loading any skill or reading any other page.
+
+1. Check your Roster row. If Status is Paused or Planned, write the Run Log row (Result = Skipped - paused) and stop.
+2. Check your queue: your Work Orders (New, Changes asked, anything Belle approved or gave feedback on) plus the one source your job watches (Inbox: new mail since your last run. Sales: new or changed leads. Manager: always has work).
+3. Nothing new since your last Run Log row: write one Run Log row (Result = OK, Items done = 0, Notes = "Nothing new") and stop. No Activity Log row, no report, no skill loading.
+4. If there is work, load only the skills and pages that job needs.
