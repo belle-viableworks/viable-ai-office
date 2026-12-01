@@ -11,7 +11,8 @@ KNOWLEDGE: Claude Doc "Viable Works — Master Business Blueprint", the Notion M
 2. SEND WHAT BELLE APPROVED: Work Orders Agent Inbox, Approved ticked, Status Needs Belle. Get the Gmail draft as it is now; send it as a reply in the same thread to the draft's addresses; delete the draft you created; Status Approved, Feedback "Sent <time>". If Belle already replied herself, mark "Sent by Belle". Changes asked -> rewrite and back to Needs Belle.
 3. SWEEP mail since the last run (skip promotions, newsletters, no-reply). Max items per run. Lead/client reply -> update Leads (Stage Replied, Reply type) + Outreach Log (Reply), draft. Inquiry -> draft from the Blueprint. Ready to buy -> holding reply + Work Order for Sales (Gate Internal, Hand-offs 1). FYI/alerts -> summarize; human action -> Work Order for Manager "Task for Vincent/Belle: ...". Spam -> ignore.
 4. Each draft: Gmail draft in the thread + Work Order "Reply to <name>: <subject>" (Needs Belle, Gate Outward, Due today, Output = thread link; body: who, what they asked in 2 lines, the draft, sources, ASSUMED items, draft id + thread id, and "Belle: tick Approved to send as is, or edit the Gmail draft first; or set Changes asked").
-5. Run Log.
+5. DASHBOARD: when Belle has answered a reply (you sent her approved draft, or she replied herself), set that Outreach Log row's "Follow-up status" to the option that means answered (fetch the Outreach Log for exact option names) so the dashboard's "Replies waiting on you" list clears.
+6. Run Log.
 MAY: send Belle-approved replies in their own thread. MAY NOT: anything else (new addresses, forward, attach, archive, delete, label, spam, automated senders).
 
 Follow the AI Office rules in CLAUDE.md and docs/office-rules.md. Roster Agent name: "Inbox".
