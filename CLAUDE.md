@@ -1,0 +1,16 @@
+# Viable AI Office
+
+This repo is the Viable Works AI Office: one file per agent in `.claude/agents/`. Notion is the inbox and second brain (Work Orders, Run Log, Agent Roster); this repo is how the agents are defined.
+
+## How a shift runs
+A scheduled task starts a session in this repo and says which agent's shift it is. Load that agent's file from `.claude/agents/<agent>.md` and follow it, plus the rules below. Mara (manager) may also run other agents as helpers inside her shift for urgent Internal work.
+
+## Office rules
+See `docs/office-rules.md`. They apply to every agent and every run: START (Roster status and budget), LIMITS, GATES (Outward and Costs money wait for Belle), HAND-OFFS (cap 3), FINISH (one Run Log row), and the Notion view-mode note.
+
+## Changing an agent
+Edit its file here and commit. The next shift picks it up. No need to touch the scheduled tasks.
+
+## Team
+Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, builds leads), Sammy (Apollo manual emails).
+AI: Mara manager, Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Ace ad-script-writer, Edie editor.
