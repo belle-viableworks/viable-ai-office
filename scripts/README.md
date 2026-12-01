@@ -14,7 +14,7 @@ Run by `.github/workflows/office.yml`. Both read `office.json` (agents, shift ti
 
 | Script | When | What it does |
 |---|---|---|
-| `office_gate.py` | Hourly, Mon to Sat, 8 AM to 7 PM Manila | The front desk. Looks at Work Orders. Wakes an agent only when it has a job waiting (New or Changes asked, plus approved replies for Inbox and drafts for Editor). Never wakes the same agent twice within 3 hours. Only touches agents marked `"wake": "on_demand"` in `office.json`. |
+| `office_gate.py` | Hourly, Mon to Sat, 8 AM to 7 PM Manila (schedule line is off in the workflow until the first agent is on-demand) | The front desk. Looks at Work Orders. Wakes an agent only when it has a job waiting (New or Changes asked, plus approved replies for Inbox and drafts for Editor). Never wakes the same agent twice within 3 hours. Only touches agents marked `"wake": "on_demand"` in `office.json`. |
 | `office_health.py` | Daily, 8:43 PM Manila | The watchdog. Flips Roster rows from Planned to Live on their start date, writes a "Missed shift" row to the Activity Log when a shift left no Run Log row, and flags any agent over its monthly credit budget (`--enforce` also pauses it). |
 
 Secrets to add in the repo's Actions settings:

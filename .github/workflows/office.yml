@@ -1,19 +1,27 @@
 name: AI office housekeeping
 # Plain Python, no Claude usage. Times are UTC (Manila = UTC+8).
+# Both jobs skip quietly until the NOTION_TOKEN secret is added.
 on:
   schedule:
-    - cron: "17 0-11 * * 1-6"   # gate: hourly, 8:17 AM to 7:17 PM Manila, Mon to Sat
     - cron: "43 12 * * *"       # health: daily 8:43 PM Manila
+    # Front desk. Turn this line on when the first agent in scripts/office.json is set to "on_demand":
+    # - cron: "17 0-11 * * 1-6" # gate: hourly, 8:17 AM to 7:17 PM Manila, Mon to Sat
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   gate:
-    if: github.event.schedule != '43 12 * * *'
+    if: github.event.schedule == '17 0-11 * * 1-6' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python scripts/office_gate.py
+      - name: Wake agents that have work
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "NOTION_TOKEN is not set yet. Skipping."; exit 0; fi
+          python scripts/office_gate.py
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           FIRE_TOKEN_SALES: ${{ secrets.FIRE_TOKEN_SALES }}
@@ -25,10 +33,14 @@ jobs:
   health:
     if: github.event.schedule == '43 12 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python scripts/office_health.py
+      - name: Start dates, missed shifts, budgets
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "NOTION_TOKEN is not set yet. Skipping."; exit 0; fi
+          python scripts/office_health.py
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
