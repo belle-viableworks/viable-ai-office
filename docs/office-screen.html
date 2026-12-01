@@ -216,6 +216,10 @@ textarea{min-height:90px;resize:vertical}
 .cform{display:flex;flex-direction:column;gap:8px} .cform textarea{min-height:70px}
 .meta.fb{white-space:pre-wrap;display:block;border-left:4px solid var(--line);padding-left:8px;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:min(92vw,420px);background:var(--ink);color:var(--bg);padding:10px 14px;font-size:13px;font-weight:600;box-shadow:4px 4px 0 var(--ok)}
+.item.rep .dot{font-family:var(--f-pix);font-size:9px;font-weight:400;letter-spacing:.05em;background:var(--warn);color:var(--panel);padding:2px 5px;margin-right:7px;vertical-align:2px}
+.item.rep .rd{font-family:var(--f-pix);font-size:9px;font-weight:400;letter-spacing:.05em;color:var(--ok);margin-left:8px;white-space:nowrap}
+.item.rep.read>summary{color:var(--muted)}
+.quickrow{align-items:stretch}
 /* talk to Mara */
 .btn.talk{align-self:flex-start}
 .drawer.chat{gap:10px}
@@ -369,6 +373,7 @@ const needsYou=w=>w.Status==="Needs Belle"&&!yes(w.Approved)&&!withJuno(w)&&!isN
 const isTodo=w=>(w.Status==="New"||w.Status==="Changes asked"||okWait(w))&&!isNoted(w);
 const isDoing=w=>(w.Status==="Working"||withJuno(w))&&!isNoted(w);
 const isDone=w=>w.Status==="Approved"||w.Status==="Done";
+const isRead=x=>yes(x.Read);
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e};
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:null;
@@ -481,9 +486,9 @@ function personEl(pl){
 function todayManila(){return manilaNow().date.toISOString().slice(0,10)}
 function reportsObj(){
   const nd=reports.filter(x=>x.Type!=="Weekly").length,nw=reports.filter(x=>x.Type==="Weekly").length;
-  const b=el("button","obj");b.type="button";b.style.left="14.6%";b.style.top="27.6%";b.setAttribute("aria-label","Mara's reports: "+nd+" daily, "+nw+" weekly");b.title="Mara's reports";
+  const b=el("button","obj");b.type="button";b.style.left="14.6%";b.style.top="27.6%";b.setAttribute("aria-label","Mara's reports: "+nd+" daily, "+nw+" weekly"+(reports.some(x=>!isRead(x))?", "+reports.filter(x=>!isRead(x)).length+" unread":""));b.title="Mara's reports";
   const f=el("span","folders");f.style.position="relative";f.append(el("span","fold",loaded.p?nd:"–"),el("span","fold w",loaded.p?nw:"–"));
-  if(reports[0]&&reports[0]["date:Date:start"]===todayManila())f.append(el("span","new","New"));
+  if(loaded.p&&reports[0]&&!isRead(reports[0]))f.append(el("span","new","New"));
   b.append(f,el("span","tagx","Reports"));b.addEventListener("click",()=>openAgent("Manager"));return b;
 }
 function boardObj(){
@@ -531,7 +536,7 @@ function renderBoard(){
 }
 function renderFloor(){
   const pls=placements();
-  const sig=JSON.stringify([pls.map(p=>[p.r.Agent,p.st,p.spot&&p.spot.k,nNeeds(p.r.Agent),nQueue(p.r.Agent),p.r["date:Start:start"]]),reports.length,reports[0]&&reports[0]["date:Date:start"],loaded.p,wos.map(w=>w.Status+(isNoted(w)?"n":"")+(yes(w.Approved)?"a":"")+(junoMark(w)?"j":"")).join(),junoLive()]);
+  const sig=JSON.stringify([pls.map(p=>[p.r.Agent,p.st,p.spot&&p.spot.k,nNeeds(p.r.Agent),nQueue(p.r.Agent),p.r["date:Start:start"]]),reports.length,reports[0]&&reports[0]["date:Date:start"],reports.filter(x=>!isRead(x)).length,loaded.p,wos.map(w=>w.Status+(isNoted(w)?"n":"")+(yes(w.Approved)?"a":"")+(junoMark(w)?"j":"")).join(),junoLive()]);
   if(sig!==lastSig){lastSig=sig;
     const pe=$("people");pe.replaceChildren(reportsObj(),boardObj(),...pls.map(personEl));
     const rank={needs:0,working:1,queued:2,idle:3,paused:4,planned:5};const roll=$("roll");roll.replaceChildren();
@@ -631,21 +636,29 @@ function paper(x){
     if(!m){c.append(el("p","aside",p));return}
     const k=/need/i.test(m[1])?"var(--warn)":/coming|next|tomorrow|plan|soon/i.test(m[1])?"var(--soon)":/done|finish|ship|win/i.test(m[1])?"var(--ok)":"var(--accent)";
     const sx=el("div","sx");sx.style.setProperty("--k",k);sx.append(el("h4",null,m[1]),el("p",null,m[2]));c.append(sx)});
-  const u=safeUrl(x.Link)||safeUrl(x.url);if(u){const a=el("a","btn","Open the full report");a.href=u;a.target="_blank";a.rel="noopener";c.append(a)}
+  const foot=el("div","actions"),fz=el("div");
+  if(mcp&&x.url){const rb=el("button",isRead(x)?"mb":"mb go",isRead(x)?"\u21A9 Mark unread":"\u2713 Mark as read");rb.type="button";rb.title=isRead(x)?"Show it as new again":"I've read it. Fold it away.";
+    rb.onclick=async()=>{rb.disabled=true;rb.textContent="Saving\u2026";try{await setReport(x,!isRead(x));redraw();flash(isRead(x)?"Marked as read. It's folded into the folders below.":"Marked unread.")}catch(e){rb.disabled=false;rb.textContent=isRead(x)?"\u21A9 Mark unread":"\u2713 Mark as read";fz.replaceChildren(el("div","err",errText(e,NOTION,"mark the report")))}};foot.append(rb)}
+  const u=safeUrl(x.Link)||safeUrl(x.url);if(u){const a=el("a","btn","Open the full report");a.href=u;a.target="_blank";a.rel="noopener";foot.append(a)}
+  if(foot.children.length)c.append(foot,fz);
   return c;
 }
+async function setReport(x,read){const v=read?"__YES__":"__NO__";await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(x),command:"update_properties",properties:{Read:v}});x.Read=v;renderFloor();refresh()}
 function reportBlock(x,big){
   if(big)return paper(x);
-  const d=el("details","item");d.append(el("summary",null,fmtDay(x["date:Date:start"])+" · "+(txt(x.Headline)||x.Report||"Update")));
+  const d=el("details","item rep"+(isRead(x)?" read":""));const sm=el("summary");if(!isRead(x))sm.append(el("span","dot","NEW"));sm.append(document.createTextNode(fmtDay(x["date:Date:start"])+" · "+(txt(x.Headline)||x.Report||"Update")));if(isRead(x))sm.append(el("span","rd","\u2713 read"));d.append(sm);
   d.addEventListener("toggle",()=>{if(d.open&&!d.querySelector(".paper"))d.append(paper(x))});return d;
 }
 
 function reportsSection(d){
-  d.append(el("h3",null,"Latest update"));
+  const unread=reports.filter(x=>!isRead(x));
+  d.append(el("h3",null,"Latest update"+(loaded.p&&reports.length&&isRead(reports[0])?" \u00B7 read":"")));
   if(!loaded.p){d.append(el("p","note",errs.p?"Can't read Mara's reports right now.":"Loading Mara's reports…"));return}
   if(!reports.length){d.append(el("p","note","No reports filed yet. Mara files one after every shift."));return}
-  d.append(reportBlock(reports[0],true));
-  d.append(el("h3",null,"Folders"));
+  if(isRead(reports[0])){d.append(reportBlock(reports[0],false));d.append(el("p","note","You're caught up. Tap the line to open it again."))}else d.append(reportBlock(reports[0],true));
+  d.append(el("h3",null,"Folders"+(unread.length?" \u00B7 "+unread.length+" unread":"")));
+  if(mcp&&unread.length>1){const ab=el("button","mb","\u2713 Mark all "+unread.length+" as read");ab.type="button";ab.style.alignSelf="flex-start";const az=el("div");
+    ab.onclick=async()=>{ab.disabled=true;let n=0;try{for(const x of unread.slice(0,25)){ab.textContent="Saving "+(++n)+" of "+Math.min(unread.length,25)+"\u2026";await setReport(x,true)}redraw();flash("All caught up.")}catch(e){redraw();showMsg(errText(e,NOTION,"mark the reports"))}};d.append(ab,az)}
   const tabs=el("div","tabs");tabs.setAttribute("role","tablist");const box=el("div");box.id="rep-box";
   const draw=()=>{box.replaceChildren();const l=reports.filter(x=>repTab==="Weekly"?x.Type==="Weekly":x.Type!=="Weekly");
     if(!l.length){box.append(el("p","note",repTab==="Weekly"?"No weekly reports yet. The first one lands Monday before 1 PM.":"No daily reports yet."));return}
@@ -670,7 +683,19 @@ function openAgent(name){
   openDrawer(d=>{
     const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
     head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
-    if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;d.append(tk);reportsSection(d)}
+    const top=el("div","actions quickrow"),tz=el("div");
+    if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk)}
+    if(SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"){
+      const b=el("button",isM?"btn":"btn primary","\u25B6 Start "+nick+"'s shift now");b.type="button";b.disabled=!canShift||!mcp;
+      if(!canShift)b.title="Starting shifts needs the Claude Code Remote connector";
+      b.onclick=()=>{if(tz.firstChild){tz.replaceChildren();return}const c=el("div","confirm");c.append(el("div",null,isM?"Mara runs one extra shift now: she moves the jobs along, emails Vincent if something is new for him, and files a fresh report here in a few minutes. It uses some of your Claude plan, like any chat.":"This runs one extra shift for "+nick+" now. It uses some of your Claude plan, like any chat."));
+        const go=el("button","btn primary","Yes, start it");go.type="button";const no=el("button","btn","Cancel");no.type="button";no.onclick=()=>tz.replaceChildren();
+        go.onclick=async()=>{go.disabled=true;go.textContent="Starting\u2026";try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r.Agent]});c.replaceChildren(el("div",null,"Started. A new thread for this shift appears in your Claude project in a minute or two, and this page updates as "+nick+" writes to Notion."))}
+          catch(e){c.replaceChildren(el("div",null,errText(e,CCR,"start the shift")))}};
+        const ar=el("div","actions");ar.append(go,no);c.append(ar);tz.append(c);go.focus()};top.append(b);
+    }
+    if(top.children.length)d.append(top,tz);
+    if(isM)reportsSection(d);
     const all=wos.filter(w=>w.Agent===woName(r.Agent));const mine=all.filter(w=>!isNoted(w));const noted=all.filter(w=>isNoted(w)&&w.Status!=="Dropped");const open=mine.filter(w=>OPEN.includes(w.Status)).sort((a,b)=>OPEN.indexOf(a.Status)-OPEN.indexOf(b.Status));const done=mine.filter(w=>!OPEN.includes(w.Status));
     d.append(el("h3",null,isM?"Mara's own jobs":nick+"'s jobs right now"));
     if(open.length){const l=el("ul","list");open.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(l)}
@@ -679,15 +704,6 @@ function openAgent(name){
     if(r.Agent==="Marketing manager"){const wj=wos.filter(w=>withJuno(w)&&!isNoted(w));d.append(el("h3",null,"Waiting for Juno's check ("+wj.length+")"));if(wj.length){const l=el("ul","list");wj.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(l)}else d.append(el("p","note","Nothing to check. When that happens Juno brings you a proposal instead."))}
     if(st!=="planned")quickJob(d,r);
     const acts=el("div","actions");const zone=el("div");
-    if(SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"){
-      const b=el("button","btn primary",isM?"Ask Mara for a fresh update":"Start a shift now");b.type="button";b.disabled=!canShift||!mcp;
-      if(!canShift)b.title="Starting shifts needs the Claude Code Remote connector";
-      b.onclick=()=>{zone.replaceChildren();const c=el("div","confirm");c.append(el("div",null,isM?"Mara runs one extra shift now and files a new report here in a few minutes. It uses some of your Claude plan, like any chat.":"This runs one extra "+r.Agent+" shift now. It uses some of your Claude plan, like any chat."));
-        const go=el("button","btn primary","Yes, start it");go.type="button";const no=el("button","btn","Cancel");no.type="button";no.onclick=()=>zone.replaceChildren();
-        go.onclick=async()=>{go.disabled=true;go.textContent="Starting…";try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r.Agent]});c.replaceChildren(el("div",null,"Started. A new thread for this shift appears in your Claude project in a minute or two, and this page updates as it writes to Notion."))}
-          catch(e){c.replaceChildren(el("div",null,errText(e,CCR,"start the shift")))}};
-        const ar=el("div","actions");ar.append(go,no);c.append(ar);zone.append(c)};acts.append(b);
-    }
     if(r.url&&(st!=="planned")){
       const p=el("button",st==="paused"?"btn primary":"btn warn",st==="paused"?"Resume "+nick:"Pause "+nick);p.type="button";p.disabled=!mcp;
       p.onclick=async()=>{p.disabled=true;const to=st==="paused"?"Live":"Paused";
