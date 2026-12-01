@@ -44,7 +44,33 @@ button{font:inherit;cursor:pointer}
 @keyframes blink{50%{opacity:.2}}
 .floor{position:relative;border:4px solid var(--wall);background-color:var(--floor);
   background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:48px 48px;
-  padding:56px 18px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
+  padding:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.zone{padding:14px 14px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;border-left:4px solid var(--wall)}
+.zone:first-of-type{border-left:0}
+.zone-h{display:flex;align-items:center;gap:8px;font-family:var(--f-pix);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.zone-h i{font-style:normal;color:#fff;padding:4px 8px}
+.zone-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;align-items:start}
+.zone[data-z="m"]{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.cabinet{position:absolute;left:24%;right:24%;top:6%;bottom:8%;background:#7d8a86;border:3px solid #48544f;display:flex;flex-direction:column;gap:4px;padding:5px;box-shadow:0 6px 0 var(--shadow)}
+.cabinet .dr{flex:1;background:#b7c1bd;border:2px solid #48544f;font-family:var(--f-pix);font-size:8px;color:#1f2a27;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.cabinet .dr b{font-size:13px;font-weight:400}
+.cabinet .dr::after{content:"";width:16px;height:3px;background:#48544f;margin-top:2px}
+.cab:hover .dr{background:#cfd8d4}
+.plant{position:absolute;left:38%;width:24%;bottom:14%;height:22%;background:#a8794d;border:3px solid #6b4a2d}
+.plant::before{content:"";position:absolute;left:-40%;right:-40%;bottom:100%;height:160%;background:radial-gradient(circle at 50% 60%,#3d9a5a 0 45%,transparent 46%),radial-gradient(circle at 22% 40%,#2f8a4a 0 30%,transparent 31%),radial-gradient(circle at 78% 40%,#2f8a4a 0 30%,transparent 31%)}
+.deco{pointer-events:none}
+.job{font-size:12px;color:var(--muted);line-height:1.2}
+.report{border:3px solid var(--accent);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.report .hl{font-family:var(--f-head);font-size:18px;font-weight:700;line-height:1.25;text-wrap:balance}
+.report .body,.item .body{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px}
+.tab{font-family:var(--f-pix);font-size:11px;padding:8px 12px 6px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);background:var(--panel);color:var(--ink)}
+.tab:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+details.item summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:16px}
+details.about summary{cursor:pointer;font-family:var(--f-pix);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.quick{display:flex;flex-direction:column;gap:8px;border:2px solid var(--line);padding:10px}
+.quick textarea{min-height:64px}
 .wallbar{position:absolute;left:0;right:0;top:0;height:40px;background:var(--wall);display:flex;align-items:center;gap:14px;padding:0 14px;overflow:hidden}
 .win{width:70px;height:22px;border:3px solid var(--line);background:linear-gradient(var(--screen),transparent);opacity:.6}
 .board{margin-left:auto;font-family:var(--f-pix);font-size:10px;color:var(--muted);white-space:nowrap}
@@ -68,7 +94,7 @@ button{font:inherit;cursor:pointer}
 .bubble{position:absolute;left:50%;top:-2%;transform:translateX(-50%);font-family:var(--f-pix);font-size:9px;padding:4px 6px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);white-space:nowrap}
 .bubble.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
 .bubble.zz{border-color:var(--line);color:var(--muted)}
-.name{font-family:var(--f-pix);font-size:12px}
+.name{font-family:var(--f-pix);font-size:14px}
 .role{font-size:12px;color:var(--muted);line-height:1.3;max-width:20ch}
 .pill{display:inline-block;font-family:var(--f-pix);font-size:9px;padding:2px 6px;border:2px solid currentColor}
 .s-working{color:var(--accent)} .s-needs{color:var(--warn)} .s-idle{color:var(--idle)} .s-queued{color:var(--ink)} .s-paused{color:var(--warn)} .s-planned{color:var(--idle)}
@@ -80,7 +106,8 @@ button{font:inherit;cursor:pointer}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:4px solid var(--ink);z-index:21;overflow-y:auto;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 18px;display:flex;flex-direction:column;gap:14px}
 @media (max-width:640px){.drawer{top:auto;left:0;width:100%;max-height:85%;border-left:0;border-top:4px solid var(--ink);padding-left:max(18px,env(safe-area-inset-left,0px))}
-  .floor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@media (max-width:820px){.floor{grid-template-columns:minmax(0,1fr)}.zone{border-left:0;border-top:4px solid var(--wall)}.zone:first-of-type{border-top:0}}
 .drawer h2{font-family:var(--f-head);font-size:20px;margin:0;text-wrap:balance}
 .drawer h3{font-family:var(--f-pix);font-size:11px;font-weight:400;letter-spacing:.06em;margin:6px 0 0;color:var(--muted);text-transform:uppercase}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -161,7 +188,7 @@ button.tile{cursor:pointer}
   <button class="needs calm" id="needs" type="button" hidden><span class="dot"></span></button>
   <div id="msg" hidden></div>
 
-  <div class="sec-t">The floor · tap a desk</div>
+  <div class="sec-t">The floor · tap anyone to see their jobs · tap Mara for her report</div>
   <section class="floor" id="floor" aria-label="Office floor">
     <div class="wallbar"><span class="win"></span><span class="win"></span><span class="win"></span><span class="board" id="board">AI OFFICE · MANILA</span></div>
   </section>
@@ -190,6 +217,10 @@ const V_ROSTER="https://www.notion.so/42939dee8f0681958671dc1a577f9740?v=42939de
 const V_WO="https://www.notion.so/42939dee8f0681a5a827cadc45699f8b?v=42939dee8f068173aa51000c46961ddd";
 const V_RUNS="https://www.notion.so/42939dee8f0681c39041f72f2fbb804f?v=42939dee8f0681d9aabd000cea2ff1a4";
 const WO_DS="42939dee-8f06-819d-87b7-000b2acd6b77";
+const V_REPORTS="https://www.notion.so/42939dee8f068138936dc149473edc3d?v=42939dee8f068100bac7000c258c5eff";
+const ZONES=[{id:"m",label:"Manager's office",color:"#0f7b6c",who:["Manager","Inbox","Sales"]},{id:"c",label:"Creatives",color:"#b8431d",who:["Copywriter","Figma designer","Ad script writer","Editor"]},{id:"t",label:"Technical",color:"#3b5fc0",who:["Researcher","Outreach","SEO/AEO specialist"]}];
+const zoneOf=a=>(ZONES.find(z=>z.who.includes(a))||ZONES[2]).id;
+const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
 const SHIFTS={"Manager":"trig_01DYE5dw6XqGwHDVL9j9jZdW","Inbox":"trig_01BQeuEXLt1zk8icEonAYUma","Sales":"trig_01PyooMDeZkSao9UMpdTiQ8Z","Copywriter":"trig_018eYwADr3pLBJeFseWM6i9f","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_017eusg3jyWHpAMdH2PhLLaK","Figma designer":"trig_014ekXSBEi7qBpsoLNc4MAnr","SEO/AEO specialist":"trig_01WovNyNFPq2wo4FFf8s7mMm","Ad script writer":"trig_01R24KH4pFSSq4RjUEtQjn91","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
 const NICK={Manager:"Mara",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie"};
@@ -210,7 +241,7 @@ const LOOKS={Manager:["#2b2b2b","#0f7b6c"],Inbox:["#5a2d1a","#2f7fbf"],Sales:["#
  "Ad script writer":["#3a2a1a","#c23b7a"],"Figma designer":["#e0b04a","#7a4fd1"],"SEO/AEO specialist":["#4a3020","#c99a1e"],Editor:["#777","#4a5a56"]};
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 
-let roster=BASE.slice(), wos=[], runs=[], mcp=null, canShift=false, loaded={r:false,w:false,l:false}, errs={};
+let roster=BASE.slice(), wos=[], runs=[], reports=[], repTab="Daily", mcp=null, canShift=false, loaded={r:false,w:false,l:false,p:false}, errs={};
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e};
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:null;
@@ -264,26 +295,42 @@ function renderMove(){
     const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(o){const a=el("a","btn primary","Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}c.append(go);cards.append(c)});
   if(needs.length>6){const b=el("button","btn","See all "+needs.length);b.type="button";b.onclick=openNeeds;cards.append(b)}
 }
+function deskEl(r){
+  const st=stateOf(r);
+  const d=el("button","desk");d.type="button";d.dataset.s=st;d.dataset.state=st==="working"?"working":st==="paused"?"paused":st==="planned"?"planned":"idle";
+  d.append(el("span","ring"));
+  d.setAttribute("aria-label",(NICK[r.Agent]?NICK[r.Agent]+", ":"")+r.Agent+", "+LABEL[st]);
+  const sc=el("div","scene");sc.append(el("div","glow"),el("div","top"));
+  const mon=el("div","mon");mon.append(el("i"));sc.append(mon,el("div","lampx"),sprite(r.Agent));
+  if(st==="planned")sc.append(el("div","sign","Starts "+(fmtDate(r["date:Start:start"])||"later")));
+  if(st==="paused")sc.append(el("div","sign","Paused"));
+  if(st==="needs"){const n=wos.filter(w=>w.Agent===woName(r.Agent)&&w.Status==="Needs Belle").length;sc.append(el("div","bubble warn",n+" need"+(n>1?"":"s")+" you"))}
+  else if(st==="working")sc.append(el("div","bubble","typing…"));
+  else if(st==="queued")sc.append(el("div","bubble","job waiting"));
+  else if(st==="idle")sc.append(el("div","bubble zz","z z"));
+  d.append(sc,el("div","name",NICK[r.Agent]||r.Agent),el("div","job",NICK[r.Agent]?r.Agent:""),el("span","badge s-"+st,LABEL[st]));
+  const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);if(ns!=null)d.append(el("div","next",fmtIn(ns)));
+  d.addEventListener("click",()=>openAgent(r.Agent));return d;
+}
+function todayManila(){return manilaNow().date.toISOString().slice(0,10)}
+function cabinetEl(){
+  const nd=reports.filter(x=>x.Type!=="Weekly").length,nw=reports.filter(x=>x.Type==="Weekly").length;
+  const d=el("button","desk cab");d.type="button";d.dataset.state="idle";d.setAttribute("aria-label","Mara's reports: "+nd+" daily, "+nw+" weekly");
+  const sc=el("div","scene");const c=el("div","cabinet");
+  [["Daily",nd],["Weekly",nw]].forEach(([l,n])=>{const dr=el("div","dr");dr.append(el("span",null,l),el("b",null,loaded.p?n:"–"));c.append(dr)});sc.append(c);
+  const fresh=reports[0]&&reports[0]["date:Date:start"]===todayManila();
+  d.append(sc,el("div","name","Reports"),el("div","job","Mara's folders"),el("span","badge "+(fresh?"s-working":"s-idle"),fresh?"New today":reports[0]?"Latest "+fmtDate(reports[0]["date:Date:start"]):"No reports yet"));
+  d.addEventListener("click",()=>openAgent("Manager"));return d;
+}
 function renderFloor(){
-  const floor=$("floor");[...floor.querySelectorAll(".desk")].forEach(n=>n.remove());
-  roster.slice().sort((a,b)=>(a.Order||99)-(b.Order||99)).forEach(r=>{
-    const st=stateOf(r);
-    const d=el("button","desk");d.type="button";d.dataset.s=st;d.dataset.state=st==="working"?"working":st==="paused"?"paused":st==="planned"?"planned":"idle";
-    d.append(el("span","ring"));
-    d.setAttribute("aria-label",(NICK[r.Agent]?NICK[r.Agent]+", ":"")+r.Agent+", "+LABEL[st]);
-    const sc=el("div","scene");sc.append(el("div","glow"),el("div","top"));
-    const mon=el("div","mon");mon.append(el("i"));sc.append(mon,el("div","lampx"),sprite(r.Agent));
-    if(st==="planned")sc.append(el("div","sign","Starts "+(fmtDate(r["date:Start:start"])||"later")));
-    if(st==="paused")sc.append(el("div","sign","Paused"));
-    if(st==="needs"){const n=wos.filter(w=>w.Agent===woName(r.Agent)&&w.Status==="Needs Belle").length;sc.append(el("div","bubble warn",n+" need"+(n>1?"":"s")+" you"))}
-    else if(st==="working")sc.append(el("div","bubble","typing…"));
-    else if(st==="queued")sc.append(el("div","bubble","job waiting"));
-    else if(st==="idle")sc.append(el("div","bubble zz","z z"));
-    const badge=el("span","badge s-"+st,LABEL[st]);
-    d.append(sc,el("div","name",(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent),badge,el("div","role",r.Owns||""));
-    const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);if(ns!=null)d.append(el("div","next",fmtIn(ns)));
-    d.addEventListener("click",()=>openAgent(r.Agent));
-    floor.append(d);
+  const floor=$("floor");[...floor.querySelectorAll(".zone")].forEach(n=>n.remove());
+  ZONES.forEach(z=>{
+    const zn=el("div","zone");zn.dataset.z=z.id;const h=el("div","zone-h");const tag=el("i",null,z.label);tag.style.background=z.color;h.append(tag);
+    const g=el("div","zone-g");
+    const mine=roster.filter(r=>zoneOf(r.Agent)===z.id).sort((a,b)=>(z.who.indexOf(a.Agent)+99)%99-(z.who.indexOf(b.Agent)+99)%99||(a.Order||99)-(b.Order||99));
+    mine.forEach((r,i)=>{g.append(deskEl(r));if(z.id==="m"&&i===0)g.append(cabinetEl())});
+    if(mine.length%2===1&&z.id!=="m"){const p=el("div","desk deco");const sc=el("div","scene");sc.append(el("div","plant"));p.append(sc);p.setAttribute("aria-hidden","true");g.append(p)}
+    zn.append(h,g);floor.append(zn);
   });
   const n=(f)=>wos.filter(f).length;
   const setN=(id,v)=>{const e=$(id);e.textContent=loaded.w||id==="c-runs"?String(v):"–";e.parentElement.classList.toggle("t-zero",loaded.w&&v===0&&id!=="c-needs")};
@@ -320,37 +367,75 @@ function openNeeds(){
 }
 $("needs").addEventListener("click",openNeeds);
 
+const OPEN=["Working","Needs Belle","Changes asked","New"];
+function reportBlock(x,big){
+  if(big){const c=el("div","report");c.append(el("div","who",(x.Type||"Daily")+" · "+fmtDate(x["date:Date:start"])+(x["Needs you"]?" · "+x["Needs you"]+" need"+(x["Needs you"]>1?"":"s")+" you":"")),el("div","hl",txt(x.Headline)||x.Report||"Update"));
+    if(x.Summary)c.append(el("div","body",txt(x.Summary)));const u=safeUrl(x.Link)||safeUrl(x.url);if(u){const a=el("a",null,"Open the full report");a.href=u;a.target="_blank";a.rel="noopener";c.append(a)}return c}
+  const d=el("details","item");d.append(el("summary",null,fmtDate(x["date:Date:start"])+" · "+(txt(x.Headline)||x.Report||"Update")));
+  if(x.Summary)d.append(el("div","body",txt(x.Summary)));const u=safeUrl(x.Link)||safeUrl(x.url);if(u){const a=el("a",null,"Open the full report");a.href=u;a.target="_blank";a.rel="noopener";d.append(a)}return d;
+}
+function reportsSection(d){
+  d.append(el("h3",null,"Latest update"));
+  if(!loaded.p){d.append(el("p","note",errs.p?"Can't read Mara's reports right now.":"Loading Mara's reports…"));return}
+  if(!reports.length){d.append(el("p","note","No reports filed yet. Mara files one after every shift."));return}
+  d.append(reportBlock(reports[0],true));
+  d.append(el("h3",null,"Folders"));
+  const tabs=el("div","tabs");tabs.setAttribute("role","tablist");const box=el("div");
+  const draw=()=>{box.replaceChildren();const l=reports.filter(x=>repTab==="Weekly"?x.Type==="Weekly":x.Type!=="Weekly");
+    if(!l.length){box.append(el("p","note",repTab==="Weekly"?"No weekly reports yet. The first one lands Monday morning.":"No daily reports yet."));return}
+    const ul=el("div","list");l.slice(0,30).forEach(x=>ul.append(reportBlock(x,false)));box.append(ul)};
+  ["Daily","Weekly"].forEach(t=>{const n=reports.filter(x=>t==="Weekly"?x.Type==="Weekly":x.Type!=="Weekly").length;const b=el("button","tab",t+" ("+n+")");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(repTab===t));
+    b.onclick=()=>{repTab=t;[...tabs.children].forEach(c=>c.setAttribute("aria-selected",String(c===b)));draw()};tabs.append(b)});
+  d.append(tabs,box);draw();
+}
+function quickJob(d,r){
+  const f=el("form","quick");const ta=el("textarea");ta.required=true;ta.maxLength=1800;ta.placeholder="Give "+(NICK[r.Agent]||r.Agent)+" a job, in plain words";ta.setAttribute("aria-label","New job for "+(NICK[r.Agent]||r.Agent));
+  const row=el("div","actions");const sb=el("button","btn primary","Give job");sb.type="submit";sb.disabled=!mcp;const more=el("button","btn","More options");more.type="button";more.onclick=()=>openNewJob(r.Agent);row.append(sb,more);
+  const out=el("div");f.append(ta,row,out);
+  f.addEventListener("submit",async e=>{e.preventDefault();if(!ta.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
+    const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
+    try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":ta.value.trim().slice(0,1800),"Agent":woName(r.Agent),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
+      ta.value="";out.replaceChildren(el("p","note","Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
+    catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Give job"}});
+  d.append(f);
+}
 function openAgent(name){
-  const r=roster.find(x=>x.Agent===name)||{Agent:name};const st=stateOf(r);
+  const r=roster.find(x=>x.Agent===name)||{Agent:name};const st=stateOf(r);const nick=NICK[r.Agent]||r.Agent;const isM=r.Agent==="Manager";
   openDrawer(d=>{
-    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,LABEL[st]+(r.Schedule?" · "+r.Schedule:""));
-    const kv=el("dl","kv");[["Owns",r.Owns],["Skills",r.Skills],["Tools",r.Tools],["Never without you",r["Never without Belle"]],
-      ["Max jobs per run",r["Max items per run"]],["Runs per week",r["Runs per week"]],["Credit budget",r["Credit budget PHP per month"]!=null?"₱"+r["Credit budget PHP per month"]+" a month":null]]
-      .forEach(([k,v])=>{if(v==null||v==="")return;kv.append(el("dt",null,k),el("dd",null,v))});d.append(kv);
+    const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
+    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
+    if(isM)reportsSection(d);
+    const mine=wos.filter(w=>w.Agent===woName(r.Agent));const open=mine.filter(w=>OPEN.includes(w.Status)).sort((a,b)=>OPEN.indexOf(a.Status)-OPEN.indexOf(b.Status));const done=mine.filter(w=>!OPEN.includes(w.Status));
+    d.append(el("h3",null,isM?"Mara's own jobs":nick+"'s jobs right now"));
+    if(open.length){const l=el("ul","list");open.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(l)}
+    else d.append(el("p","note",!loaded.w?"Loading jobs…":st==="planned"?nick+" hasn't started yet.":"Nothing on "+nick+"'s desk. Give a job below."));
+    if(st!=="planned")quickJob(d,r);
     const acts=el("div","actions");const zone=el("div");
     if(SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"){
-      const b=el("button","btn primary","Start a shift now");b.type="button";b.disabled=!canShift||!mcp;
+      const b=el("button","btn primary",isM?"Ask Mara for a fresh update":"Start a shift now");b.type="button";b.disabled=!canShift||!mcp;
       if(!canShift)b.title="Starting shifts needs the Claude Code Remote connector";
-      b.onclick=()=>{zone.replaceChildren();const c=el("div","confirm");c.append(el("div",null,"This runs one extra "+r.Agent+" shift now. It uses some of your Claude plan, like any chat."));
+      b.onclick=()=>{zone.replaceChildren();const c=el("div","confirm");c.append(el("div",null,isM?"Mara runs one extra shift now and files a new report here in a few minutes. It uses some of your Claude plan, like any chat.":"This runs one extra "+r.Agent+" shift now. It uses some of your Claude plan, like any chat."));
         const go=el("button","btn primary","Yes, start it");go.type="button";const no=el("button","btn","Cancel");no.type="button";no.onclick=()=>zone.replaceChildren();
         go.onclick=async()=>{go.disabled=true;go.textContent="Starting…";try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r.Agent]});c.replaceChildren(el("div",null,"Started. A new thread for this shift appears in your Claude project in a minute or two, and this page updates as it writes to Notion."))}
           catch(e){c.replaceChildren(el("div",null,errText(e,CCR,"start the shift")))}};
         const ar=el("div","actions");ar.append(go,no);c.append(ar);zone.append(c)};acts.append(b);
     }
     if(r.url&&(st!=="planned")){
-      const p=el("button",st==="paused"?"btn primary":"btn warn",st==="paused"?"Resume agent":"Pause agent");p.type="button";p.disabled=!mcp;
+      const p=el("button",st==="paused"?"btn primary":"btn warn",st==="paused"?"Resume "+nick:"Pause "+nick);p.type="button";p.disabled=!mcp;
       p.onclick=async()=>{p.disabled=true;const to=st==="paused"?"Live":"Paused";
         try{await mcp.callTool(NOTION,"notion-update-page",{page_id:r.url.split("/").pop().split("?")[0],command:"update_properties",properties:{Status:to}});r.Status=to;renderFloor();refresh();closeDrawer()}
         catch(e){zone.replaceChildren(el("div","err",errText(e,NOTION,"change the agent")));p.disabled=false}};acts.append(p);
     }
-    const nj=el("button","btn","Give "+r.Agent+" a job");nj.type="button";nj.onclick=()=>openNewJob(r.Agent);if(st!=="planned")acts.append(nj);
     d.append(acts,zone);
-    d.append(el("h3",null,"Jobs"));const mine=wos.filter(w=>w.Agent===woName(r.Agent));const l=el("ul","list");
-    mine.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(mine.length?l:el("p","note","No jobs yet."));
-    d.append(el("h3",null,"Recent shifts"));const rr=runs.filter(x=>x.Agent===woName(r.Agent)||x.Agent===r.Agent).slice(0,5);const rl=el("ul","list");
-    rr.forEach(x=>{const li=el("li","item");li.append(el("div",null,(x.Run||"Shift")+" · "+(x.Result||"")));const m=el("div","meta");m.append(el("span",null,"Jobs done "+(x["Items done"]??0)),el("span",null,"Handed off "+(x["Handed off"]??0)),el("span",null,"Spent ₱"+(x["Credits spent PHP"]??0)));li.append(m);if(x.Notes)li.append(el("div","meta",x.Notes));rl.append(li)});
-    d.append(rr.length?rl:el("p","note","No shifts logged yet."));
-    if(r.url){const a=el("a",null,"Open this agent in Notion");const u=safeUrl(r.url);if(u){a.href=u;a.target="_blank";a.rel="noopener";d.append(a)}}
+    if(done.length){const dd=el("details","about");dd.append(el("summary",null,"Finished jobs ("+done.length+")"));const l=el("ul","list");l.style.marginTop="8px";done.slice(0,12).forEach(w=>l.append(woItem(w)));dd.append(l);d.append(dd)}
+    const rr=runs.filter(x=>x.Agent===woName(r.Agent)||x.Agent===r.Agent).slice(0,5);
+    if(rr.length){const dd=el("details","about");dd.append(el("summary",null,"Recent shifts ("+rr.length+")"));const rl=el("ul","list");rl.style.marginTop="8px";
+      rr.forEach(x=>{const li=el("li","item");li.append(el("div",null,(x.Run||"Shift")+" · "+(x.Result||"")));const m=el("div","meta");m.append(el("span",null,"Jobs done "+(x["Items done"]??0)),el("span",null,"Handed off "+(x["Handed off"]??0)),el("span",null,"Spent ₱"+(x["Credits spent PHP"]??0)));li.append(m);if(x.Notes)li.append(el("div","meta",txt(x.Notes)));rl.append(li)});dd.append(rl);d.append(dd)}
+    const ab=el("details","about");ab.append(el("summary",null,"About "+nick));const kv=el("dl","kv");kv.style.marginTop="8px";
+    [["Owns",r.Owns],["Schedule",r.Schedule],["Skills",r.Skills],["Tools",r.Tools],["Never without you",r["Never without Belle"]],["Max jobs per run",r["Max items per run"]],["Runs per week",r["Runs per week"]],["Credit budget",r["Credit budget PHP per month"]!=null?"₱"+r["Credit budget PHP per month"]+" a month":null]]
+      .forEach(([k,v])=>{if(v==null||v==="")return;kv.append(el("dt",null,k),el("dd",null,v))});ab.append(kv);
+    const u=safeUrl(r.url);if(u){const a=el("a",null,"Open in Notion");a.href=u;a.target="_blank";a.rel="noopener";ab.append(a)}
+    d.append(ab);
   });
 }
 
@@ -392,7 +477,7 @@ function rows(ev){const p=ev.result&&ev.result.payload;return p&&Array.isArray(p
 function watch(view,key,apply){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("fresh").textContent="Updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+". Agents work in shifts, so this shows what they've written to Notion. Refreshes every minute.";}}
-    else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[]}
+    else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
       showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:60000});
@@ -406,6 +491,7 @@ renderWeek();renderFloor();setInterval(()=>{renderWeek();renderFloor()},60000);
   try{const lt=await mcp.listTools();const s=(lt.servers||[]).find(x=>x.server===CCR);canShift=!!(s&&(s.tools||[]).some(t=>t.name==="fire_trigger"))||!!(s&&s.authStatus==="unknown")}catch(e){canShift=false}
   watch(V_ROSTER,"r",r=>{if(r.length)roster=r});
   watch(V_WO,"w",r=>{wos=r.slice().sort((a,b)=>String(b.Created||b.createdTime||"").localeCompare(String(a.Created||a.createdTime||"")))});
+  watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_RUNS,"l",r=>{runs=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
 })();
 })();
