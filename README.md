@@ -5,7 +5,7 @@ Ten AI agents that run Viable Works' marketing in scheduled shifts and hand work
 | Agent | File | Shift (Manila) |
 |---|---|---|
 | Mara, Manager | .claude/agents/manager.md | Mon to Fri 12:17 PM (report before Belle starts at 1 PM) |
-| Ivy, Inbox | .claude/agents/inbox.md | Mon to Fri, 8:13 AM + 6:13 PM US Eastern (9:13 PM + 7:13 AM Manila) |
+| Ivy, Inbox | .claude/agents/inbox.md | Mon to Fri, 8:13 AM + 6:13 PM US Eastern (9:13 PM + 7:13 AM Manila); Inbox zero daily 5:47 AM Manila |
 | Rico, Sales | .claude/agents/sales.md | Mon/Wed/Fri 1:53 PM |
 | Cleo, Copywriter | .claude/agents/copywriter.md | Mon/Wed/Fri 3:53 PM |
 | Remy, Researcher | .claude/agents/researcher.md | Thu 1:19 PM |

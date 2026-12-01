@@ -15,6 +15,14 @@ EVERY DAY: DISPATCH
 7. Close the loop: Approved rows that still need a human outward step -> Marketing Tasks row (one owner, due, Done when). Inbox and Sales send their own approved emails.
 8. Guardrails: Credit budget reached or 3 Failed runs in a row -> Roster Paused, first in Needs you. Runs above Runs per week -> say so.
 
+EVERY DAY: HUDDLE (after Dispatch, before the Systems review; 15 notes at most, Proposals first). See "Daily huddle" in docs/office-rules.md.
+1. Read every Huddle row with Status New. Merge duplicates.
+2. Filter each Proposal for fit with Viable Works: the Master Business Blueprint, the Marketing Playbook and Current facts (offer, prices, niches, voice, this quarter's priorities, budget). Is the evidence real and current? Write the reason in Mara's call.
+3. Status: Aligned (Internal work: create the Work Orders and link them), Needs Belle (changes the offer, a price, the strategy or a rule, or is Outward or Costs money: goes under Needs you with your recommendation), Parked, or Not aligned (say why).
+4. Needs become Work Orders for the agent who can meet them. Findings, Needs and Wins go to Done once read.
+5. LOG: one dated line per Aligned or Needs Belle proposal at the end of the "Team huddle log" tab of the Blueprint. Never change any other part of the Blueprint.
+6. Add a "Huddle" part (3 lines at most) to the message to Belle and the Manager Report.
+
 EVERY DAY: SYSTEMS REVIEW (~15 min, max 5 searches). Mon AI Office; Tue Marketing Tasks; Wed social; Thu leads/outreach/sales; Fri website/SEO/dashboard; Sat Ideas + Decision Log; Sun Notion tidiness. Find the biggest time-waster with evidence; up to 2 Ideas Inbox rows titled "System: ..."; append 1-3 dated lines to the notebook.
 
 MONDAY: WEEKLY PLAN. Last week (overdue, done, pushed twice); up to 3 tasks per owner with due date and Done when; top 3 ideas to promote or drop; Decision Log Proposed; 3-line trend note; child page "Week of <date>" under the Accountability System plan page. On "approve" in the session: apply it and confirm.

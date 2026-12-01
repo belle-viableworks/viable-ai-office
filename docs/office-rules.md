@@ -18,3 +18,18 @@ Do this first, before loading any skill or reading any other page.
 2. Check your queue: your Work Orders (New, Changes asked, anything Belle approved or gave feedback on) plus the one source your job watches (Inbox: new mail since your last run. Sales: new or changed leads. Manager: always has work).
 3. Nothing new since your last Run Log row: write one Run Log row (Result = OK, Items done = 0, Notes = "Nothing new") and stop. No Activity Log row, no report, no skill loading.
 4. If there is work, load only the skills and pages that job needs.
+
+## Daily huddle (Dec 1)
+
+Belle wants each agent's work to build on the others'. The huddle lives on the Huddle board in the AI Office (collection://42939dee-8f06-8107-b6ed-000b57696b4a, view https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42939dee8f0681508a1c000c468801e4). It adds no shift. Skip it on a Quick exit run.
+
+1. READ before you start work: notes from the last 7 days that are For you or For Everyone. Use them, and name the note you used in the Run Log Notes.
+2. SHARE at the end of the run, 2 rows at most: a Finding (something real learned from data today; Evidence and Link filled), a Need (what you need from another agent) or a Win. Agent = your Work Orders name, Date = today, Status = New.
+3. PROPOSE, 1 row at most per run: a Proposal for something we should improve, based on what we have right now. Evidence = the current data, Builds on = the notes or pages it rests on, Proposed change = what to change, expected result, effort, who would do it. Build on teammates' notes and name them.
+4. Nothing real to share: add nothing. Never act on your own proposal; wait for Mara to set it to Aligned and for a Work Order.
+
+Mara holds the huddle every weekday shift: she filters each proposal for fit with Viable Works (Blueprint, Playbook, Current facts), sets Aligned / Needs Belle / Parked / Not aligned, creates the Work Orders, logs Aligned and Needs Belle proposals in the Blueprint's "Team huddle log" tab, and reports a short "Huddle" part to Belle.
+
+## Inbox zero (Dec 1)
+
+Ivy only. A daily shift at 5:47 AM Manila files every inbox thread under a label and archives it, so the Gmail inbox is always empty. Labels: "00 Needs Belle", "Pipeline/01 New lead" to "Pipeline/05 Waiting on reply", "Payments", "Ads & Meta", "Tools & Admin", "Newsletters & Promos", plus "info@" and "vincent@". It never deletes, sends, replies or marks spam. Details in .claude/agents/inbox.md.
