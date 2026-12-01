@@ -220,6 +220,10 @@ textarea{min-height:90px;resize:vertical}
 .item.rep .rd{font-family:var(--f-pix);font-size:9px;font-weight:400;letter-spacing:.05em;color:var(--ok);margin-left:8px;white-space:nowrap}
 .item.rep.read>summary{color:var(--muted)}
 .quickrow{align-items:stretch}
+.mb.mic{white-space:nowrap}
+.mb.rec{background:var(--warn);border-color:var(--warn);color:var(--panel)}
+@media (prefers-reduced-motion:no-preference){.mb.rec{animation:micp 1.2s ease-in-out infinite}}
+@keyframes micp{50%{opacity:.6}}
 /* talk to Mara */
 .btn.talk{align-self:flex-start}
 .drawer.chat{gap:10px}
@@ -554,12 +558,32 @@ function renderFloor(){
 
 $("t-needs").addEventListener("click",openNeeds);
 
+/* speak instead of typing: the platform holds the microphone and hands this page the words as text */
+let dict=null,micTa=null,micBase="",micState="idle",micSelf=false;const micBtns=new Set();
+const micJoin=(a,b)=>!a?b.replace(/^\s+/,""):(/\s$/.test(a)||/^\s/.test(b)?a+b:a+" "+b);
+const MIC_WHY={not_granted:"The mic is switched off for this page. Turn it on in the page's Permissions menu, then tap Speak again.",unavailable:"Voice isn't available in this view. It works in Chrome or Edge and in the Claude desktop app.",rate_limited:"The mic is busy right now. Try again in a moment.",upstream_error:"The mic dropped. Tap Speak to try again.",no_gesture:"Tap Speak once more."};
+function micPaint(){micBtns.forEach(b=>{if(!b.isConnected){micBtns.delete(b);return}const on=micState!=="idle"&&b._ta===micTa;b.textContent=on?(micState==="starting"?"Starting…":"■ Stop"):"🎙 Speak";b.classList.toggle("rec",on);b.setAttribute("aria-pressed",String(on))})}
+function micStop(){if(dict&&micState!=="idle")dict.stop().catch(()=>{})}
+function micSet(v){if(!micTa||!micTa.isConnected){micStop();return}micTa.value=v.slice(0,micTa.maxLength>0?micTa.maxLength:4000);micSelf=true;micTa.dispatchEvent(new Event("input",{bubbles:true}));micSelf=false}
+function micInit(d){dict=d;
+  d.onFinal(({text})=>{if(micState==="idle"&&!micTa)return;micBase=micJoin(micBase,String(text||""));micSet(micBase)});
+  d.onPartial(({text})=>{const t=String(text||"").trim();micSet(t?micJoin(micBase,t):micBase)});
+  d.onState(({state,reason})=>{micState=state;micPaint();if(state==="idle"&&MIC_WHY[reason])flash(MIC_WHY[reason])});
+  if(!$("drawer").hidden&&!chatBusy&&![...$("drawer").querySelectorAll("textarea")].some(t=>t.value))redraw()}
+function micBtn(ta){if(!dict)return null;const b=el("button","mb mic","🎙 Speak");b.type="button";b._ta=ta;b.title="Say it instead of typing";b.setAttribute("aria-pressed","false");
+  ta.addEventListener("input",()=>{if(!micSelf&&micTa===ta)micBase=ta.value});
+  b.onclick=()=>{if(micState!=="idle"&&micTa===ta){micStop();return}
+    micTa=ta;micBase=ta.value.trim();micPaint();
+    dict.start().catch(e=>{const c=e&&e.code;if(MIC_WHY[c])flash(MIC_WHY[c]);else if(c!=="stopped"&&c!=="dismissed")flash("Couldn't start the mic. Try again.")})};
+  micBtns.add(b);return b}
+document.addEventListener("submit",micStop,true);
+
 function showMsg(text){const m=$("msg");if(!text){m.hidden=true;return}m.className="err";m.textContent=text;m.hidden=false}
 
 /* drawer */
 let lastFocus=null,curBuild=null,chatCtl=null;
-function openDrawer(build){if(chatCtl){chatCtl.abort();chatCtl=null}if($("drawer").hidden)lastFocus=document.activeElement;curBuild=build;const d=$("drawer");d.classList.remove("chat");d.replaceChildren();build(d);d.hidden=false;$("scrim").hidden=false;d.scrollTop=0;const f=d.querySelector("button,input,select,textarea,a");f&&f.focus()}
-function closeDrawer(){if(chatCtl){chatCtl.abort();chatCtl=null}$("drawer").hidden=true;$("scrim").hidden=true;curBuild=null;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function openDrawer(build){micStop();if(chatCtl){chatCtl.abort();chatCtl=null}if($("drawer").hidden)lastFocus=document.activeElement;curBuild=build;const d=$("drawer");d.classList.remove("chat");d.replaceChildren();build(d);d.hidden=false;$("scrim").hidden=false;d.scrollTop=0;const f=d.querySelector("button,input,select,textarea,a");f&&f.focus()}
+function closeDrawer(){micStop();if(chatCtl){chatCtl.abort();chatCtl=null}$("drawer").hidden=true;$("scrim").hidden=true;curBuild=null;lastFocus&&lastFocus.focus&&lastFocus.focus()}
 /* rebuild the open drawer after a change, keeping the scroll position */
 function redraw(){const d=$("drawer");if(d.hidden||!curBuild)return;const st=d.scrollTop;d.replaceChildren();curBuild(d);d.scrollTop=st}
 function flash(text){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=el("div","toast",text);t.setAttribute("role","status");document.body.append(t);setTimeout(()=>t.remove(),4200)}
@@ -605,6 +629,7 @@ function woActs(w){
       try{await setWO(w,props);redraw();flash(changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
       catch(e){fail(e,"save the comment");sv.disabled=false;sv.textContent="Send comment";if(ch)ch.disabled=false}};
     f.addEventListener("submit",e=>{e.preventDefault();send(false)});if(ch)ch.onclick=()=>send(true);
+    {const mb=micBtn(ta);if(mb)ar.append(mb)}
     f.append(ta,ar);zone.replaceChildren(f);ta.focus()});
   mk(isNoted(w)?"\u21A9 Bring back":"\u2713 Noted","",async(b,l)=>{b.disabled=true;const to=isNoted(w)?"__NO__":"__YES__";try{await setWO(w,{Noted:to});redraw();flash(to==="__YES__"?"Noted. It's folded away under Noted.":"Back on your list.")}catch(e){fail(e,"change it",b,l)}}).title=isNoted(w)?"Show it in your lists again":"I've seen it. Fold it away.";
   box.append(row,zone);return box;
@@ -669,7 +694,7 @@ function reportsSection(d){
 }
 function quickJob(d,r){
   const f=el("form","quick");const ta=el("textarea");ta.required=true;ta.maxLength=1800;ta.placeholder="Give "+(NICK[r.Agent]||r.Agent)+" a job, in plain words";ta.setAttribute("aria-label","New job for "+(NICK[r.Agent]||r.Agent));
-  const row=el("div","actions");const sb=el("button","btn primary","Give job");sb.type="submit";sb.disabled=!mcp;const more=el("button","btn","More options");more.type="button";more.onclick=()=>openNewJob(r.Agent);row.append(sb,more);
+  const row=el("div","actions");const sb=el("button","btn primary","Give job");sb.type="submit";sb.disabled=!mcp;const more=el("button","btn","More options");more.type="button";more.onclick=()=>openNewJob(r.Agent);row.append(sb);{const mb=micBtn(ta);if(mb)row.append(mb)}row.append(more);
   const out=el("div");f.append(ta,row,out);
   f.addEventListener("submit",async e=>{e.preventDefault();if(!ta.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
     const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
@@ -866,7 +891,7 @@ function openChat(){
     const f=el("form","chatform");const ta=el("textarea");ta.maxLength=2000;ta.rows=2;ta.placeholder="Ask Mara, or tell her what you need";ta.setAttribute("aria-label","Message for Mara");ta.value=chatDraft;ta.oninput=()=>{chatDraft=ta.value};
     const side=el("div");side.style.cssText="display:flex;flex-direction:column;gap:6px";
     if(chatBusy){const st=el("button","btn warn","Stop");st.type="button";st.onclick=()=>{chatCtl&&chatCtl.abort()};side.append(st);ta.disabled=true}
-    else{const sb=el("button","btn primary","Send");sb.type="submit";side.append(sb)}
+    else{const sb=el("button","btn primary","Send");sb.type="submit";side.append(sb);const mb=micBtn(ta);if(mb)side.append(mb)}
     ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
     f.addEventListener("submit",e=>{e.preventDefault();sendChat(ta.value)});
     f.append(ta,side);d.append(f);
@@ -885,7 +910,7 @@ function openNewJob(pre){
     const due=el("input");due.type="date";due.id="job-due";const t=new Date(Date.now()+3*864e5);due.value=t.toISOString().slice(0,10);const ld=el("label",null,"Due");ld.append(due);
     const g=el("select");g.id="job-gate";[["Internal","Internal: agents can finish it without me"],["Outward","Goes out (send, post, publish): stop for my OK"],["Costs money","Costs money: stop for my OK"]].forEach(([v,t])=>{const o=el("option",null,t);o.value=v;g.append(o)});const lg=el("label",null,"Gate");lg.append(g);
     const out=el("div");const sb=el("button","btn primary","Add job");sb.type="submit";sb.disabled=!mcp;
-    f.append(la,lr,ld,lg,sb,out);
+    f.append(la,lr);{const mb=micBtn(rq);if(mb){mb.style.alignSelf="flex-start";f.append(mb)}}f.append(ld,lg,sb,out);
     f.addEventListener("submit",async e=>{e.preventDefault();if(!rq.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
       const props={"Request":rq.value.trim().slice(0,1800),"Agent":woName(ag.value),"Status":"New","Gate":g.value,"Requested by":"Belle","Hand-offs":0};
       if(due.value){props["date:Due:start"]=due.value;props["date:Due:is_datetime"]=0}
@@ -925,6 +950,7 @@ renderWeek();renderFloor();{const pl=$("plan");if(pl.scrollWidth>pl.clientWidth)
 (async()=>{
   const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
   use("sample").then(s=>{sample=typeof s==="function"?s:null;chatRedraw()});
+  use("dictation").then(d=>{if(d&&typeof d.start==="function")micInit(d)});
   mcp=await use("mcp");
   if(!mcp){$("needs-t").textContent="Open this page in Claude to see your live office.";showMsg("This view can't reach Notion, so you're seeing the team layout only.");$("newjob").disabled=true;return}
   try{const lt=await mcp.listTools();const s=(lt.servers||[]).find(x=>x.server===CCR);canShift=!!(s&&(s.tools||[]).some(t=>t.name==="fire_trigger"))||!!(s&&s.authStatus==="unknown")}catch(e){canShift=false}
