@@ -308,11 +308,12 @@ const WO_DS="42939dee-8f06-819d-87b7-000b2acd6b77";
 const V_REPORTS="https://www.notion.so/42939dee8f068138936dc149473edc3d?v=42939dee8f068100bac7000c258c5eff";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_012QkiHS9NMFthySL66R1rjF","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01GeWHXifg165fCKsj7j8QWn","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Ad script writer":"trig_01NNMsun9XEWcbJFvEJ6SYvn","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
-const NICK={Manager:"Mara",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie"};
+const SHIFTS={"Manager":"trig_01RJJQFZdzRpyu9bMRZiE8Cw","Marketing manager":"trig_01XahPPYBFMAwmcGsgzwAE24","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01GeWHXifg165fCKsj7j8QWn","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Ad script writer":"trig_01NNMsun9XEWcbJFvEJ6SYvn","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
+const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
  {Agent:"Manager",Owns:"Daily updates, reminders, systems review",Status:"Live",Order:1},
+ {Agent:"Marketing manager",Owns:"Marketing strategy, what's next, leads the creatives",Status:"Live",Order:1.2},
  {Agent:"Inbox",Owns:"Reads Gmail, drafts replies, sends what you approve",Status:"Live",Order:1.5},
  {Agent:"Sales",Owns:"Proposals, pipeline, client systems",Status:"Live",Order:1.7},
  {Agent:"Copywriter",Owns:"Cold emails, captions, site copy",Status:"Live",Order:2},
@@ -344,11 +345,11 @@ const LABEL={working:"Working",needs:"Needs you",queued:"Queued",idle:"Idle",pau
 
 /* shift schedule, Manila = UTC+8, days 0=Sun */
 const D7=[0,1,2,3,4,5,6];
-const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],Inbox:[{days:[0,1,2,3,4,5,6],h:5,m:47,label:"Ivy: inbox zero"},{days:[2,3,4,5,6],h:7,m:13},{days:[1,2,3,4,5],h:21,m:13}],Sales:[{days:[1,3,5],h:13,m:53}],Copywriter:[{days:[1,3,5],h:15,m:53}],
+const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],"Marketing manager":[{days:[1,3,5],h:11,m:37}],Inbox:[{days:[0,1,2,3,4,5,6],h:5,m:47,label:"Ivy: inbox zero"},{days:[2,3,4,5,6],h:7,m:13},{days:[1,2,3,4,5],h:21,m:13}],Sales:[{days:[1,3,5],h:13,m:53}],Copywriter:[{days:[1,3,5],h:15,m:53}],
  Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2,4],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
  "Ad script writer":[{days:[2],h:13,m:37}],Editor:[{days:[2,4],h:15,m:7}]};
 const SCHED_X=[{who:"Manager",days:[5],h:15,m:43,label:"Friday wrap"}];
-const COLOR={Manager:"#0f7b6c",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56"};
+const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56"};
 function manilaNow(){const n=new Date(Date.now()+8*36e5);return{dow:n.getUTCDay(),mins:n.getUTCHours()*60+n.getUTCMinutes(),date:n}}
 function nextShift(agent){const ss=SCHED[agent];if(!ss)return null;const {dow,mins}=manilaNow();let best=null;
   ss.forEach(s=>{const at=s.h*60+s.m;for(let k=0;k<8;k++){const d=(dow+k)%7;if(s.days.includes(d)&&(k>0||at>mins)){const diff=k*1440+at-mins;if(best==null||diff<best)best=diff;break}}});return best}
@@ -370,7 +371,7 @@ function renderMove(){
   if(needs.length>6){const b=el("button","btn","See all "+needs.length);b.type="button";b.onclick=openNeeds;cards.append(b)}
 }
 /* ---- the office map. All positions are % of the floor image (x from left, y from top), feet first. ---- */
-const LOOK={Manager:["#2a1d18","#e2a97e","bun"],Inbox:["#5a2d1a","#f0c29c","long"],Sales:["#17120f","#c98d62","short"],Copywriter:["#8a3d1c","#efbf98","bob"],Researcher:["#1d1d1d","#d9a074","short",1],
+const LOOK={Manager:["#2a1d18","#e2a97e","bun"],"Marketing manager":["#3a2416","#d9a074","long",1],Inbox:["#5a2d1a","#f0c29c","long"],Sales:["#17120f","#c98d62","short"],Copywriter:["#8a3d1c","#efbf98","bob"],Researcher:["#1d1d1d","#d9a074","short",1],
  Outreach:["#a35a2a","#f0c29c","quiff"],"Figma designer":["#e3b23c","#f3cba6","long"],"SEO/AEO specialist":["#4a3020","#c98d62","quiff"],"Ad script writer":["#2b1b3a","#e2a97e","spiky"],Editor:["#9aa09c","#efbf98","bob",1]};
 const HAIR={short:'<path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
  bun:'<circle cx="24" cy="5" r="5"/><path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
@@ -384,7 +385,7 @@ function avatarSvg(agent){
   return '<svg viewBox="0 0 48 60" aria-hidden="true"><ellipse class="sh" cx="24" cy="56.5" rx="13" ry="3.5"/><rect x="17" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="25" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="12" y="31" width="24" height="21" rx="10" fill="'+top+'"/><circle cx="11.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="36.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="24" cy="20" r="14" fill="'+skin+'"/><g fill="'+hair+'">'+(HAIR[style]||HAIR.short)+'</g><g class="eyes" fill="#1f2a27"><ellipse cx="18.5" cy="22" rx="1.9" ry="2.3"/><ellipse cx="29.5" cy="22" rx="1.9" ry="2.3"/></g><circle cx="14.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><circle cx="33.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><path d="M21 27.5q3 2.6 6 0" fill="none" stroke="#1f2a27" stroke-width="1.4" stroke-linecap="round"/>'+(gl?'<g fill="none" stroke="#1f2a27" stroke-width="1.3"><circle cx="18.5" cy="22" r="4.3"/><circle cx="29.5" cy="22" r="4.3"/><path d="M22.8 22h2.4"/></g>':'')+'</svg>';
 }
 function mini(agent){const s=el("span","mini");s.innerHTML=avatarSvg(agent);return s}
-const SEAT={Manager:[22.4,28.4],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2]};
+const SEAT={Manager:[22.4,28.4],"Marketing manager":[44.4,45.6],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2]};
 const SPARE=[[71,51.4],[75.5,50.2],[73.5,61.8],[77.6,59.8],[55,56.6],[67.2,41]];
 const SPOTS=[{k:"coffee",x:37.4,y:26,e:"☕",t:"Coffee break"},{k:"nap",x:68,y:16.4,e:"💤",t:"Napping on the sofa"},{k:"water",x:58.4,y:18,e:"💦",t:"Watering the plants"},
  {k:"read",x:64.9,y:24.2,e:"📖",t:"Reading in the lounge"},{k:"dance",x:59.6,y:26.2,e:"🎵",t:"Dance break"},{k:"chat",x:68.4,y:47.4,e:"💬",t:"Chatting at the round table"},

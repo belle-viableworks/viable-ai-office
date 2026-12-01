@@ -11,7 +11,7 @@
       "name": "Manager",
       "roster": "Manager",
       "nick": "Mara",
-      "trigger": "trig_012QkiHS9NMFthySL66R1rjF",
+      "trigger": "trig_01RJJQFZdzRpyu9bMRZiE8Cw",
       "wake": "schedule",
       "shifts": [
         {
@@ -26,6 +26,30 @@
         }
       ],
       "model_tier": "high"
+    },
+    {
+      "name": "Marketing manager",
+      "roster": "Marketing manager",
+      "nick": "Juno",
+      "trigger": "trig_01XahPPYBFMAwmcGsgzwAE24",
+      "wake": "schedule",
+      "shifts": [
+        {
+          "days": [
+            1,
+            3,
+            5
+          ],
+          "at": "11:37"
+        }
+      ],
+      "model_tier": "high",
+      "leads": [
+        "Copywriter",
+        "Ad script writer",
+        "SEO/AEO",
+        "Figma designer"
+      ]
     },
     {
       "name": "Inbox",
@@ -210,5 +234,5 @@
     }
   ],
   "_notes": "days: 0=Sun..6=Sat, Manila time. wake: 'schedule' = the agent's own scheduled task wakes it and office_gate.py leaves it alone; 'on_demand' = office_gate.py wakes it only when the board has work for it (remove or thin its cron schedule first, and add FIRE_TOKEN_<NAME> to the repo secrets). Keep shifts in step with the scheduled tasks; office_health.py uses them to spot missed shifts.",
-  "notes": "Shift times are Manila local. Ivy's task runs on US Eastern time (8:13 AM and 6:13 PM, Mon to Fri), so her Manila times move one hour earlier during US daylight saving (March to November). Belle works from 1 PM Manila; Mara reports at 12:17 PM. model_tier is what Belle asked for on Dec 1 2026: high for Mara, Cleo and Fig, light for the rest. Ivy also has a daily Inbox zero task at 5:47 AM Manila (extra_triggers.inbox_zero): it files and archives the whole inbox under labels and writes its own Run Log row."
+  "notes": "Shift times are Manila local. Ivy's task runs on US Eastern time (8:13 AM and 6:13 PM, Mon to Fri), so her Manila times move one hour earlier during US daylight saving (March to November). Belle works from 1 PM Manila; Mara reports at 12:17 PM. model_tier is what Belle asked for on Dec 1 2026: high for Mara, Cleo and Fig, light for the rest. Ivy also has a daily Inbox zero task at 5:47 AM Manila (extra_triggers.inbox_zero): it files and archives the whole inbox under labels and writes its own Run Log row. Juno the Marketing manager (from Dec 2 2026) leads the creative team and runs before Mara so her headline is in Mara's report."
 }

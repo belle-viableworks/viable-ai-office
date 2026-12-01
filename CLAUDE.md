@@ -13,4 +13,4 @@ Edit its file here and commit. The next shift picks it up. No need to touch the 
 
 ## Team
 Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, builds leads), Sammy (Apollo manual emails).
-AI: Mara manager, Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Ace ad-script-writer, Edie editor.
+AI: Mara manager, Juno marketing-manager (leads Cleo, Ace, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Ace ad-script-writer, Edie editor.
