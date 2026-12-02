@@ -404,11 +404,18 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_016Ba437Xdg8gQibooNTQxqh","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_01Y3E4Yn9ePDbx9kw6pQxLBJ","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
 const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
 const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
 async function fireOnCall(a){await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL_ONLY[a]})}
+/* Edie's finished reels (Belle, Dec 2): Output = the video, Feedback line "Planner row: <link>".
+   Approve here = the same Go as Approve on the Marketing HQ dashboard: it sets the post's "Go given",
+   and the social routine schedules it in Metricool. No extra AI run. */
+const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!safeUrl(w.Output);
+const plannerRow=w=>{const m=txt(w.Feedback).match(/Planner row:\s*\[?[^\n]*?(?:notion\.(?:so|com)\/(?:p\/)?)?(?:[^\s\/\]()]*-)?([0-9a-f]{32})/i);return m?m[1]:null};
+async function goForReel(w){const id=plannerRow(w);if(!id)return false;const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+  await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_properties",properties:{"date:Go given:start":d,"date:Go given:is_datetime":0}});return true}
 async function kickOnCall(a){if(!onCallOnly(a))return false;try{await fireOnCall(a);return true}catch(e){return false}}
 const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova"};
 /* static skeleton so the floor renders before Notion answers */
@@ -789,7 +796,7 @@ function woItem(w){
   m.append(el("span","pill s-"+(okWait(w)||withJuno(w)?"queued":({"Working":"working","Needs Belle":"needs","New":"queued","Changes asked":"queued","Marketing check":"queued","Approved":"idle","Done":"idle","Dropped":"idle"}[w.Status]||"idle")),lab));
   if(isNoted(w))m.append(el("span","pill s-idle","Noted"));if(yes(w["New comment"]))m.append(el("span","pill s-working","Comment sent"));
   if(w.Agent)m.append(el("span",null,w.Agent));if(w["date:Due:start"])m.append(el("span",null,"Due "+fmtDate(w["date:Due:start"])));if(w.Gate)m.append(el("span",null,w.Gate));
-  li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",null,isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
+  li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",isReel(w)?"btn primary":null,isReel(w)?"\u25B6 Watch the video":isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
   if(w.Feedback)li.append(el("div","meta fb",txt(w.Feedback)));
   if(isFind(w)&&mcp&&w.url)li.append(findSheet(w));
   if(mcp&&w.url)li.append(woActs(w));return li;
@@ -849,9 +856,9 @@ function woActs(w){
       const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();y.onclick=()=>{n.disabled=true;run(y,"Yes, approve")};
       const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
   }else if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
-    const c=el("div","confirm");c.append(el("div",null,w.Agent==="Meta ads"&&w.Gate==="Costs money"?"Nova never switches ads on. Open the link, turn the ad on in Ads Manager yourself, then approve here so Nova starts watching the results.":w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
+    const c=el("div","confirm");c.append(el("div",null,isReel(w)&&plannerRow(w)?"Happy with the video? Approving gives your Go: the post is scheduled in Metricool on its date, same as Approve on the Marketing HQ dashboard. Want changes instead? Use Comment and Edie fixes it on her next shift.":w.Agent==="Meta ads"&&w.Gate==="Costs money"?"Nova never switches ads on. Open the link, turn the ad on in Ads Manager yourself, then approve here so Nova starts watching the results.":w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
-    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();const ak=await kickOnCall(w.Agent);redraw();flash(ak?"Approved. "+who+" is starting on it now.":isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
+    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();const ak=await kickOnCall(w.Agent);let rg=false;if(isReel(w)){try{rg=await goForReel(w)}catch(e){}}redraw();flash(rg?"Approved. The reel is set to Go: it gets scheduled in Metricool for its post date.":ak?"Approved. "+who+" is starting on it now.":isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
     const ar=el("div","actions");ar.append(y);
     ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
   if(isList(w)&&(w.Status==="New"||w.Status==="Working")&&canShift&&mcp)mk("\u25B6 Keep going","go",async(b,l)=>{if(Date.now()-ottoLast<6e4){flash("Otto was just started. Give him a minute.");return}b.disabled=true;b.textContent="Starting\u2026";try{await fireOtto();b.textContent="Started";flash("Otto is starting the next batch now.")}catch(e){zone.replaceChildren(el("div","err",errText(e,CCR,"start Otto")));b.disabled=false;b.textContent=l}});

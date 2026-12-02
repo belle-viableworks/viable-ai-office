@@ -224,7 +224,7 @@
    "name": "Editor",
    "roster": "Editor",
    "nick": "Edie",
-   "trigger": "trig_016Ba437Xdg8gQibooNTQxqh",
+   "trigger": "trig_01Y3E4Yn9ePDbx9kw6pQxLBJ",
    "wake": "schedule",
    "shifts": [
     {
@@ -235,7 +235,8 @@
      "at": "15:07"
     }
    ],
-   "model_tier": "light"
+   "model_tier": "light",
+   "old_trigger_disabled": "trig_016Ba437Xdg8gQibooNTQxqh"
   },
   {
    "name": "Meta ads",
