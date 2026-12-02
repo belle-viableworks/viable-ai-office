@@ -57,3 +57,21 @@ Belle marks jobs on the office screen. Every agent, every run:
 ## Vincent's mail (Dec 1)
 
 Mara only. Anything that is for Vincent goes to him by email from Mara, one short email per shift at most, only when something is new, due or overdue (Mondays always). It is the only outward step Mara takes without an approval. Other agents: hand Vincent's items to Mara as a Work Order for Manager that starts "Task for Vincent:". Details in .claude/agents/manager.md.
+
+## Proposals and approved changes (Dec 2)
+
+Belle reviews what the team suggests in the Proposals tab of the office screen, says yes there, and Mara puts the change in place.
+
+- What lands there: Ideas Inbox rows with Status New (Mara's "System: ..." suggestions and any other idea; view https://www.notion.so/42939dee8f0681f1ac26caccc5f4d595?v=42a39dee8f06812aa277000c2b943cae), Huddle Proposals with Status Needs Belle (view https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42a39dee8f06819aa7b2000ce450724e), Decision Log rows with Status Proposed (view https://www.notion.so/42239dee8f06814c9ed7d8cfca70cb34?v=42a39dee8f0681e388e6000c03d40bb7) and "Juno proposes" Work Orders.
+- Write a proposal so she can decide in a minute: the title is the change in plain words; the text uses the labels "Evidence:", "Fix:" or "Change:", "Effort:", "Expected:".
+- Approve creates a Work Order for Manager starting "Approved change:", "Approved idea:" or "Approved decision:" (Requested by Belle, Output = the proposal's link) and sets the row to Promoted, Aligned or Approved. Not now sets Parked (Retired for a decision). Ask or comment creates "Note from Belle: about the proposal: ..." for Manager.
+- Mara puts an approved change in place the same shift: first real step, one Lessons from Belle row so the agents concerned follow it, Work Order Done with "Mara, <date>: in place. Changed: ... Where: ...". Details in .claude/agents/manager.md.
+- The gates still hold. An approved proposal never lets anyone send, post or spend; those steps come back to Belle on their own.
+- Never act on your own proposal before her yes, and never set that yes for her.
+
+## From Belle's dashboard (Dec 2)
+
+- Juno: Content Planner reels with Reel step "Script requested" or "Rewrite requested" get their script on the next weekday shift (Reel script filled, Reel step "Script ready").
+- Edie: Work Orders that start "Edit reel:" carry everything in the page body; the video link goes in Output and in the post's Video link, Status Needs Belle.
+- Mara: a New Work Order for Manager whose body starts "Belle passed this on from the dashboard" is routed to the right Live specialist (Hand-offs + 1) or done by Mara; the linked Marketing Tasks row is set to Done when the work is finished.
+- Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.

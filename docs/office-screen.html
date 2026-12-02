@@ -224,6 +224,23 @@ textarea{min-height:90px;resize:vertical}
 .mb.rec{background:var(--warn);border-color:var(--warn);color:var(--panel)}
 @media (prefers-reduced-motion:no-preference){.mb.rec{animation:micp 1.2s ease-in-out infinite}}
 @keyframes micp{50%{opacity:.6}}
+/* proposals */
+.tile.t-prop.on{border-color:var(--soon)} .tile.t-prop.on .n{color:var(--soon)}
+.card.prop{border-left-color:var(--soon)}
+.item.pp{border-left:8px solid var(--soon);gap:8px;padding:10px 12px}
+.pp-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pp-tag{font-family:var(--f-pix);font-size:9px;letter-spacing:.06em;text-transform:uppercase;background:var(--soon);color:var(--panel);padding:3px 7px}
+.pp-t{font-family:var(--f-head);font-size:17px;font-weight:700;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.pp-main,.pp-sx,.pp-ask{border-left:4px solid var(--k,var(--line));padding-left:10px}
+.pp-main{--k:var(--accent)} .pp-ask{--k:var(--soon)}
+.pp h4{font-family:var(--f-pix);font-size:10px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;margin:0 0 3px;color:var(--muted)}
+.pp-main h4{color:var(--accent)}
+.pp p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pp-more{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.pp-more p,.pp-ask p{font-size:13px}
+.pp-ask p+p{margin-top:4px}
+a.mb{text-decoration:none;display:inline-flex;align-items:center}
 /* talk to Mara */
 .btn.talk{align-self:flex-start}
 .drawer.chat{gap:10px}
@@ -241,7 +258,7 @@ textarea{min-height:90px;resize:vertical}
 .chatform{position:sticky;bottom:0;background:var(--panel);display:flex;gap:8px;align-items:flex-end;padding:10px 0 2px;border-top:2px solid var(--line)}
 .chatform textarea{flex:1;min-height:46px;max-height:140px;min-width:0}
 /* --- decision layer: big, color-coded, scannable --- */
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .tile{border:3px solid var(--line);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;color:var(--ink)}
 .tile .n{font-family:var(--f-head);font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tile .l{font-family:var(--f-pix);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -267,7 +284,7 @@ button.tile{cursor:pointer}
 .shift{font-size:11px;line-height:1.2;padding:3px 5px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sec-t{font-family:var(--f-pix);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -4px}
 @keyframes pulse{50%{border-color:transparent}}
-@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.tile .n{font-size:28px}}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#t-needs{grid-column:1/-1}.week{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.tile .n{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -285,6 +302,7 @@ button.tile{cursor:pointer}
 
   <div class="tiles">
     <button class="tile t-needs" id="t-needs" type="button"><span class="n" id="c-needs">–</span><span class="l">Needs you</span></button>
+    <button class="tile t-prop" id="t-prop" type="button"><span class="n" id="c-prop">–</span><span class="l">Proposals</span></button>
     <div class="tile t-work"><span class="n" id="c-work">–</span><span class="l">Working now</span></div>
     <div class="tile"><span class="n" id="c-queue">–</span><span class="l">Jobs queued</span></div>
     <div class="tile"><span class="n" id="c-runs">–</span><span class="l">Shifts this week</span></div>
@@ -343,6 +361,10 @@ const WO_DS="42939dee-8f06-819d-87b7-000b2acd6b77";
 const V_REPORTS="https://www.notion.so/42939dee8f068138936dc149473edc3d?v=42939dee8f068100bac7000c258c5eff";
 const V_LESSONS="https://www.notion.so/42939dee8f068169bbefc80a4ee5b208?v=42939dee8f06819cb9b2000c66390983";
 const V_HUDDLE="https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42939dee8f0681508a1c000c468801e4";
+const V_IDEAS="https://www.notion.so/42939dee8f0681f1ac26caccc5f4d595?v=42a39dee8f06812aa277000c2b943cae";
+const V_DECS="https://www.notion.so/42239dee8f06814c9ed7d8cfca70cb34?v=42a39dee8f0681e388e6000c03d40bb7";
+const V_HUDN="https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42a39dee8f06819aa7b2000ce450724e";
+const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
@@ -364,7 +386,7 @@ const BASE=[
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 
-let roster=BASE.slice(), wos=[], runs=[], reports=[], lessons=[], repTab="Daily", colOpen={}, lastSig="", mcp=null, sample=null, canShift=false, loaded={r:false,w:false,l:false,p:false,s:false}, errs={};
+let roster=BASE.slice(), wos=[], runs=[], reports=[], lessons=[], ideas=[], decs=[], hudn=[], repTab="Daily", colOpen={}, lastSig="", mcp=null, sample=null, canShift=false, loaded={r:false,w:false,l:false,p:false,s:false,i:false,d:false,h:false}, errs={};
 /* who sees what: Juno checks the creatives' drafts before they count as "Needs you"; Noted folds a job away; Approved means you already said yes */
 const CREATIVE=["Copywriter","Ad script writer","SEO/AEO","Figma designer"];
 const yes=v=>v===true||v==="__YES__";
@@ -378,6 +400,22 @@ const isTodo=w=>(w.Status==="New"||w.Status==="Changes asked"||okWait(w))&&!isNo
 const isDoing=w=>(w.Status==="Working"||withJuno(w))&&!isNoted(w);
 const isDone=w=>w.Status==="Approved"||w.Status==="Done";
 const isRead=x=>yes(x.Read);
+/* proposals: what the team suggests changing. Belle says yes on this screen; a Work Order for Mara carries it out. The Work Order's Output holds the proposal's link, which is how the two are matched. */
+const pg=u=>{const m=String(u||"").split("?")[0].replace(/-/g,"").match(/[0-9a-f]{32}$/i);return m?m[0].toLowerCase():""};
+const isChg=w=>/^approved (change|idea|decision)\s*:/i.test(w.Request||"");
+const isAsk=w=>/^note from belle:\s*about the proposal/i.test(w.Request||"");
+const isJunoProp=w=>/^juno proposes\b/i.test(w.Request||"");
+const linkedWO=(x,f)=>{const id=pg(x.url);return id?wos.filter(w=>w.Status!=="Dropped"&&f(w)&&pg(w.Output)===id):[]};
+const plain=v=>txt(v).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,"$1").replace(/\\([|$*_~])/g,"$1");
+function proposalsAll(){
+  const out=[];
+  ideas.forEach(x=>{const sys=/^\s*system\s*:/i.test(x.Idea||"");out.push({k:"idea",tag:sys?"System change":"Idea",t:String(x.Idea||"(untitled)").replace(/^\s*system\s*:\s*/i,"").replace(/^./,c=>c.toUpperCase()),body:plain(x["Why it could matter"]),by:plain(x.Source)||x["Raised by"]||"",date:x["date:Date:start"],chips:[x.Effort?"Effort: "+x.Effort:"",x.Impact?"Impact: "+x.Impact:"",x.Channel||""].filter(Boolean),x})});
+  hudn.filter(x=>x.Type==="Proposal").forEach(x=>out.push({k:"huddle",tag:"Team proposal",t:x.Note||"(untitled)",body:[x["Proposed change"]?"Change: "+plain(x["Proposed change"]):"",x.Evidence?"Evidence: "+plain(x.Evidence):"",x["Builds on"]?"Builds on: "+plain(x["Builds on"]):"",x["Mara's call"]?"Mara's call: "+plain(x["Mara's call"]):""].filter(Boolean).join("\n"),by:x.Agent?(NICK[agentOfWO(x.Agent)]||x.Agent):"",date:x["date:Date:start"],chips:[],x}));
+  decs.forEach(x=>out.push({k:"decision",tag:"Strategy decision",t:x.Decision||"(untitled)",body:plain(x.Details)+(x["MKTG dissent"]?"\nDissent: "+plain(x["MKTG dissent"]):""),by:plain(x.Source),date:x["date:Date:start"],chips:[x.Area?"Area: "+x.Area:""].filter(Boolean),x}));
+  return out;
+}
+const propsWaiting=()=>proposalsAll().filter(p=>!linkedWO(p.x,w=>isChg(w)||isJunoProp(w)).length);
+const propsLoaded=()=>loaded.i||loaded.d||loaded.h;
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e};
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:null;
@@ -424,6 +462,10 @@ function renderMove(){
     if(mcp&&w.url){const nb=el("button","mb","\u2713 Noted");nb.type="button";nb.title="I've seen it. Fold it away.";nb.onclick=async()=>{nb.disabled=true;try{await setWO(w,{Noted:"__YES__"});flash("Noted. Find it again under Noted on the team board.")}catch(e){nb.disabled=false;showMsg(errText(e,NOTION,"mark it noted"))}};go.append(nb)}
     c.append(go);cards.append(c)});
   if(needs.length>6){const b=el("button","btn","See all "+needs.length);b.type="button";b.onclick=openNeeds;cards.append(b)}
+  const np=propsLoaded()?propsWaiting().length:0;
+  if(np){const w=np+" proposal"+(np>1?"s":"");$("needs-t").textContent=needs.length||nj?$("needs-t").textContent+" · "+w+" to review":"Nothing needs your OK. "+w+" from the team to review when you have a minute.";
+    const c=el("div","card prop");c.append(el("div","who","Proposals"),el("div","what",w+" waiting for your yes"),el("div","why","Changes the team suggests. Say yes and Mara puts it in place on her next shift."));
+    const go=el("div","go");const b=el("button","btn primary","Review proposals");b.type="button";b.onclick=()=>openProposals();go.append(b);c.append(go);cards.append(c)}
 }
 /* ---- the office map. All positions are % of the floor image (x from left, y from top), feet first. ---- */
 const LOOK={Manager:["#2a1d18","#e2a97e","bun"],"Marketing manager":["#3a2416","#d9a074","long",1],Inbox:["#5a2d1a","#f0c29c","long"],Sales:["#17120f","#c98d62","short"],Copywriter:["#8a3d1c","#efbf98","bob"],Researcher:["#1d1d1d","#d9a074","short",1],
@@ -552,11 +594,13 @@ function renderFloor(){
   const setN=(id,v)=>{const e=$(id);e.textContent=loaded.w||id==="c-runs"?String(v):"–";e.parentElement.classList.toggle("t-zero",loaded.w&&v===0&&id!=="c-needs")};
   setN("c-needs",n(needsYou));$("t-needs").classList.toggle("t-needs",n(needsYou)>0);
   setN("c-work",n(w=>w.Status==="Working"));setN("c-queue",n(isTodo));
+  {const ld=propsLoaded(),np=ld?propsWaiting().length:0,t=$("t-prop");$("c-prop").textContent=ld?String(np):"–";t.classList.toggle("on",np>0);t.classList.toggle("t-zero",ld&&np===0)}
   const wk=Date.now()-7*864e5;$("c-runs").textContent=loaded.l?String(runs.filter(x=>{const t=Date.parse(x["date:Date:start"]||x.createdTime||"");return !isNaN(t)&&t>=wk}).length):"–";
   renderMove();
 }
 
 $("t-needs").addEventListener("click",openNeeds);
+$("t-prop").addEventListener("click",()=>openProposals());
 
 /* speak instead of typing: the platform holds the microphone and hands this page the words as text */
 let dict=null,micTa=null,micBase="",micState="idle",micSelf=false;const micBtns=new Set();
@@ -602,7 +646,7 @@ function woItem(w){
   m.append(el("span","pill s-"+(okWait(w)||withJuno(w)?"queued":({"Working":"working","Needs Belle":"needs","New":"queued","Changes asked":"queued","Marketing check":"queued","Approved":"idle","Done":"idle","Dropped":"idle"}[w.Status]||"idle")),lab));
   if(isNoted(w))m.append(el("span","pill s-idle","Noted"));if(yes(w["New comment"]))m.append(el("span","pill s-working","Comment sent"));
   if(w.Agent)m.append(el("span",null,w.Agent));if(w["date:Due:start"])m.append(el("span",null,"Due "+fmtDate(w["date:Due:start"])));if(w.Gate)m.append(el("span",null,w.Gate));
-  li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",null,"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
+  li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",null,isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
   if(w.Feedback)li.append(el("div","meta fb",txt(w.Feedback)));
   if(mcp&&w.url)li.append(woActs(w));return li;
 }
@@ -650,6 +694,94 @@ function openNeeds(){
 }
 $("needs").addEventListener("click",openNeeds);
 
+/* ---- proposals: review, approve, set aside or ask. Approving creates a job for Mara, who puts the change in place. ---- */
+function propParts(body){
+  const s=String(body||"").trim();const re=/(^|[.!?]["')\]]?\s+|\n+)([A-Z][A-Za-z'’ ]{2,26}(?: \([^)]{1,40}\))?):\s+/g;const cuts=[];let m;
+  while((m=re.exec(s)))cuts.push({i:m.index+m[1].length,l:m[2],e:re.lastIndex});
+  if(!cuts.length)return s?[{l:"",t:s}]:[];
+  const out=[];const pre=s.slice(0,cuts[0].i).trim();if(pre)out.push({l:"",t:pre});
+  cuts.forEach((c,n)=>{const t=s.slice(c.e,n+1<cuts.length?cuts[n+1].i:s.length).trim();if(t)out.push({l:c.l,t})});
+  return out;
+}
+const PP_MAIN=/^(fix|change|the change|the test|proposed change|proposal|what changes)\b/i;
+const dueNext=()=>{const n=manilaNow();let k=(n.dow>=1&&n.dow<=5&&n.mins<735)?0:1;while(![1,2,3,4,5].includes((n.dow+k)%7))k++;return new Date(n.date.getTime()+k*864e5).toISOString().slice(0,10)};
+const dropProp=p=>{const f=x=>x!==p.x;ideas=ideas.filter(f);hudn=hudn.filter(f);decs=decs.filter(f)};
+/* a job for Mara that points back at the proposal (Output = its link) */
+async function mgrJob(request,p,content){
+  const pr={"Request":request.slice(0,1800),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"Output":p.x.url,"date:Due:start":dueNext(),"date:Due:is_datetime":0};
+  await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:pr,content}]});
+  wos.unshift(Object.assign({},pr,{url:"",Created:new Date().toISOString(),Noted:"__NO__",Approved:"__NO__","New comment":"__NO__",Feedback:""}));
+}
+async function approveProp(p,note){
+  const kind=p.k==="decision"?"Approved decision: ":p.tag==="Idea"?"Approved idea: ":"Approved change: ";
+  await mgrJob(kind+cut(p.t,400)+(note?" | Belle's note: "+note:""),p,"Belle approved this on the office screen, "+stamp()+" (Manila time).\n\nThe proposal: "+p.x.url+"\n\nWhat was proposed: "+cut(p.body,1500)+(note?"\n\nBelle's note: "+note:"")+"\n\nPut it in place this shift (office rules, \"Approved changes\"). Then set this Work Order to Done and write in Feedback what you changed and where.");
+  const up=p.k==="idea"?{Status:"Promoted"}:p.k==="huddle"?{Status:"Aligned"}:{Status:"Approved","date:Date:start":todayManila(),"date:Date:is_datetime":0};
+  /* the job above already carries her yes and takes this card off the list; if this tidy-up fails, Mara fixes the row on her shift */
+  try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(p.x),command:"update_properties",properties:up})}catch(e){}
+  dropProp(p);renderFloor();refresh();
+}
+function propActs(p){
+  const box=el("div","wa"),row=el("div","wa-row"),zone=el("div","wa-zone");let mode="";
+  const mk=(label,cls,key,fn)=>{const b=el("button","mb"+(cls?" "+cls:""),label);b.type="button";b.onclick=()=>{if(mode===key){mode="";zone.replaceChildren();return}mode=key;fn()};row.append(b);return b};
+  const shut=()=>{mode="";zone.replaceChildren()};
+  const fail=(e,what)=>{mode="";zone.replaceChildren(el("div","err",errText(e,NOTION,what)))};
+  const ns=nextShift("Manager");const when=ns!=null?" ("+fmtIn(ns).replace(/^Next shift /,"")+")":"";
+  mk("✓ Approve","go","a",()=>{
+    const f=el("form","cform confirm");
+    f.append(el("div",null,(p.k==="decision"?"Say yes to this decision? It becomes the rule the team follows. Mara and Juno put it in place":"Say yes to this? Mara puts it in place")+" on her next shift"+when+" and writes back what changed. Anything that sends, posts or costs money still comes to you first."));
+    const ta=el("textarea");ta.maxLength=500;ta.placeholder="Add a note for Mara (optional)";ta.setAttribute("aria-label","Note for Mara, optional");ta.style.minHeight="52px";
+    const y=el("button","btn primary","Yes, approve");y.type="submit";const n=el("button","btn","Cancel");n.type="button";n.onclick=shut;
+    const ar=el("div","actions");ar.append(y,n);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
+    f.addEventListener("submit",async e=>{e.preventDefault();if(y.disabled)return;y.disabled=true;n.disabled=true;y.textContent="Saving…";
+      try{await approveProp(p,ta.value.trim());redraw();flash("Approved. Mara puts it in place on her next shift"+when+".")}catch(err){fail(err,"approve it")}});
+    zone.replaceChildren(f);y.focus()});
+  mk("✕ Not now","","n",()=>{
+    const c=el("div","confirm");c.append(el("div",null,"Set this aside? It leaves your list and is marked "+(p.k==="decision"?"Retired in the Decision Log":"Parked in Notion")+". The team won't bring it back unless something changes."));
+    const y=el("button","btn primary","Yes, set it aside");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=shut;
+    y.onclick=async()=>{y.disabled=true;n.disabled=true;y.textContent="Saving…";const up={Status:p.k==="decision"?"Retired":"Parked"};
+      try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(p.x),command:"update_properties",properties:up});dropProp(p);renderFloor();refresh();redraw();flash("Set aside. Nothing changes.")}catch(err){fail(err,"set it aside")}};
+    const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
+  mk("💬 Ask or comment","","c",()=>{
+    const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=600;ta.placeholder="Ask Mara a question, or say what to change. The proposal stays here for your yes.";ta.setAttribute("aria-label","Question or comment for Mara");
+    const sv=el("button","btn primary","Send to Mara");sv.type="submit";const ar=el("div","actions");ar.append(sv);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
+    f.addEventListener("submit",async e=>{e.preventDefault();const t=ta.value.trim();if(!t||sv.disabled)return;sv.disabled=true;sv.textContent="Sending…";
+      try{await mgrJob("Note from Belle: about the proposal: "+t+" (Proposal: "+cut(p.t,200)+")",p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+p.x.url+"\n\nAnswer in this Work Order's Feedback, starting \"Mara, <date>:\", and set it Done. If she asks for a change, rework the proposal row itself. Leave the proposal open for her yes.");
+        renderFloor();refresh();redraw();flash("Sent. Mara answers on her next shift"+when+".")}catch(err){fail(err,"send it")}});
+    zone.replaceChildren(f);ta.focus()});
+  const u=safeUrl(p.x.url);if(u){const a=el("a","mb","Open in Notion");a.href=u;a.target="_blank";a.rel="noopener";row.append(a)}
+  box.append(row,zone);return box;
+}
+function propCard(p){
+  const li=el("li","item pp");
+  const top=el("div","pp-top");top.append(el("span","pp-tag",p.tag));const by=[p.by?"from "+cut(p.by,60):"",p.date?fmtDate(p.date):""].filter(Boolean).join(" · ");if(by)top.append(el("span","note",by));
+  li.append(top,el("div","pp-t",p.t));
+  const ps=propParts(p.body);const main=ps.find(x=>PP_MAIN.test(x.l))||ps[0];
+  if(main){const b=el("div","pp-main");b.append(el("h4",null,PP_MAIN.test(main.l)?"What changes":main.l||"The idea"),el("p",null,main.t));li.append(b)}
+  if(p.chips.length){const c=el("div","pp-chips");p.chips.forEach(t=>c.append(el("span","pill s-queued",t)));li.append(c)}
+  const rest=ps.filter(x=>x!==main);
+  if(rest.length){const dd=el("details","about");dd.append(el("summary",null,"Why, evidence and what to expect"));const w=el("div","pp-more");rest.forEach(x=>{const b=el("div","pp-sx");if(x.l)b.append(el("h4",null,x.l));b.append(el("p",null,x.t));w.append(b)});dd.append(w);li.append(dd)}
+  const asks=linkedWO(p.x,isAsk);
+  if(asks.length){const a=asks[0];const q=String(a.Request||"").replace(/^note from belle:\s*about the proposal:\s*/i,"").replace(/\s*\(Proposal: [\s\S]*\)\s*$/,"");
+    const b=el("div","pp-ask");b.append(el("h4",null,isDone(a)?"You asked · Mara answered":"You asked · Mara answers on her next shift"),el("p",null,"“"+cut(q,300)+"”"));if(a.Feedback)b.append(el("p",null,cut(a.Feedback,600)));li.append(b)}
+  if(mcp&&p.x.url)li.append(propActs(p));
+  return li;
+}
+function openProposals(){
+  openDrawer(d=>{head(d,"Proposals","What the team suggests changing. Say yes and Mara puts it in place on her next shift, then tells you what changed.");
+    const wait=propsWaiting();
+    d.append(el("h3",null,"Waiting for your yes"+(wait.length?" ("+wait.length+")":"")));
+    if(!propsLoaded())d.append(el("p","note",errs.i||errs.d||errs.h?"Can't read the proposals right now.":"Loading proposals…"));
+    else if(!wait.length)d.append(el("p","note","Nothing is waiting. Mara reviews one part of the business every weekday and brings you what she finds."));
+    else{const l=el("ul","list");wait.forEach(p=>l.append(propCard(p)));d.append(l)}
+    const jp=wos.filter(w=>isJunoProp(w)&&w.Status==="Needs Belle"&&!yes(w.Approved)&&!isNoted(w));
+    if(jp.length){d.append(el("h3",null,"From Juno · also under Needs you ("+jp.length+")"));const l=el("ul","list");jp.forEach(w=>l.append(woItem(w)));d.append(l)}
+    const on=wos.filter(w=>w.Status!=="Dropped"&&!isDone(w)&&(isChg(w)||(isJunoProp(w)&&(okWait(w)||["Changes asked","Working","New"].includes(w.Status)))));
+    if(on.length){d.append(el("h3",null,"You answered · the team is on it ("+on.length+")"));const l=el("ul","list");on.forEach(w=>l.append(woItem(w)));d.append(l)}
+    const fin=wos.filter(w=>isChg(w)&&isDone(w));
+    if(fin.length){const dd=el("details","about");dd.append(el("summary",null,"✓ In place ("+fin.length+")"));const l=el("ul","list");l.style.marginTop="8px";fin.slice(0,15).forEach(w=>l.append(woItem(w)));dd.append(l);d.append(dd)}
+    const a=el("a",null,"Open the Ideas Inbox in Notion");a.href=IDEAS_URL;a.target="_blank";a.rel="noopener";d.append(a)});
+}
+
 const OPEN=["Working","Needs Belle","Marketing check","Changes asked","New"];
 const fmtDay=s=>{if(!s)return"";if(s.slice(0,10)===todayManila())return"Today";const d=new Date(s.slice(0,10)+"T00:00:00Z");return isNaN(d)?s:d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"})};
 function paper(x){
@@ -664,6 +796,7 @@ function paper(x){
   const foot=el("div","actions"),fz=el("div");
   if(mcp&&x.url){const rb=el("button",isRead(x)?"mb":"mb go",isRead(x)?"\u21A9 Mark unread":"\u2713 Mark as read");rb.type="button";rb.title=isRead(x)?"Show it as new again":"I've read it. Fold it away.";
     rb.onclick=async()=>{rb.disabled=true;rb.textContent="Saving\u2026";try{await setReport(x,!isRead(x));redraw();flash(isRead(x)?"Marked as read. It's folded into the folders below.":"Marked unread.")}catch(e){rb.disabled=false;rb.textContent=isRead(x)?"\u21A9 Mark unread":"\u2713 Mark as read";fz.replaceChildren(el("div","err",errText(e,NOTION,"mark the report")))}};foot.append(rb)}
+  {const np=propsLoaded()?propsWaiting().length:0;if(np){const pb=el("button","mb","💡 Proposals ("+np+")");pb.type="button";pb.title="Review what the team proposes and say yes or not now";pb.onclick=()=>openProposals();foot.append(pb)}}
   const u=safeUrl(x.Link)||safeUrl(x.url);if(u){const a=el("a","btn","Open the full report");a.href=u;a.target="_blank";a.rel="noopener";foot.append(a)}
   if(foot.children.length)c.append(foot,fz);
   return c;
@@ -709,7 +842,8 @@ function openAgent(name){
     const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
     head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
     const top=el("div","actions quickrow"),tz=el("div");
-    if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk)}
+    if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk);
+      const np=propsLoaded()?propsWaiting().length:0;const pb=el("button","btn","💡 Proposals"+(np?" ("+np+")":""));pb.type="button";pb.onclick=()=>openProposals();top.append(pb)}
     if(SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"){
       const b=el("button",isM?"btn":"btn primary","\u25B6 Start "+nick+"'s shift now");b.type="button";b.disabled=!canShift||!mcp;
       if(!canShift)b.title="Starting shifts needs the Claude Code Remote connector";
@@ -810,7 +944,8 @@ function officeData(){
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
     "- Creative drafts from Cleo, Ace, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
     "- Mara is the only agent who reports to Belle, and emails Vincent his items (one short email per shift at most). Ivy sends only replies Belle approved.",
-    "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).");
+    "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).",
+    "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place on her next shift and writes back what changed.");
   nl("COUNTS");
   if(loaded.w)L.push("- Waiting for Belle's OK: "+wos.filter(needsYou).length,"- With Juno for a marketing check first: "+wos.filter(w=>withJuno(w)&&!isNoted(w)).length,"- Being worked on: "+wos.filter(w=>w.Status==="Working").length,"- Queued for a next shift: "+wos.filter(isTodo).length,"- Folded away as Noted: "+wos.filter(w=>isNoted(w)&&w.Status!=="Dropped").length);else L.push("NOT LOADED");
   nl("TEAM");
@@ -834,6 +969,9 @@ function officeData(){
   if(!ctx.huddle)L.push("NOT LOADED");else if(!ctx.huddle.length)L.push("Empty so far.");else ctx.huddle.slice(0,15).forEach(x=>L.push("- "+compact(x,220)));
   nl("LESSONS FROM BELLE (what the team learned from her comments)");
   if(!loaded.s)L.push("NOT LOADED");else if(!lessons.length)L.push("None yet.");else lessons.slice(0,20).forEach(x=>L.push("- "+compact(x,200)));
+  nl("PROPOSALS WAITING FOR BELLE'S YES (the Proposals tab)");
+  if(!propsLoaded())L.push("NOT LOADED");else{const pw=propsWaiting();if(!pw.length)L.push("None waiting.");pw.slice(0,12).forEach(p=>L.push("- "+p.tag+": \""+cut(p.t,200)+"\""+(p.by?" | From: "+cut(p.by,80):"")+(p.date?" | Date: "+p.date:"")+" | "+cut(p.body,500)));
+    const on=wos.filter(w=>isChg(w)&&!isDone(w)&&w.Status!=="Dropped");if(on.length){L.push("Approved by Belle, waiting for Mara to put in place:");on.slice(0,8).forEach(w=>L.push("- \""+cut(w.Request,200)+"\" ("+w.Status+")"))}}
   return L.join("\n");
 }
 const chatOpen=()=>!$("drawer").hidden&&$("drawer").classList.contains("chat");
@@ -958,6 +1096,7 @@ renderWeek();renderFloor();{const pl=$("plan");if(pl.scrollWidth>pl.clientWidth)
   watch(V_WO,"w",r=>{wos=r.slice().sort((a,b)=>String(b.Created||b.createdTime||"").localeCompare(String(a.Created||a.createdTime||"")))});
   watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_RUNS,"l",r=>{runs=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
+  watch(V_IDEAS,"i",r=>{ideas=r},120000);watch(V_DECS,"d",r=>{decs=r},300000);watch(V_HUDN,"h",r=>{hudn=r},300000);
   watch(V_LESSONS,"s",r=>{lessons=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))},300000);
 })();
 })();
