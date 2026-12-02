@@ -238,6 +238,13 @@ textarea{min-height:90px;resize:vertical}
 .mb.del{color:var(--warn);border-color:var(--warn);margin-left:auto;order:9}
 .mb.go{background:var(--ok);border-color:var(--ok);color:var(--panel)}
 .cform{display:flex;flex-direction:column;gap:8px} .cform textarea{min-height:70px}
+.yourmove{display:flex;flex-direction:column;gap:3px;background:var(--warn-bg);border-left:6px solid var(--warn);padding:8px 10px;margin:8px 0 6px;overflow-wrap:anywhere}
+.yourmove b{font-family:var(--f-pix);font-size:10px;letter-spacing:.06em;color:var(--warn)}
+.yourmove span{font-weight:700;font-size:15px;line-height:1.35}
+.yourmove small{font-size:12px;color:var(--muted)}
+.card .why.ym{font-size:14px;font-weight:700;color:var(--ink,inherit)}
+details.fbd{margin-top:6px}details.fbd>summary{cursor:pointer;font-size:12px;color:var(--muted);padding:4px 0}
+.reelbox{margin:6px 0}.reelv{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border:2px solid var(--line);object-fit:contain}
 .meta.fb{white-space:pre-wrap;display:block;border-left:4px solid var(--line);padding-left:8px;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:min(92vw,420px);background:var(--ink);color:var(--bg);padding:10px 14px;font-size:13px;font-weight:600;box-shadow:4px 4px 0 var(--ok)}
 .item.rep .dot{font-family:var(--f-pix);font-size:9px;font-weight:400;letter-spacing:.05em;background:var(--warn);color:var(--panel);padding:2px 5px;margin-right:7px;vertical-align:2px}
@@ -404,7 +411,7 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_01Y3E4Yn9ePDbx9kw6pQxLBJ","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
 const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
 const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
@@ -412,7 +419,16 @@ async function fireOnCall(a){await mcp.callTool(CCR,"fire_trigger",{trigger_id:O
 /* Edie's finished reels (Belle, Dec 2): Output = the video, Feedback line "Planner row: <link>".
    Approve here = the same Go as Approve on the Marketing HQ dashboard: it sets the post's "Go given",
    and the social routine schedules it in Metricool. No extra AI run. */
-const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!safeUrl(w.Output);
+const videoSrc=w=>{const m=txt(w.Feedback).match(/Video asset:\s*([0-9a-f]{32})/i);if(m)return "/_blob/"+m[1].toLowerCase();const o=safeUrl(w.Output);return o&&/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(o)?o:null};
+const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!(safeUrl(w.Output)||videoSrc(w));
+/* "YOUR MOVE" (Belle, Dec 3): every ask to Belle starts with one short line, so she can say okay without reading the whole note. */
+const cutTo=(t,n)=>t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"\u2026":t;
+const yourMove=w=>{const f=txt(w.Feedback);let m=f.match(/^\s*YOUR MOVE:\s*(.+)$/im);if(m)return {t:cutTo(m[1].trim(),170),own:true};
+  m=f.match(/Waiting on you:\s*([^\n]+?)(?:\.(?:\s|$)|$)/i);if(m)return {t:cutTo(m[1].trim(),170),own:false};return null};
+const moveFallback=w=>isReel(w)?"Watch the video. Happy? Approve. Not yet? Comment what to change.":w.Gate==="Costs money"?"Okay to spend on this? Approve, or comment what to change.":w.Gate==="Outward"?"Okay to send or post this? Approve, or comment what to change.":isFind(w)?"Read the report and approve the fixes you want.":"Have a look. Approve if it's good, or comment what to change.";
+function moveBox(w){const y=yourMove(w);const b=el("div","yourmove");b.append(el("b",null,"\uD83D\uDC49 YOUR MOVE"),el("span",null,y?y.t:moveFallback(w)),el("small",null,"\u2713 Approve = okay \u00B7 \uD83D\uDCAC Comment = change something"));return b}
+function videoBox(w){const src=videoSrc(w);if(!src)return null;const box=el("div","reelbox");const v=document.createElement("video");v.className="reelv";v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="metadata";v.src=src;
+  v.onerror=()=>{const n=el("div","note","The video can't play inside the screen. ");const l=el("a",null,"Open it in a new tab");l.href=src;l.target="_blank";l.rel="noopener";n.append(l);box.replaceChildren(n)};box.append(v);return box}
 const plannerRow=w=>{const m=txt(w.Feedback).match(/Planner row:\s*\[?[^\n]*?(?:notion\.(?:so|com)\/(?:p\/)?)?(?:[^\s\/\]()]*-)?([0-9a-f]{32})/i);return m?m[1]:null};
 async function goForReel(w){const id=plannerRow(w);if(!id)return false;const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
   await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_properties",properties:{"date:Go given:start":d,"date:Go given:is_datetime":0}});return true}
@@ -604,8 +620,8 @@ function renderMove(){
   mv.classList.toggle("clear",needs.length===0);$("move-tag").textContent=needs.length?"YOUR MOVE":"ALL CLEAR";
   $("needs-t").textContent=needs.length?(needs.length+" thing"+(needs.length>1?"s are":" is")+" waiting for your OK"+(nj?" · Juno is checking "+nj+" more first":"")):nj?"Nothing needs you. Juno is checking "+nj+" draft"+(nj>1?"s":"")+" before "+(nj>1?"they reach":"it reaches")+" you.":"Nothing needs you. The team is handling it.";
   needs.slice(0,6).forEach(w=>{const c=el("div","card");c.append(el("div","who",(w.Agent||"Agent")+(w["date:Due:start"]?" · due "+fmtDate(w["date:Due:start"]):"")),el("div","what",w.Request||"(untitled)"));
-    c.append(el("div","why",w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Findings report, checked by Juno. Approve it and Mara turns each fix into a task and emails Vincent his part.":isJunoProp(w)?"Juno's proposal. Say yes and the team starts on it.":"Review the draft, then approve or ask for changes."));
-    const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(isFind(w)){const rb=el("button","btn primary","Read the report");rb.type="button";rb.onclick=openNeeds;go.append(rb)}else if(o){const a=el("a","btn primary","Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}
+    {const y=yourMove(w);if(y){c.append(el("div","why ym","\uD83D\uDC49 "+y.t));if(w.Gate==="Costs money"||w.Gate==="Outward")c.append(el("div","why",w.Gate==="Costs money"?"\uD83D\uDCB8 Costs money":"\uD83D\uDCE4 Goes out"))}else c.append(el("div","why",isReel(w)?"Watch the video, then approve or comment.":w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Findings report, checked by Juno. Approve it and Mara turns each fix into a task and emails Vincent his part.":isJunoProp(w)?"Juno's proposal. Say yes and the team starts on it.":"Review the draft, then approve or ask for changes."))}
+    const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(isFind(w)){const rb=el("button","btn primary","Read the report");rb.type="button";rb.onclick=openNeeds;go.append(rb)}else if(isReel(w)&&videoSrc(w)){const vb=el("button","btn primary","\u25B6 Watch the video");vb.type="button";vb.onclick=()=>openAgent("Editor");go.append(vb)}else if(o){const a=el("a","btn primary",isReel(w)?"\u25B6 Watch the video":"Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}
     if(isJunoProp(w)&&mcp&&w.url&&w.Gate!=="Outward"&&w.Gate!=="Costs money"){const qb=el("button","btn primary","\u2713 Approve \u00B7 start");qb.type="button";qb.onclick=async()=>{qb.disabled=true;qb.textContent="Saving\u2026";try{flash(junoYes(await approveJunoProp(w)))}catch(e){qb.disabled=false;qb.textContent="\u2713 Approve \u00B7 start";showMsg(errText(e,NOTION,"approve it"))}};go.append(qb)}
     const dz=el("button","mb","Approve, comment, done");dz.type="button";dz.onclick=openNeeds;go.append(dz);
     if(mcp&&w.url){const nb=el("button","mb","\u2713 Noted");nb.type="button";nb.title="I've seen it. Fold it away.";nb.onclick=async()=>{nb.disabled=true;try{await setWO(w,{Noted:"__YES__"});flash("Noted. Find it again under Noted on the team board.")}catch(e){nb.disabled=false;showMsg(errText(e,NOTION,"mark it noted"))}};go.append(nb)}
@@ -796,8 +812,10 @@ function woItem(w){
   m.append(el("span","pill s-"+(okWait(w)||withJuno(w)?"queued":({"Working":"working","Needs Belle":"needs","New":"queued","Changes asked":"queued","Marketing check":"queued","Approved":"idle","Done":"idle","Dropped":"idle"}[w.Status]||"idle")),lab));
   if(isNoted(w))m.append(el("span","pill s-idle","Noted"));if(yes(w["New comment"]))m.append(el("span","pill s-working","Comment sent"));
   if(w.Agent)m.append(el("span",null,w.Agent));if(w["date:Due:start"])m.append(el("span",null,"Due "+fmtDate(w["date:Due:start"])));if(w.Gate)m.append(el("span",null,w.Gate));
-  li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",isReel(w)?"btn primary":null,isReel(w)?"\u25B6 Watch the video":isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
-  if(w.Feedback)li.append(el("div","meta fb",txt(w.Feedback)));
+  li.append(m);const waits=w.Status==="Needs Belle"&&!yes(w.Approved)&&!withJuno(w);if(waits)li.append(moveBox(w));
+  const vb=isReel(w)&&videoBox(w);if(vb)li.append(vb);
+  const o=safeUrl(w.Output);if(o&&!(vb&&videoSrc(w)===o)){const oa=el("a",isReel(w)&&!vb?"btn primary":null,isReel(w)?"\u25B6 Watch the video":isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
+  if(w.Feedback){const fb=el("div","meta fb",txt(w.Feedback));if(waits){const d=document.createElement("details");d.className="fbd";d.append(el("summary",null,"Full note from "+nickOf(w.Agent)),fb);li.append(d)}else li.append(fb)}
   if(isFind(w)&&mcp&&w.url)li.append(findSheet(w));
   if(mcp&&w.url)li.append(woActs(w));return li;
 }
