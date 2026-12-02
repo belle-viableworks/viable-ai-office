@@ -501,8 +501,9 @@ function renderMove(){
   mv.classList.toggle("clear",needs.length===0);$("move-tag").textContent=needs.length?"YOUR MOVE":"ALL CLEAR";
   $("needs-t").textContent=needs.length?(needs.length+" thing"+(needs.length>1?"s are":" is")+" waiting for your OK"+(nj?" · Juno is checking "+nj+" more first":"")):nj?"Nothing needs you. Juno is checking "+nj+" draft"+(nj>1?"s":"")+" before "+(nj>1?"they reach":"it reaches")+" you.":"Nothing needs you. The team is handling it.";
   needs.slice(0,6).forEach(w=>{const c=el("div","card");c.append(el("div","who",(w.Agent||"Agent")+(w["date:Due:start"]?" · due "+fmtDate(w["date:Due:start"]):"")),el("div","what",w.Request||"(untitled)"));
-    c.append(el("div","why",w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Findings report, checked by Juno. Approve it and Mara turns each fix into a task and emails Vincent his part.":"Review the draft, then approve or ask for changes."));
+    c.append(el("div","why",w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Findings report, checked by Juno. Approve it and Mara turns each fix into a task and emails Vincent his part.":isJunoProp(w)?"Juno's proposal. Say yes and the team starts on it.":"Review the draft, then approve or ask for changes."));
     const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(isFind(w)){const rb=el("button","btn primary","Read the report");rb.type="button";rb.onclick=openNeeds;go.append(rb)}else if(o){const a=el("a","btn primary","Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}
+    if(isJunoProp(w)&&mcp&&w.url&&w.Gate!=="Outward"&&w.Gate!=="Costs money"){const qb=el("button","btn primary","\u2713 Approve \u00B7 start");qb.type="button";qb.onclick=async()=>{qb.disabled=true;qb.textContent="Saving\u2026";try{flash(junoYes(await approveJunoProp(w)))}catch(e){qb.disabled=false;qb.textContent="\u2713 Approve \u00B7 start";showMsg(errText(e,NOTION,"approve it"))}};go.append(qb)}
     const dz=el("button","mb","Approve, comment, done");dz.type="button";dz.onclick=openNeeds;go.append(dz);
     if(mcp&&w.url){const nb=el("button","mb","\u2713 Noted");nb.type="button";nb.title="I've seen it. Fold it away.";nb.onclick=async()=>{nb.disabled=true;try{await setWO(w,{Noted:"__YES__"});flash("Noted. Find it again under Noted on the team board.")}catch(e){nb.disabled=false;showMsg(errText(e,NOTION,"mark it noted"))}};go.append(nb)}
     c.append(go);cards.append(c)});
@@ -742,7 +743,15 @@ function woActs(w){
   const closed=["Approved","Done","Dropped"].includes(w.Status);
   const fail=(e,what,b,label)=>{zone.replaceChildren(el("div","err",errText(e,NOTION,what)));if(b){b.disabled=false;b.textContent=label}};
   const mk=(label,cls,fn)=>{const b=el("button","mb"+(cls?" "+cls:""),label);b.type="button";b.onclick=()=>fn(b,label);row.append(b);return b};
-  if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
+  if(isJunoProp(w)&&!yes(w.Approved)&&!closed){
+    const run=async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{const ok=await approveJunoProp(w);redraw();flash(junoYes(ok))}catch(e){fail(e,"approve it",b,l)}};
+    mk("\u2713 Approve \u00B7 start the work","go",(b,l)=>{
+      if(w.Gate!=="Outward"&&w.Gate!=="Costs money"){run(b,l);return}
+      if(zone.querySelector(".confirm")){zone.replaceChildren();return}
+      const c=el("div","confirm");c.append(el("div",null,w.Gate==="Costs money"?"This one costs money. Your yes is your OK to spend on it, and the team starts right away.":"This one sends or posts something. Your yes lets it go out, and the team starts right away."));
+      const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();y.onclick=()=>{n.disabled=true;run(y,"Yes, approve")};
+      const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
+  }else if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
     const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
     y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();redraw();flash(isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
@@ -800,6 +809,14 @@ async function mgrJob(request,p,content){
   wos.unshift(Object.assign({},pr,{url:"",Created:new Date().toISOString(),Noted:"__NO__",Approved:"__NO__","New comment":"__NO__",Feedback:""}));
   return callMara();
 }
+/* Belle's quick yes on a "Juno proposes" Work Order: tick it, then hand Mara the start so nobody waits for a shift */
+async function approveJunoProp(w){
+  await setWO(w,{Approved:"__YES__",Status:"Needs Belle",Feedback:("Belle, "+stamp()+": Approved. Go ahead.\n"+txt(w.Feedback)).trim().slice(0,1900)});
+  if(!callOn())return false;
+  const t=String(w.Request||"").replace(/^juno proposes\s*:?\s*/i,"");
+  try{return await mgrJob("Approved change: Juno's proposal: "+cut(t,300),{x:w},"Belle approved Juno's proposal on the office screen, "+stamp()+" (Manila time).\n\nThe proposal: "+w.url+"\n\nStart the work now. Run Juno (the marketing-manager helper) to turn it into briefs and first steps today, as Juno's own rule for an approved proposal says. Paste the links at the start of the proposal's Feedback and set the proposal to Done. Anything that sends, posts or costs money beyond what she approved still stops for Belle. Then set this Work Order to Done and write in Feedback what was started and where.")}catch(e){return false}
+}
+const junoYes=ok=>ok?"Approved. Mara and Juno are starting on it now. You get a ping when it's moving.":"Approved. Juno turns it into briefs on the next shift.";
 async function approveProp(p,note){
   const kind=p.k==="decision"?"Approved decision: ":p.tag==="Idea"?"Approved idea: ":"Approved change: ";
   const started=await mgrJob(kind+cut(p.t,400)+(note?" | Belle's note: "+note:""),p,"Belle approved this on the office screen, "+stamp()+" (Manila time).\n\nThe proposal: "+p.x.url+"\n\nWhat was proposed: "+cut(p.body,1500)+(note?"\n\nBelle's note: "+note:"")+"\n\nPut it in place this shift (office rules, \"Approved changes\"). Then set this Work Order to Done and write in Feedback what you changed and where.");
@@ -814,15 +831,8 @@ function propActs(p){
   const shut=()=>{mode="";zone.replaceChildren()};
   const fail=(e,what)=>{mode="";zone.replaceChildren(el("div","err",errText(e,NOTION,what)))};
   const ns=nextShift("Manager");const when=ns!=null?" ("+fmtIn(ns).replace(/^Next shift /,"")+")":"";
-  mk("✓ Approve","go","a",()=>{
-    const f=el("form","cform confirm");
-    f.append(el("div",null,(p.k==="decision"?"Say yes to this decision? It becomes the rule the team follows. Mara and Juno put it in place":"Say yes to this? Mara puts it in place")+(callOn()?" right away":" on her next shift"+when)+" and writes back what changed. Anything that sends, posts or costs money still comes to you first."));
-    const ta=el("textarea");ta.maxLength=500;ta.placeholder="Add a note for Mara (optional)";ta.setAttribute("aria-label","Note for Mara, optional");ta.style.minHeight="52px";
-    const y=el("button","btn primary","Yes, approve");y.type="submit";const n=el("button","btn","Cancel");n.type="button";n.onclick=shut;
-    const ar=el("div","actions");ar.append(y,n);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
-    f.addEventListener("submit",async e=>{e.preventDefault();if(y.disabled)return;y.disabled=true;n.disabled=true;y.textContent="Saving…";
-      try{const pk=await approveProp(p,ta.value.trim());redraw();flash(pk?"Approved. Mara is putting it in place now. You get a ping when she's done.":"Approved. Mara puts it in place on her next shift"+when+".")}catch(err){fail(err,"approve it")}});
-    zone.replaceChildren(f);y.focus()});
+  const ab=mk("✓ Approve · start","go","a",async()=>{mode="";zone.replaceChildren();ab.disabled=true;ab.textContent="Saving…";
+    try{const pk=await approveProp(p,"");redraw();flash(pk?"Approved. Mara is putting it in place now. You get a ping when she's done.":"Approved. Mara puts it in place on her next shift"+when+".")}catch(err){ab.disabled=false;ab.textContent="✓ Approve · start";fail(err,"approve it")}});
   mk("✕ Not now","","n",()=>{
     const c=el("div","confirm");c.append(el("div",null,"Set this aside? It leaves your list and is marked "+(p.k==="decision"?"Retired in the Decision Log":"Parked in Notion")+". The team won't bring it back unless something changes."));
     const y=el("button","btn primary","Yes, set it aside");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=shut;
@@ -855,7 +865,7 @@ function propCard(p){
   return li;
 }
 function openProposals(){
-  openDrawer(d=>{head(d,"Proposals","What the team suggests changing. Say yes and Mara puts it in place"+(callOn()?" right away":" on her next shift")+", then tells you what changed.");
+  openDrawer(d=>{head(d,"Proposals","What the team suggests changing. One tap on Approve and the work starts"+(callOn()?" right away":" on the next shift")+". Mara tells you what changed.");
     const wait=propsWaiting();
     d.append(el("h3",null,"Waiting for your yes"+(wait.length?" ("+wait.length+")":"")));
     if(!propsLoaded())d.append(el("p","note",errs.i||errs.d||errs.h?"Can't read the proposals right now.":"Loading proposals…"));
@@ -863,7 +873,8 @@ function openProposals(){
     else{const l=el("ul","list");wait.forEach(p=>l.append(propCard(p)));d.append(l)}
     const jp=wos.filter(w=>isJunoProp(w)&&w.Status==="Needs Belle"&&!yes(w.Approved)&&!isNoted(w));
     if(jp.length){d.append(el("h3",null,"From Juno · also under Needs you ("+jp.length+")"));const l=el("ul","list");jp.forEach(w=>l.append(woItem(w)));d.append(l)}
-    const on=wos.filter(w=>w.Status!=="Dropped"&&!isDone(w)&&(isChg(w)||(isJunoProp(w)&&(okWait(w)||["Changes asked","Working","New"].includes(w.Status)))));
+    const jset=new Set(wos.filter(isJunoProp).flatMap(w=>[pg(w.url),String(w.url||"")]).filter(Boolean));
+    const on=wos.filter(w=>w.Status!=="Dropped"&&!isDone(w)&&!(isChg(w)&&w.Output&&(jset.has(pg(w.Output))||jset.has(String(w.Output))))&&(isChg(w)||(isJunoProp(w)&&(okWait(w)||["Changes asked","Working","New"].includes(w.Status)))));
     if(on.length){d.append(el("h3",null,"You answered · the team is on it ("+on.length+")"));const l=el("ul","list");on.forEach(w=>l.append(woItem(w)));d.append(l)}
     const fin=wos.filter(w=>isChg(w)&&isDone(w));
     if(fin.length){const dd=el("details","about");dd.append(el("summary",null,"✓ In place ("+fin.length+")"));const l=el("ul","list");l.style.marginTop="8px";fin.slice(0,15).forEach(w=>l.append(woItem(w)));dd.append(l);d.append(dd)}
@@ -1036,7 +1047,8 @@ function officeData(){
     "- Mara is the only agent who reports to Belle, and emails Vincent his items (one short email per shift at most). Ivy sends only replies Belle approved.",
     "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).",
     "- Findings reports: after a shift an agent lists what needs fixing in a Work Order that starts \"Findings:\". Juno checks it, then Belle approves it under Needs you. After her yes Mara turns each fix into a Marketing Tasks row (her dashboard shows those), emails Vincent his part and sets a check that it got fixed.",
-    "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place right away and writes back what changed.");
+    "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place right away and writes back what changed. One tap on Approve is enough; only things that send or cost money ask her to confirm.",
+    "- Juno's proposals (\"Juno proposes: ...\") have a quick Approve wherever they show, in any state. After her yes Mara starts the work right away with Juno, who turns it into briefs.");
   nl("COUNTS");
   if(loaded.w)L.push("- Waiting for Belle's OK: "+wos.filter(needsYou).length,"- With Juno for a marketing check first: "+wos.filter(w=>withJuno(w)&&!isNoted(w)).length,"- Being worked on: "+wos.filter(w=>w.Status==="Working").length,"- Queued for a next shift: "+wos.filter(isTodo).length,"- Folded away as Noted: "+wos.filter(w=>isNoted(w)&&w.Status!=="Dropped").length);else L.push("NOT LOADED");
   nl("TEAM");

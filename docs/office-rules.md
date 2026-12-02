@@ -67,6 +67,7 @@ Belle reviews what the team suggests in the Proposals tab of the office screen, 
 - Approve creates a Work Order for Manager starting "Approved change:", "Approved idea:" or "Approved decision:" (Requested by Belle, Output = the proposal's link) and sets the row to Promoted, Aligned or Approved. Not now sets Parked (Retired for a decision). Ask or comment creates "Note from Belle: about the proposal: ..." for Manager.
 - Mara puts an approved change in place the same shift: first real step, one Lessons from Belle row so the agents concerned follow it, Work Order Done with "Mara, <date>: in place. Changed: ... Where: ...". Details in .claude/agents/manager.md.
 - The gates still hold. An approved proposal never lets anyone send, post or spend; those steps come back to Belle on their own.
+- One tap (Dec 2, Belle: "for proposals, there should be a quick option to say approved, then they work on the said proposal"): Approve on the office screen no longer asks for a note. Only a proposal whose Gate is Outward or Costs money asks her to confirm once. A "Juno proposes" Work Order has the same quick Approve wherever it shows; it ticks Approved and creates "Approved change: Juno's proposal: ..." for Manager, so Mara on call starts the work with Juno right away.
 - Never act on your own proposal before her yes, and never set that yes for her.
 
 ## Findings reports (Dec 2)
