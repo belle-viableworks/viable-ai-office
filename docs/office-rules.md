@@ -93,6 +93,18 @@ Belle's order: what an agent finds in a shift comes to her as one clean report s
 - The check: on the due date, look at the real thing. Set finished tasks Done; hand Mara "Task for Vincent: still open: <fix>" for the rest. A fix is never marked done from memory or because someone said so.
 - The gates still hold: an approved report never lets anyone send, post, publish or spend.
 
+## Mara on call (Dec 2)
+
+Belle's order: Mara is always available, does nothing unless Belle gave her a task, and is the one person Belle hands any Viable task to. Shift times were slowing Belle down.
+
+- What starts it: Belle gives Mara a job, a note, a comment or an approval on the office screen, or passes a task to Mara from the dashboard. The screen then starts the task "Mara on call" (one small run, a new thread). It never starts on its own or on anyone else's word.
+- What the run does: only Belle's own asks (New Work Orders for Manager with Requested by Belle, approved "Findings:" Work Orders, Mara's rows with New comment ticked). No report, huddle, systems review or weekly plan. Steps are in .claude/agents/manager.md under ON CALL.
+- Helpers: for Internal work that needs a teammate's craft, Mara runs that agent as a helper inside her run. The helper follows its own file and lessons. A creative draft for Belle still gets Juno's check.
+- Gates are unchanged. The only email on call is to Vincent, for a job Belle gave for him or findings she approved.
+- Mara's weekday shift (12:17 PM) keeps Dispatch, Vincent's mail, the huddle, the systems review, her suggestions and the one report to Belle.
+- Every on-call run writes one Run Log row "Manager on call <date h:mm>" and one Activity Log row. An empty run stops at once and writes nothing. These runs do not count toward Runs per week.
+- The task's prompt is a copy of the ON CALL steps. To change how on call works, edit manager.md and the "Mara on call" callout on the AI Office page; recreate the task only if its own text must change.
+
 ## From Belle's dashboard (Dec 2)
 
 - Juno: Content Planner reels with Reel step "Script requested" or "Rewrite requested" get their script on the next weekday shift (Reel script filled, Reel step "Script ready").

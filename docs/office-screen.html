@@ -42,6 +42,14 @@ button{font:inherit;cursor:pointer}
 .needs.calm{border-color:var(--line);background:var(--panel);color:var(--muted)}
 .needs.calm .dot{background:var(--ok);animation:none}
 @keyframes blink{50%{opacity:.2}}
+.oncall{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border:2px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:13px;text-align:left}
+.oncall .oc-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.oncall b{color:var(--ink);font-weight:700}
+.oncall.busy{border-color:var(--ok);color:var(--ink);box-shadow:4px 4px 0 var(--ok)}
+.oncall.busy .oc-dot{animation:blink 1s steps(2) infinite}
+.oncall.fail{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.oncall.fail .oc-dot{background:var(--warn)}
+.oncall .oc-act{margin-left:auto;flex:none;text-decoration:underline}
 .tabs{display:flex;gap:8px}
 .tab{font-family:var(--f-pix);font-size:11px;padding:8px 12px 6px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);color:var(--muted)}
 .tab[aria-selected="true"]{border-color:var(--ink);background:var(--panel);color:var(--ink)}
@@ -306,9 +314,11 @@ button.tile{cursor:pointer}
     </div>
     <div class="strip">
       <button class="btn" id="talk" type="button">💬 Talk to Mara</button>
-      <button class="btn primary" id="newjob" type="button">+ Give a job</button>
+      <button class="btn primary" id="newjob" type="button">+ Give Mara a job</button>
     </div>
   </header>
+
+  <button class="oncall" id="oncall" type="button" hidden><span class="oc-dot"></span><span id="oncall-t"></span><span class="oc-act" id="oncall-a"></span></button>
 
   <div class="tiles">
     <button class="tile t-needs" id="t-needs" type="button"><span class="n" id="c-needs">–</span><span class="l">Needs you</span></button>
@@ -395,6 +405,29 @@ const BASE=[
  {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Planned",Order:8,"date:Start:start":"2026-12-08"}
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
+/* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
+const ONCALL="trig_013TZL9AuwR8p4s1RJ4vchHL";
+let callAt=0,callLast=0,callTrail=null,callState="";
+try{callAt=+localStorage.getItem("vw-oncall")||0}catch(e){}
+const callOn=()=>!!(mcp&&canShift);
+const forMara=w=>(w.Agent==="Manager"&&w["Requested by"]==="Belle"&&(w.Status==="New"||w.Status==="Working"))||(w.Agent==="Manager"&&yes(w["New comment"]))||(isFind(w)&&yes(w.Approved)&&w.Status!=="Done"&&w.Status!=="Dropped");
+function callBusy(){const age=Date.now()-callAt;if(!callAt||age>15*6e4)return false;return age<9e4||!loaded.w||wos.some(forMara)}
+async function fireCall(){callLast=Date.now();try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL});callState="on";callAt=Date.now();try{localStorage.setItem("vw-oncall",String(callAt))}catch(e){}}catch(e){callState="fail"}renderCall()}
+/* true = Mara is being started. Quick jobs in a row share one run; one more run a minute later catches stragglers. */
+async function callMara(){if(!callOn())return false;
+  const gap=Date.now()-callLast;
+  if(gap>6e4){callState="go";renderCall();await fireCall();return callState==="on"}
+  if(!callTrail)callTrail=setTimeout(()=>{callTrail=null;fireCall()},6e4-gap+500);
+  renderCall();return callState!=="fail"}
+const maraNow=ok=>ok?"Mara is starting on it now. You get a ping when she's done.":"Saved. Mara picks it up on her next shift.";
+function renderCall(){const b=$("oncall");if(!b)return;const t=$("oncall-t"),a=$("oncall-a");
+  const mr=roster.find(x=>x.Agent==="Manager");const off=mr&&(mr.Status==="Paused"||mr.Status==="Planned");
+  if(callState==="fail"){b.hidden=false;b.className="oncall fail";t.textContent="Saved, but Mara didn't start. She picks it up on her next shift.";a.textContent=callOn()?"Try again":"";return}
+  if(!callOn()||off){b.hidden=true;return}
+  b.hidden=false;const busy=callState==="go"||callBusy();b.className="oncall"+(busy?" busy":"");
+  t.replaceChildren();
+  if(busy){t.append(el("b",null,"MARA IS ON IT"),document.createTextNode(callAt&&callState!=="go"?" · started "+new Date(callAt).toLocaleTimeString("en-US",{timeZone:"Asia/Manila",hour:"numeric",minute:"2-digit"})+" · her answer lands under Needs you":" · starting now"));a.textContent=""}
+  else{t.append(el("b",null,"MARA IS ON CALL"),document.createTextNode(" · give her a job and she starts right away"));a.textContent="Give a job"}}
 
 let roster=BASE.slice(), wos=[], runs=[], reports=[], lessons=[], ideas=[], decs=[], hudn=[], repTab="Daily", colOpen={}, lastSig="", mcp=null, sample=null, canShift=false, loaded={r:false,w:false,l:false,p:false,s:false,i:false,d:false,h:false}, errs={};
 /* who sees what: Juno checks the creatives' drafts before they count as "Needs you"; Noted folds a job away; Approved means you already said yes */
@@ -476,7 +509,7 @@ function renderMove(){
   if(needs.length>6){const b=el("button","btn","See all "+needs.length);b.type="button";b.onclick=openNeeds;cards.append(b)}
   const np=propsLoaded()?propsWaiting().length:0;
   if(np){const w=np+" proposal"+(np>1?"s":"");$("needs-t").textContent=needs.length||nj?$("needs-t").textContent+" · "+w+" to review":"Nothing needs your OK. "+w+" from the team to review when you have a minute.";
-    const c=el("div","card prop");c.append(el("div","who","Proposals"),el("div","what",w+" waiting for your yes"),el("div","why","Changes the team suggests. Say yes and Mara puts it in place on her next shift."));
+    const c=el("div","card prop");c.append(el("div","who","Proposals"),el("div","what",w+" waiting for your yes"),el("div","why","Changes the team suggests. Say yes and Mara puts it in place"+(callOn()?" right away.":" on her next shift.")));
     const go=el("div","go");const b=el("button","btn primary","Review proposals");b.type="button";b.onclick=()=>openProposals();go.append(b);c.append(go);cards.append(c)}
 }
 /* ---- the office map. All positions are % of the floor image (x from left, y from top), feet first. ---- */
@@ -522,7 +555,7 @@ function placements(){
 function statusLine(pl){const a=pl.r.Agent,st=pl.st;
   if(st==="needs"){const n=nNeeds(a);return n+" draft"+(n>1?"s":"")+" waiting for your OK"}
   if(st==="working")return"Working on a job now";
-  if(st==="queued"){const n=nQueue(a);return n+" job"+(n>1?"s":"")+" for the next shift"}
+  if(st==="queued"){const n=nQueue(a);return n+" job"+(n>1?"s":"")+(a==="Manager"&&callBusy()?" · starting now":" for the next shift")}
   if(st==="paused")return"Paused by you";
   if(st==="planned")return"Starts "+(fmtDate(pl.r["date:Start:start"])||"later");
   return pl.spot?pl.spot.e+" "+pl.spot.t:"Idle";
@@ -608,7 +641,7 @@ function renderFloor(){
   setN("c-work",n(w=>w.Status==="Working"));setN("c-queue",n(isTodo));
   {const ld=propsLoaded(),np=ld?propsWaiting().length:0,t=$("t-prop");$("c-prop").textContent=ld?String(np):"–";t.classList.toggle("on",np>0);t.classList.toggle("t-zero",ld&&np===0)}
   const wk=Date.now()-7*864e5;$("c-runs").textContent=loaded.l?String(runs.filter(x=>{const t=Date.parse(x["date:Date:start"]||x.createdTime||"");return !isNaN(t)&&t>=wk}).length):"–";
-  renderMove();
+  renderMove();renderCall();
 }
 
 $("t-needs").addEventListener("click",openNeeds);
@@ -710,17 +743,13 @@ function woActs(w){
   const fail=(e,what,b,label)=>{zone.replaceChildren(el("div","err",errText(e,NOTION,what)));if(b){b.disabled=false;b.textContent=label}};
   const mk=(label,cls,fn)=>{const b=el("button","mb"+(cls?" "+cls:""),label);b.type="button";b.onclick=()=>fn(b,label);row.append(b);return b};
   if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
-    const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? On her next shift Mara turns each fix into a task on your dashboard, emails Vincent his part, and sets a check that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
+    const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
-    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});redraw();flash(isFind(w)?"Approved. Mara makes the tasks and emails Vincent on her next shift.":"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
+    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();redraw();flash(isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
     const ar=el("div","actions");ar.append(y);
-    if(isFind(w)&&canShift){const yn=el("button","btn",findVincent(w)?"Approve + email Vincent now":"Approve + start Mara now");yn.type="button";yn.title="Mara runs one extra shift right away, so the tasks and Vincent's email go out in a few minutes. It uses some of your Claude plan, like any chat.";
-      yn.onclick=async()=>{y.disabled=true;yn.disabled=true;n.disabled=true;yn.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"})}catch(e){fail(e,"approve it");return}
-        let ok=true;try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS.Manager})}catch(e){ok=false}
-        redraw();flash(ok?"Approved, and Mara's shift is starting. The tasks and Vincent's email go out in a few minutes.":"Approved. Mara's shift didn't start, so she picks it up on her next one.")};ar.append(yn)}
     ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
   if(!closed)mk("Mark done","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"Done"});redraw();flash("Marked done. It moved to Finished jobs.")}catch(e){fail(e,"mark it done",b,l)}});
-  if(w.Status==="Done")mk("\u21A9 Reopen","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New"});redraw();flash("Reopened. "+who+" picks it up next shift.")}catch(e){fail(e,"reopen it",b,l)}});
+  if(w.Status==="Done")mk("\u21A9 Reopen","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New"});const rk=w.Agent==="Manager"&&w["Requested by"]==="Belle"&&await callMara();redraw();flash(rk?"Reopened. Mara is starting on it now.":"Reopened. "+who+" picks it up next shift.")}catch(e){fail(e,"reopen it",b,l)}});
   mk("\uD83D\uDCAC Comment","",()=>{
     if(zone.querySelector("form")){zone.replaceChildren();return}
     const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=600;ta.placeholder="Tell "+who+" what you think. They learn from it.";ta.setAttribute("aria-label","Comment for "+who);
@@ -728,7 +757,7 @@ function woActs(w){
     let ch=null;if(w.Status==="Needs Belle"&&!yes(w.Approved)){ch=el("button","btn warn","Send + ask for changes");ch.type="button";ar.append(ch)}
     const send=async changes=>{const t=ta.value.trim();if(!t){ta.focus();return}sv.disabled=true;if(ch)ch.disabled=true;sv.textContent="Sending\u2026";
       const props={Feedback:("Belle, "+stamp()+": "+t+"\n"+txt(w.Feedback)).trim().slice(0,1900),"New comment":"__YES__"};if(changes)props.Status="Changes asked";
-      try{await setWO(w,props);redraw();flash(changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
+      try{await setWO(w,props);const ck=w.Agent==="Manager"&&await callMara();redraw();flash(ck?"Sent. Mara is reading it now and logs what she learned.":changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
       catch(e){fail(e,"save the comment");sv.disabled=false;sv.textContent="Send comment";if(ch)ch.disabled=false}};
     f.addEventListener("submit",e=>{e.preventDefault();send(false)});if(ch)ch.onclick=()=>send(true);
     {const mb=micBtn(ta);if(mb)ar.append(mb)}
@@ -769,14 +798,15 @@ async function mgrJob(request,p,content){
   const pr={"Request":request.slice(0,1800),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"Output":p.x.url,"date:Due:start":dueNext(),"date:Due:is_datetime":0};
   await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:pr,content}]});
   wos.unshift(Object.assign({},pr,{url:"",Created:new Date().toISOString(),Noted:"__NO__",Approved:"__NO__","New comment":"__NO__",Feedback:""}));
+  return callMara();
 }
 async function approveProp(p,note){
   const kind=p.k==="decision"?"Approved decision: ":p.tag==="Idea"?"Approved idea: ":"Approved change: ";
-  await mgrJob(kind+cut(p.t,400)+(note?" | Belle's note: "+note:""),p,"Belle approved this on the office screen, "+stamp()+" (Manila time).\n\nThe proposal: "+p.x.url+"\n\nWhat was proposed: "+cut(p.body,1500)+(note?"\n\nBelle's note: "+note:"")+"\n\nPut it in place this shift (office rules, \"Approved changes\"). Then set this Work Order to Done and write in Feedback what you changed and where.");
+  const started=await mgrJob(kind+cut(p.t,400)+(note?" | Belle's note: "+note:""),p,"Belle approved this on the office screen, "+stamp()+" (Manila time).\n\nThe proposal: "+p.x.url+"\n\nWhat was proposed: "+cut(p.body,1500)+(note?"\n\nBelle's note: "+note:"")+"\n\nPut it in place this shift (office rules, \"Approved changes\"). Then set this Work Order to Done and write in Feedback what you changed and where.");
   const up=p.k==="idea"?{Status:"Promoted"}:p.k==="huddle"?{Status:"Aligned"}:{Status:"Approved","date:Date:start":todayManila(),"date:Date:is_datetime":0};
   /* the job above already carries her yes and takes this card off the list; if this tidy-up fails, Mara fixes the row on her shift */
   try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(p.x),command:"update_properties",properties:up})}catch(e){}
-  dropProp(p);renderFloor();refresh();
+  dropProp(p);renderFloor();refresh();return started;
 }
 function propActs(p){
   const box=el("div","wa"),row=el("div","wa-row"),zone=el("div","wa-zone");let mode="";
@@ -786,12 +816,12 @@ function propActs(p){
   const ns=nextShift("Manager");const when=ns!=null?" ("+fmtIn(ns).replace(/^Next shift /,"")+")":"";
   mk("✓ Approve","go","a",()=>{
     const f=el("form","cform confirm");
-    f.append(el("div",null,(p.k==="decision"?"Say yes to this decision? It becomes the rule the team follows. Mara and Juno put it in place":"Say yes to this? Mara puts it in place")+" on her next shift"+when+" and writes back what changed. Anything that sends, posts or costs money still comes to you first."));
+    f.append(el("div",null,(p.k==="decision"?"Say yes to this decision? It becomes the rule the team follows. Mara and Juno put it in place":"Say yes to this? Mara puts it in place")+(callOn()?" right away":" on her next shift"+when)+" and writes back what changed. Anything that sends, posts or costs money still comes to you first."));
     const ta=el("textarea");ta.maxLength=500;ta.placeholder="Add a note for Mara (optional)";ta.setAttribute("aria-label","Note for Mara, optional");ta.style.minHeight="52px";
     const y=el("button","btn primary","Yes, approve");y.type="submit";const n=el("button","btn","Cancel");n.type="button";n.onclick=shut;
     const ar=el("div","actions");ar.append(y,n);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
     f.addEventListener("submit",async e=>{e.preventDefault();if(y.disabled)return;y.disabled=true;n.disabled=true;y.textContent="Saving…";
-      try{await approveProp(p,ta.value.trim());redraw();flash("Approved. Mara puts it in place on her next shift"+when+".")}catch(err){fail(err,"approve it")}});
+      try{const pk=await approveProp(p,ta.value.trim());redraw();flash(pk?"Approved. Mara is putting it in place now. You get a ping when she's done.":"Approved. Mara puts it in place on her next shift"+when+".")}catch(err){fail(err,"approve it")}});
     zone.replaceChildren(f);y.focus()});
   mk("✕ Not now","","n",()=>{
     const c=el("div","confirm");c.append(el("div",null,"Set this aside? It leaves your list and is marked "+(p.k==="decision"?"Retired in the Decision Log":"Parked in Notion")+". The team won't bring it back unless something changes."));
@@ -803,8 +833,8 @@ function propActs(p){
     const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=600;ta.placeholder="Ask Mara a question, or say what to change. The proposal stays here for your yes.";ta.setAttribute("aria-label","Question or comment for Mara");
     const sv=el("button","btn primary","Send to Mara");sv.type="submit";const ar=el("div","actions");ar.append(sv);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
     f.addEventListener("submit",async e=>{e.preventDefault();const t=ta.value.trim();if(!t||sv.disabled)return;sv.disabled=true;sv.textContent="Sending…";
-      try{await mgrJob("Note from Belle: about the proposal: "+t+" (Proposal: "+cut(p.t,200)+")",p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+p.x.url+"\n\nAnswer in this Work Order's Feedback, starting \"Mara, <date>:\", and set it Done. If she asks for a change, rework the proposal row itself. Leave the proposal open for her yes.");
-        renderFloor();refresh();redraw();flash("Sent. Mara answers on her next shift"+when+".")}catch(err){fail(err,"send it")}});
+      try{const ak=await mgrJob("Note from Belle: about the proposal: "+t+" (Proposal: "+cut(p.t,200)+")",p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+p.x.url+"\n\nAnswer in this Work Order's Feedback, starting \"Mara, <date>:\", and set it Done. If she asks for a change, rework the proposal row itself. Leave the proposal open for her yes.");
+        renderFloor();refresh();redraw();flash(ak?"Sent. Mara is on it now and answers here in a few minutes.":"Sent. Mara answers on her next shift"+when+".")}catch(err){fail(err,"send it")}});
     zone.replaceChildren(f);ta.focus()});
   const u=safeUrl(p.x.url);if(u){const a=el("a","mb","Open in Notion");a.href=u;a.target="_blank";a.rel="noopener";row.append(a)}
   box.append(row,zone);return box;
@@ -820,12 +850,12 @@ function propCard(p){
   if(rest.length){const dd=el("details","about");dd.append(el("summary",null,"Why, evidence and what to expect"));const w=el("div","pp-more");rest.forEach(x=>{const b=el("div","pp-sx");if(x.l)b.append(el("h4",null,x.l));b.append(el("p",null,x.t));w.append(b)});dd.append(w);li.append(dd)}
   const asks=linkedWO(p.x,isAsk);
   if(asks.length){const a=asks[0];const q=String(a.Request||"").replace(/^note from belle:\s*about the proposal:\s*/i,"").replace(/\s*\(Proposal: [\s\S]*\)\s*$/,"");
-    const b=el("div","pp-ask");b.append(el("h4",null,isDone(a)?"You asked · Mara answered":"You asked · Mara answers on her next shift"),el("p",null,"“"+cut(q,300)+"”"));if(a.Feedback)b.append(el("p",null,cut(a.Feedback,600)));li.append(b)}
+    const b=el("div","pp-ask");b.append(el("h4",null,isDone(a)?"You asked · Mara answered":callOn()?"You asked · Mara is answering":"You asked · Mara answers on her next shift"),el("p",null,"“"+cut(q,300)+"”"));if(a.Feedback)b.append(el("p",null,cut(a.Feedback,600)));li.append(b)}
   if(mcp&&p.x.url)li.append(propActs(p));
   return li;
 }
 function openProposals(){
-  openDrawer(d=>{head(d,"Proposals","What the team suggests changing. Say yes and Mara puts it in place on her next shift, then tells you what changed.");
+  openDrawer(d=>{head(d,"Proposals","What the team suggests changing. Say yes and Mara puts it in place"+(callOn()?" right away":" on her next shift")+", then tells you what changed.");
     const wait=propsWaiting();
     d.append(el("h3",null,"Waiting for your yes"+(wait.length?" ("+wait.length+")":"")));
     if(!propsLoaded())d.append(el("p","note",errs.i||errs.d||errs.h?"Can't read the proposals right now.":"Loading proposals…"));
@@ -890,7 +920,7 @@ function quickJob(d,r){
   f.addEventListener("submit",async e=>{e.preventDefault();if(!ta.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
     const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":ta.value.trim().slice(0,1800),"Agent":woName(r.Agent),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
-      ta.value="";out.replaceChildren(el("p","note","Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
+      const qk=r.Agent==="Manager"&&await callMara();ta.value="";out.replaceChildren(el("p","note",qk?"Added. "+maraNow(true):"Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
     catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Give job"}});
   d.append(f);
 }
@@ -898,14 +928,14 @@ function openAgent(name){
   const r=roster.find(x=>x.Agent===name)||{Agent:name};const st=stateOf(r);const nick=NICK[r.Agent]||r.Agent;const isM=r.Agent==="Manager";
   openDrawer(d=>{
     const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
-    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
+    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,isM&&callOn()&&ns!=null?"On call: starts the moment you give her a job · daily report "+fmtIn(ns).replace(/^Next shift /,""):LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
     const top=el("div","actions quickrow"),tz=el("div");
     if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk);
       const np=propsLoaded()?propsWaiting().length:0;const pb=el("button","btn","💡 Proposals"+(np?" ("+np+")":""));pb.type="button";pb.onclick=()=>openProposals();top.append(pb)}
     if(SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"){
-      const b=el("button",isM?"btn":"btn primary","\u25B6 Start "+nick+"'s shift now");b.type="button";b.disabled=!canShift||!mcp;
+      const b=el("button",isM?"btn":"btn primary",isM?"\u25B6 Run Mara's full report now":"\u25B6 Start "+nick+"'s shift now");b.type="button";b.disabled=!canShift||!mcp;
       if(!canShift)b.title="Starting shifts needs the Claude Code Remote connector";
-      b.onclick=()=>{if(tz.firstChild){tz.replaceChildren();return}const c=el("div","confirm");c.append(el("div",null,isM?"Mara runs one extra shift now: she moves the jobs along, emails Vincent if something is new for him, and files a fresh report here in a few minutes. It uses some of your Claude plan, like any chat.":"This runs one extra shift for "+nick+" now. It uses some of your Claude plan, like any chat."));
+      b.onclick=()=>{if(tz.firstChild){tz.replaceChildren();return}const c=el("div","confirm");c.append(el("div",null,isM?"You don't need this for a job: Mara starts on those by herself. This runs her full daily round now: she moves everyone's jobs along, emails Vincent if something is new for him, and files a fresh report here in a few minutes. It uses some of your Claude plan, like any chat.":"This runs one extra shift for "+nick+" now. It uses some of your Claude plan, like any chat."));
         const go=el("button","btn primary","Yes, start it");go.type="button";const no=el("button","btn","Cancel");no.type="button";no.onclick=()=>tz.replaceChildren();
         go.onclick=async()=>{go.disabled=true;go.textContent="Starting\u2026";try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r.Agent]});c.replaceChildren(el("div",null,"Started. A new thread for this shift appears in your Claude project in a minute or two, and this page updates as "+nick+" writes to Notion."))}
           catch(e){c.replaceChildren(el("div",null,errText(e,CCR,"start the shift")))}};
@@ -982,29 +1012,31 @@ SUGGESTIONS
 - When she asks what to do, or you notice something off (overdue, stuck, a paused agent, a pile-up, nothing moving), suggest one or two moves. Start that line with "My take:" so facts and opinion stay apart, and name the job or number it rests on.
 
 WHAT YOU CAN'T DO FROM HERE
-- You can't send, post, publish, spend, approve, or change Notion from this chat. Approving is hers, with the buttons on this screen. The team works in shifts, so a job starts on that agent's next shift. Never say something is done unless OFFICE DATA shows it.
+- You can't send, post, publish, spend, approve, or change Notion from this chat. Approving is hers, with the buttons on this screen. You are on call: a job Belle gives YOU (agent Manager) starts a minute or two after she taps the button, and you bring in a teammate as a helper when it needs their craft. A job given straight to another agent waits for that agent's next shift. Never say something is done unless OFFICE DATA shows it.
 
 JOBS
 - When she asks for work, or says yes to a suggestion, put a job line at the very end of your reply, exactly like this:
 [[JOB: <agent> | <the job in plain words, complete enough to do without this chat>]]
 - <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Ad script writer, Editor.
-- She gets a button to confirm. Nothing is created until she taps it, so say "want me to queue it?" style, not "done".
+- She gets a button to confirm. Nothing is created until she taps it, so say "want me to start on it?" style, not "done".
+- Default to agent Manager: she wants one person to hand things to, and you start right away. Use another agent only when she names them or the work can wait for their shift.
 - At most 2 job lines per reply, and only when she asked or agreed.
-- Something for you to do or remember on your next shift: agent Manager, job starts with "Note from Belle:".
-- Something for Vincent: agent Manager, job starts with "Task for Vincent:". You email him his items on your shift.
+- Something for you to remember, or a rule for the team: agent Manager, job starts with "Note from Belle:".
+- Something for Vincent: agent Manager, job starts with "Task for Vincent:". You email him right after she confirms.
 - Creative work (copy, scripts, SEO, visuals): Juno, the Marketing manager, checks it before Belle sees it.
 - Tell her when the agent is Paused or has not started yet.`;
 function officeData(){
   const L=[],dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const nl=s=>L.push("",s);
   L.push("OFFICE DATA. Snapshot read by this screen on "+new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"long",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})+", Manila time. All times below are Manila time.");
   nl("HOW THE OFFICE WORKS");
-  L.push("- Agents work in scheduled shifts, not live. A new job is picked up on that agent's next shift. Belle can also press \"Start a shift now\" in an agent's panel.",
+  L.push("- Mara is on call (Belle's order, Dec 2): a job, note, comment or approval Belle gives Mara starts one small run right away and takes a few minutes; Mara brings in a teammate as a helper when needed. Mara's 12:17 PM weekday shift is for her report, the huddle and her suggestions.",
+    "- The other agents work in scheduled shifts. A job given straight to them is picked up on their next shift, or Belle can press \"Start shift now\" in their panel.",
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
     "- Creative drafts from Cleo, Ace, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
     "- Mara is the only agent who reports to Belle, and emails Vincent his items (one short email per shift at most). Ivy sends only replies Belle approved.",
     "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).",
     "- Findings reports: after a shift an agent lists what needs fixing in a Work Order that starts \"Findings:\". Juno checks it, then Belle approves it under Needs you. After her yes Mara turns each fix into a Marketing Tasks row (her dashboard shows those), emails Vincent his part and sets a check that it got fixed.",
-    "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place on her next shift and writes back what changed.");
+    "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place right away and writes back what changed.");
   nl("COUNTS");
   if(loaded.w)L.push("- Waiting for Belle's OK: "+wos.filter(needsYou).length,"- With Juno for a marketing check first: "+wos.filter(w=>withJuno(w)&&!isNoted(w)).length,"- Being worked on: "+wos.filter(w=>w.Status==="Working").length,"- Queued for a next shift: "+wos.filter(isTodo).length,"- Folded away as Noted: "+wos.filter(w=>isNoted(w)&&w.Status!=="Dropped").length);else L.push("NOT LOADED");
   nl("TEAM");
@@ -1060,14 +1092,14 @@ async function sendChat(text){
 function jobCard(m,j){
   const ag=resolveAgent(j.agent)||"Manager";const r=roster.find(x=>x.Agent===ag);const nick=NICK[ag]||ag;
   const c=el("div","jobc");c.append(el("b",null,"Job for "+nick+" · "+ag),el("div",null,j.job));
-  if(j.state==="added"){c.append(el("div","note","✓ Added to Work Orders. "+nick+" picks it up next shift."));return c}
+  if(j.state==="added"){c.append(el("div","note",j.now?"✓ Added. Mara started on it. Her answer lands under Needs you.":"✓ Added to Work Orders. "+nick+" picks it up next shift."));return c}
   if(j.state==="skipped"){c.append(el("div","note","Skipped."));return c}
   if(r&&r.Status!=="Live")c.append(el("div","note",nick+(r.Status==="Planned"?" hasn't started yet":" is "+String(r.Status).toLowerCase())+", so this waits until "+nick+" is back on shift."));
   const row=el("div","wa-row"),out=el("div");const y=el("button","mb go","✓ Yes, give the job");y.type="button";y.disabled=!mcp;const n=el("button","mb","No thanks");n.type="button";
   n.onclick=()=>{j.state="skipped";saveChat();chatRedraw()};
   y.onclick=async()=>{y.disabled=true;n.disabled=true;y.textContent="Adding…";const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":j.job.slice(0,1800),"Agent":woName(ag),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
-      j.state="added";saveChat();refresh();chatRedraw();flash("Job added for "+nick+".")}
+      j.state="added";j.now=ag==="Manager"&&await callMara();saveChat();refresh();chatRedraw();flash(j.now?maraNow(true):"Job added for "+nick+".")}
     catch(e){out.replaceChildren(el("div","err",errText(e,NOTION,"add the job")));y.disabled=false;n.disabled=false;y.textContent="✓ Yes, give the job"}};
   row.append(y,n);c.append(row,out);return c;
 }
@@ -1099,9 +1131,9 @@ function openChat(){
 $("talk").addEventListener("click",openChat);
 
 function openNewJob(pre){
-  openDrawer(d=>{head(d,"New job","Goes into Work Orders. The agent picks it up on its next shift.");
+  openDrawer(d=>{head(d,"New job",callOn()?"Give it to Mara and she starts right away, bringing in whoever she needs. A job given straight to a teammate waits for their next shift.":"Goes into Work Orders. The agent picks it up on its next shift.");
     const f=el("form");f.style.cssText="display:flex;flex-direction:column;gap:12px";
-    const ag=el("select");ag.id="job-agent";roster.forEach(r=>{const o=el("option",null,r.Agent+(r.Status==="Live"?"":" ("+(r.Status==="Planned"?"not started":r.Status.toLowerCase())+")"));o.value=r.Agent;ag.append(o)});if(pre)ag.value=pre;
+    const ag=el("select");ag.id="job-agent";roster.forEach(r=>{const o=el("option",null,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent+(r.Status!=="Live"?" ("+(r.Status==="Planned"?"not started":String(r.Status).toLowerCase())+")":r.Agent==="Manager"&&callOn()?" (starts right away)":" (next shift)"));o.value=r.Agent;ag.append(o)});ag.value=pre||"Manager";
     const la=el("label",null,"Who");la.append(ag);
     const rq=el("textarea");rq.id="job-req";rq.required=true;rq.maxLength=1800;rq.placeholder="e.g. Write 3 caption options for Friday's audiology post";const lr=el("label",null,"What you want, in plain words");lr.append(rq);
     const due=el("input");due.type="date";due.id="job-due";const t=new Date(Date.now()+3*864e5);due.value=t.toISOString().slice(0,10);const ld=el("label",null,"Due");ld.append(due);
@@ -1112,13 +1144,15 @@ function openNewJob(pre){
       const props={"Request":rq.value.trim().slice(0,1800),"Agent":woName(ag.value),"Status":"New","Gate":g.value,"Requested by":"Belle","Hand-offs":0};
       if(due.value){props["date:Due:start"]=due.value;props["date:Due:is_datetime"]=0}
       try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:props}]});
-        out.replaceChildren(el("p","note","Added. It shows on the floor in a moment."));sb.textContent="Added";refresh()}
+        const nk=ag.value==="Manager"&&await callMara();out.replaceChildren(el("p","note",nk?"Added. "+maraNow(true):"Added. It shows on the floor in a moment."));sb.textContent="Added";refresh()}
       catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Add job"}});
     d.append(f);
     if(!mcp)d.append(el("p","note","Adding jobs works when this page can use your Notion connector. You can also add a row to Work Orders in Notion."));
   });
 }
 $("newjob").addEventListener("click",()=>openNewJob());
+$("oncall").addEventListener("click",()=>{if(callState==="fail"&&callOn()){callState="go";fireCall();renderCall()}else if(callState==="go"||callBusy())openAgent("Manager");else openNewJob()});
+setInterval(renderCall,30000);
 
 function errText(e,server,what){
   const c=e&&e.code;

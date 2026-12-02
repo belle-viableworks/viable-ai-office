@@ -5,6 +5,9 @@ This repo is the Viable Works AI Office: one file per agent in `.claude/agents/`
 ## How a shift runs
 A scheduled task starts a session in this repo and says which agent's shift it is. Load that agent's file from `.claude/agents/<agent>.md` and follow it, plus the rules below. Mara (manager) may also run other agents as helpers inside her shift for urgent Internal work.
 
+## Mara on call
+Besides her weekday shift, Mara has an on-demand task, "Mara on call". The office screen starts it when Belle gives Mara a job, a note, a comment or an approval. That run does only Belle's own asks; see ON CALL in `.claude/agents/manager.md`.
+
 ## Office rules
 See `docs/office-rules.md`. They apply to every agent and every run: START (Roster status and budget), LIMITS, GATES (Outward and Costs money wait for Belle), HAND-OFFS (cap 3), FINISH (one Run Log row), and the Notion view-mode note.
 
