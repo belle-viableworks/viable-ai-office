@@ -38,7 +38,7 @@ Ivy only. A daily shift at 5:47 AM Manila files every inbox thread under a label
 
 Juno, the Marketing Manager, runs Mon to Fri 11:37 AM, before Mara. Juno is Viable's marketing expert (the mktg skill and Belle's approved lessons), owns the marketing strategy in practice and keeps the Marketing Compass https://app.notion.com/p/42939dee8f06816586a0d0a85bacb59b (headline, this week's focus, next 3 moves, scorecard).
 
-- Copywriter, Ad script writer, SEO/AEO and Figma designer: your briefs come from Juno (Requested by = Marketing manager). Read "This week's focus" and "Next 3 moves" on the Compass before you start, and say in your output which move it serves.
+- Copywriter, SEO/AEO and Figma designer (Ace, the Ad script writer, was let go on Dec 2): your briefs come from Juno (Requested by = Marketing manager). Read "This week's focus" and "Next 3 moves" on the Compass before you start, and say in your output which move it serves.
 - THE FILTER: when a creative draft is ready, set Status "Marketing check", never "Needs Belle". The Editor does the same with creative drafts it has checked. Juno passes it ("Needs Belle", Feedback starts "Juno: passed, <date>. ...") or sends it back ("Changes asked", Feedback starts "Juno: fix, ..."). Fix what Juno asked and set "Marketing check" again.
 - When nothing is going to Belle, Juno adds one Work Order "Juno proposes: ..." in Needs Belle (one per shift, never more than 3 waiting).
 - Juno never reports to Belle directly; Mara carries the headline. Strategy changes (offer, price, niche, channel, priorities) go to Belle as Decision Log rows, Status Proposed.
@@ -113,3 +113,5 @@ Belle's order: Mara is always available, does nothing unless Belle gave her a ta
 - Mara: a New Work Order for Manager whose body starts "Belle passed this on from the dashboard" is routed to the right Live specialist (Hand-offs + 1) or done by Mara; the linked Marketing Tasks row is set to Done when the work is finished.
 - Mara: a quick note on a My day task arrives as a Work Order for Manager "Note from Belle: about <item>: <her note>". Act on it or route it, then set it Done. Notes on posts make no Work Order: the post goes to Changes requested with the note in "Your notes".
 - Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.
+- Lead lists (Dec 2): Belle drops Vincent's CSV on Otto's desk; "Otto on call" fills in websites, owners and emails in batches of 25 (Apollo within plan credits, never invent an address), and keeps going until the list is done. Otto's weekly shift (Tue) does one batch of any unfinished list.
+- Friday (Dec 2): Sage ends the Friday review with "Open for Vincent"; the 4:13 PM Friday wrap emails Vincent his open items once.

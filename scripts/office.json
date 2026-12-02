@@ -154,18 +154,18 @@
       "name": "Outreach",
       "roster": "Outreach",
       "nick": "Otto",
-      "trigger": "trig_01GeWHXifg165fCKsj7j8QWn",
+      "trigger": "trig_01MddVEMvw6oxAkcrz7iBgdN",
       "wake": "schedule",
       "shifts": [
         {
           "days": [
-            2,
-            4
+            2
           ],
           "at": "14:47"
         }
       ],
-      "model_tier": "light"
+      "model_tier": "light",
+      "on_call": "trig_01YFnDYUCAvVdUUzUdk6XQBQ"
     },
     {
       "name": "Figma designer",
@@ -215,7 +215,9 @@
           "at": "13:37"
         }
       ],
-      "model_tier": "light"
+      "model_tier": "light",
+      "let_go": "2026-12-02",
+      "enabled": false
     },
     {
       "name": "Editor",

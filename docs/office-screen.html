@@ -218,6 +218,21 @@ textarea{min-height:90px;resize:vertical}
 /* your marks on a job */
 .wa{display:flex;flex-direction:column;gap:8px;margin-top:4px;border-top:2px dotted var(--line);padding-top:8px}
 .wa-row{display:flex;flex-wrap:wrap;gap:6px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.drop{border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.drop.over{background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+.drop .pick{align-self:flex-start;cursor:pointer}
+.drop input:focus-visible+.pick{outline:3px solid var(--ink);outline-offset:2px}
+.csvsum{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:10px;margin-top:4px}
+.csvn b{font-family:var(--f-head);font-size:30px;line-height:1}
+.csvn span{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.csvgaps{display:flex;flex-wrap:wrap;gap:6px}
+.csvgaps .gap{font-family:var(--f-pix);font-size:11px;padding:4px 8px;border:2px solid currentColor}
+.csvgaps .gap.miss{color:var(--warn);background:var(--warn-bg)}
+.csvgaps .gap.ok{color:var(--ok)}
+.chip[aria-checked="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.csvok{border:2px solid var(--ok);padding:10px 12px;font-size:13px;font-weight:600}
+
 .mb{font-family:var(--f-pix);font-size:10px;letter-spacing:.03em;min-height:34px;padding:6px 10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .mb:hover{border-color:var(--ink)} .mb:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .mb:disabled{opacity:.5}
 .mb.go{background:var(--ok);border-color:var(--ok);color:var(--panel)}
@@ -388,7 +403,7 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01GeWHXifg165fCKsj7j8QWn","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Ad script writer":"trig_01NNMsun9XEWcbJFvEJ6SYvn","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
 const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
@@ -398,11 +413,10 @@ const BASE=[
  {Agent:"Sales",Owns:"Proposals, pipeline, client systems",Status:"Live",Order:1.7},
  {Agent:"Copywriter",Owns:"Cold emails, captions, site copy",Status:"Live",Order:2},
  {Agent:"Researcher",Owns:"Niche study, Meta ads, Q1–Q3 ideas",Status:"Live",Order:3},
- {Agent:"Outreach",Owns:"Apollo emails, Tier A tags, Tier B qualifying",Status:"Live",Order:4},
- {Agent:"Ad script writer",Owns:"Reel and ad scripts",Status:"Planned",Order:5,"date:Start:start":"2026-12-08"},
+ {Agent:"Outreach",Owns:"Lead lists from Vincent: websites, owners, emails. Tier A tags, Tier B qualifying",Status:"Live",Order:4},
  {Agent:"Figma designer",Owns:"Posts, carousels, email images",Status:"Live",Order:6},
  {Agent:"SEO/AEO specialist",Owns:"Rankings, AI answers, weekly to-do",Status:"Live",Order:7},
- {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Planned",Order:8,"date:Start:start":"2026-12-08"}
+ {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Live",Order:8}
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 /* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
@@ -420,6 +434,81 @@ async function callMara(){if(!callOn())return false;
   if(!callTrail)callTrail=setTimeout(()=>{callTrail=null;fireCall()},6e4-gap+500);
   renderCall();return callState!=="fail"}
 const maraNow=ok=>ok?"Mara is starting on it now. You get a ping when she's done.":"Saved. Mara picks it up on her next shift.";
+/* Otto on call (Belle, Dec 2): she drops the lead list Vincent sends; Otto fills in websites, owners and emails in batches of 25 */
+const OTTO_CALL="trig_01YFnDYUCAvVdUUzUdk6XQBQ";
+const GONE=new Set(["Ad script writer"]);
+let assets=null,ottoLast=0,dropMsg=null;
+const isList=w=>/^lead list from vincent/i.test(String(w.Request||""));
+function parseCSV(t){const rows=[];let row=[],f="",q=false;t=String(t).replace(/^﻿/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))rows.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows}
+function csvLook(rows){const h=(rows[0]||[]).map(x=>String(x).trim());const body=rows.slice(1);
+  const find=re=>h.findIndex(x=>re.test(x));
+  const ci={name:find(/practice|clinic|business|company|organi[sz]ation|^name$/i),web:find(/web|site|url|domain/i),mail:find(/e-?mail/i),own:find(/owner|decision|contact|doctor|clinician|person|first.?name/i)};
+  const miss=k=>ci[k]<0?body.length:body.filter(r=>!String(r[ci[k]]||"").trim()).length;
+  return{h,n:body.length,mw:miss("web"),mm:miss("mail"),mo:miss("own"),sample:body.slice(0,3).map(r=>String((ci.name>=0?r[ci.name]:r[0])||"").trim()).filter(Boolean)}}
+function chunks(text,max){const out=[];let cur="";String(text).split(/\r?\n/).forEach(l=>{while(l.length>max){if(cur){out.push(cur);cur=""}out.push(l.slice(0,max));l=l.slice(max)}if(cur&&cur.length+l.length+1>max){out.push(cur);cur=""}cur+=(cur?"\n":"")+l});if(cur)out.push(cur);return out}
+async function fireOtto(){ottoLast=Date.now();await mcp.callTool(CCR,"fire_trigger",{trigger_id:OTTO_CALL})}
+function leadDrop(d){
+  const box=el("div","quick drop");
+  box.append(el("b",null,"📎 Lead list from Vincent"),el("p","note","Drop the CSV Vincent sends. Otto finds what each lead is missing (website, owner, and above all a direct email) and adds them to your Leads tracker. He starts right away and keeps going in batches of 25 until the list is done."));
+  const inp=el("input");inp.type="file";inp.accept=".csv,text/csv";inp.id="lead-csv";inp.className="vh";
+  const pick=el("label","btn primary pick","Choose the CSV file");pick.htmlFor="lead-csv";
+  const out=el("div","csvout");box.append(inp,pick,el("span","note"," or drag it here"),out);
+  if(dropMsg&&Date.now()-dropMsg.at<3e5)out.append(el("div","csvok",dropMsg.t));
+  box.addEventListener("dragover",e=>{e.preventDefault();box.classList.add("over")});
+  box.addEventListener("dragleave",()=>box.classList.remove("over"));
+  box.addEventListener("drop",e=>{e.preventDefault();box.classList.remove("over");const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(f)});
+  inp.addEventListener("change",()=>{const f=inp.files&&inp.files[0];if(f)take(f)});
+  async function take(f){dropMsg=null;out.replaceChildren();
+    if(!/\.csv$/i.test(f.name)&&!/csv/i.test(f.type||"")){out.append(el("div","err","That isn't a CSV file. In Google Sheets or Excel: File, Download, CSV."));return}
+    if(f.size>5e6){out.append(el("div","err","That file is over 5 MB. Split it into smaller lists."));return}
+    let text="";try{text=await f.text()}catch(e){out.append(el("div","err","Couldn't read that file. Try saving it again as CSV."));return}
+    const lk=csvLook(parseCSV(text));
+    if(lk.n<1){out.append(el("div","err","No leads in that file. The first row should be the column names, then one lead per row."));return}
+    const sum=el("div","csvsum");
+    const big=el("div","csvn");big.append(el("b",null,String(lk.n)),el("span",null," lead"+(lk.n>1?"s":"")+" in "+f.name));sum.append(big);
+    const g=el("div","csvgaps");[["No website",lk.mw],["No owner",lk.mo],["No email",lk.mm]].forEach(([k,v])=>g.append(el("span","gap"+(v?" miss":" ok"),k+": "+v)));sum.append(g);
+    sum.append(el("div","note","Columns: "+lk.h.slice(0,12).join(", ")+(lk.h.length>12?" …":"")));
+    if(lk.sample.length)sum.append(el("div","note","First: "+lk.sample.join(" · ")));
+    const modes=["Fill in what's missing","Find more like these","Both"];let mode=modes[0];
+    const mrow=el("div","wa-row");mrow.setAttribute("role","radiogroup");mrow.setAttribute("aria-label","What should Otto do?");
+    modes.forEach(m=>{const b=el("button","chip",m);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",String(m===mode));b.onclick=()=>{mode=m;[...mrow.children].forEach(c=>c.setAttribute("aria-checked",String(c===b)))};mrow.append(b)});
+    const batches=Math.ceil(Math.min(lk.n,300)/25);
+    const go=el("button","btn primary","▶ Send to Otto · start now");go.type="button";go.disabled=!mcp;
+    const cancel=el("button","btn","Cancel");cancel.type="button";cancel.onclick=()=>{out.replaceChildren();inp.value=""};
+    const st=el("div");const ar=el("div","actions");ar.append(go,cancel);
+    sum.append(el("b",null,"What should Otto do?"),mrow,
+      el("p","note","About "+batches+" batch"+(batches>1?"es":"")+" of 25, one after another. "+(lk.n>300?"Otto does the first 300 leads; send the rest as a second list later. ":"")+"Each batch is a long run, so a big list uses a good part of your Claude plan. Apollo only within your plan's credits (25 a batch), never buys more. Nothing is emailed."),ar,st);
+    out.append(sum);
+    go.onclick=async()=>{go.disabled=true;cancel.disabled=true;go.textContent="Sending…";
+      try{
+        let aid="";
+        if(assets){try{const a=await assets.upload(new Blob([text],{type:"text/csv"}));aid=a&&a.id||""}catch(e){}}
+        const fits=text.length<=120000;
+        if(!fits&&!aid)throw{code:"too_big"};
+        const parts=fits?chunks(text.replace(/\r\n?/g,"\n").replace(/```/g,"\u0027\u0027\u0027"),1800):[];
+        const body=["Belle dropped this lead list from Vincent on the office screen, "+stamp()+" (Manila).","",
+          "Mode: "+mode,"File: "+f.name,"Rows: "+lk.n+" leads (plus the header row)","Columns: "+lk.h.join(", "),
+          "Missing in the file: website "+lk.mw+", owner "+lk.mo+", email "+lk.mm,
+          "Asset id: "+(aid||"none"),"Keep-going task id: "+OTTO_CALL,"",
+          fits?"The CSV is below in "+parts.length+" part"+(parts.length>1?"s":"")+". Read them in order; the first line is the column names.":"The CSV did not fit on the page. Read it with the Artifact tool, path = the asset id above."];
+        parts.forEach((p,i)=>body.push("","CSV part "+(i+1)+" of "+parts.length,"```",p,"```"));
+        const pr={"Request":"Lead list from Vincent: "+f.name.slice(0,80)+" ("+lk.n+" rows)","Agent":"Outreach","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0};
+        await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:pr,content:body.join("\n")}]});
+        wos.unshift(Object.assign({},pr,{url:"",Created:new Date().toISOString(),Noted:"__NO__",Approved:"__NO__","New comment":"__NO__",Feedback:""}));
+        let started=false;if(canShift){try{await fireOtto();started=true}catch(e){}}
+        inp.value="";dropMsg={at:Date.now(),t:started?"✓ Otto has the list and is starting now. You get a ping after each batch, and his progress shows on the job below.":"✓ Saved on Otto's desk. He couldn't start from here right now, so press ▶ Keep going on the job, or he picks it up on his Tuesday shift."};out.replaceChildren(el("div","csvok",dropMsg.t));
+        renderFloor();refresh();setTimeout(redraw,1500)}
+      catch(e){go.disabled=false;cancel.disabled=false;go.textContent="▶ Send to Otto · start now";st.replaceChildren(el("div","err",e&&e.code==="too_big"?"That file is too big for this view. Split it in two and drop each part.":errText(e,NOTION,"save the list")))}};
+  }
+  d.append(box);
+}
+
 function renderCall(){const b=$("oncall");if(!b)return;const t=$("oncall-t"),a=$("oncall-a");
   const mr=roster.find(x=>x.Agent==="Manager");const off=mr&&(mr.Status==="Paused"||mr.Status==="Planned");
   if(callState==="fail"){b.hidden=false;b.className="oncall fail";t.textContent="Saved, but Mara didn't start. She picks it up on her next shift.";a.textContent=callOn()?"Try again":"";return}
@@ -481,9 +570,9 @@ const LABEL={working:"Working",needs:"Needs you",queued:"Queued",idle:"Idle",pau
 /* shift schedule, Manila = UTC+8, days 0=Sun */
 const D7=[0,1,2,3,4,5,6];
 const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],"Marketing manager":[{days:[1,2,3,4,5],h:11,m:37}],Inbox:[{days:[0,1,2,3,4,5,6],h:5,m:47,label:"Ivy: inbox zero"},{days:[2,3,4,5,6],h:7,m:13},{days:[1,2,3,4,5],h:21,m:13}],Sales:[{days:[1,3,5],h:13,m:53}],Copywriter:[{days:[1,3,5],h:15,m:53}],
- Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2,4],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
- "Ad script writer":[{days:[2],h:13,m:37}],Editor:[{days:[2,4],h:15,m:7}]};
-const SCHED_X=[{who:"Manager",days:[5],h:15,m:43,label:"Friday wrap"}];
+ Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
+ Editor:[{days:[2,4],h:15,m:7}]};
+const SCHED_X=[{who:"Manager",days:[5],h:16,m:13,label:"Friday wrap + Vincent"}];
 const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56"};
 function manilaNow(){const n=new Date(Date.now()+8*36e5);return{dow:n.getUTCDay(),mins:n.getUTCHours()*60+n.getUTCMinutes(),date:n}}
 function nextShift(agent){const ss=SCHED[agent];if(!ss)return null;const {dow,mins}=manilaNow();let best=null;
@@ -757,6 +846,7 @@ function woActs(w){
     y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();redraw();flash(isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
     const ar=el("div","actions");ar.append(y);
     ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
+  if(isList(w)&&(w.Status==="New"||w.Status==="Working")&&canShift&&mcp)mk("\u25B6 Keep going","go",async(b,l)=>{if(Date.now()-ottoLast<6e4){flash("Otto was just started. Give him a minute.");return}b.disabled=true;b.textContent="Starting\u2026";try{await fireOtto();b.textContent="Started";flash("Otto is starting the next batch now.")}catch(e){zone.replaceChildren(el("div","err",errText(e,CCR,"start Otto")));b.disabled=false;b.textContent=l}});
   if(!closed)mk("Mark done","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"Done"});redraw();flash("Marked done. It moved to Finished jobs.")}catch(e){fail(e,"mark it done",b,l)}});
   if(w.Status==="Done")mk("\u21A9 Reopen","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New"});const rk=w.Agent==="Manager"&&w["Requested by"]==="Belle"&&await callMara();redraw();flash(rk?"Reopened. Mara is starting on it now.":"Reopened. "+who+" picks it up next shift.")}catch(e){fail(e,"reopen it",b,l)}});
   mk("\uD83D\uDCAC Comment","",()=>{
@@ -954,6 +1044,7 @@ function openAgent(name){
     }
     if(top.children.length)d.append(top,tz);
     if(isM)reportsSection(d);
+    if(r.Agent==="Outreach"&&st!=="planned")leadDrop(d);
     const all=wos.filter(w=>w.Agent===woName(r.Agent));const mine=all.filter(w=>!isNoted(w));const noted=all.filter(w=>isNoted(w)&&w.Status!=="Dropped");const open=mine.filter(w=>OPEN.includes(w.Status)).sort((a,b)=>OPEN.indexOf(a.Status)-OPEN.indexOf(b.Status));const done=mine.filter(w=>!OPEN.includes(w.Status));
     d.append(el("h3",null,isM?"Mara's own jobs":nick+"'s jobs right now"));
     if(open.length){const l=el("ul","list");open.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(l)}
@@ -1028,7 +1119,7 @@ WHAT YOU CAN'T DO FROM HERE
 JOBS
 - When she asks for work, or says yes to a suggestion, put a job line at the very end of your reply, exactly like this:
 [[JOB: <agent> | <the job in plain words, complete enough to do without this chat>]]
-- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Ad script writer, Editor.
+- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor. (Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
 - She gets a button to confirm. Nothing is created until she taps it, so say "want me to start on it?" style, not "done".
 - Default to agent Manager: she wants one person to hand things to, and you start right away. Use another agent only when she names them or the work can wait for their shift.
 - At most 2 job lines per reply, and only when she asked or agreed.
@@ -1043,7 +1134,9 @@ function officeData(){
   L.push("- Mara is on call (Belle's order, Dec 2): a job, note, comment or approval Belle gives Mara starts one small run right away and takes a few minutes; Mara brings in a teammate as a helper when needed. Mara's 12:17 PM weekday shift is for her report, the huddle and her suggestions.",
     "- The other agents work in scheduled shifts. A job given straight to them is picked up on their next shift, or Belle can press \"Start shift now\" in their panel.",
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
-    "- Creative drafts from Cleo, Ace, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
+    "- Ace (Ad script writer) was let go on Dec 2; Juno and Cleo cover reel and ad scripts. Edie (Editor) is Live from Dec 2. Otto works once a week (Tue) plus on call: Belle drops Vincent's lead CSV on his desk and he fills in websites, owners and emails in batches of 25 until the list is done.",
+    "- Friday 4:13 PM, after Sage's review: the Friday wrap emails Vincent one reminder with his open items and Sage's recommendations.",
+    "- Creative drafts from Cleo, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
     "- Mara is the only agent who reports to Belle, and emails Vincent his items (one short email per shift at most). Ivy sends only replies Belle approved.",
     "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).",
     "- Findings reports: after a shift an agent lists what needs fixing in a Work Order that starts \"Findings:\". Juno checks it, then Belle approves it under Needs you. After her yes Mara turns each fix into a Marketing Tasks row (her dashboard shows those), emails Vincent his part and sets a check that it got fixed.",
@@ -1194,10 +1287,11 @@ renderWeek();renderFloor();{const pl=$("plan");if(pl.scrollWidth>pl.clientWidth)
   const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
   use("sample").then(s=>{sample=typeof s==="function"?s:null;chatRedraw()});
   use("dictation").then(d=>{if(d&&typeof d.start==="function")micInit(d)});
+  use("assets").then(a=>{assets=a&&typeof a.upload==="function"?a:null});
   mcp=await use("mcp");
   if(!mcp){$("needs-t").textContent="Open this page in Claude to see your live office.";showMsg("This view can't reach Notion, so you're seeing the team layout only.");$("newjob").disabled=true;return}
   try{const lt=await mcp.listTools();const s=(lt.servers||[]).find(x=>x.server===CCR);canShift=!!(s&&(s.tools||[]).some(t=>t.name==="fire_trigger"))||!!(s&&s.authStatus==="unknown")}catch(e){canShift=false}
-  watch(V_ROSTER,"r",r=>{if(r.length)roster=r});
+  watch(V_ROSTER,"r",r=>{if(r.length)roster=r.filter(x=>!GONE.has(x.Agent))});
   watch(V_WO,"w",r=>{wos=r.slice().sort((a,b)=>String(b.Created||b.createdTime||"").localeCompare(String(a.Created||a.createdTime||"")))});
   watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_RUNS,"l",r=>{runs=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
