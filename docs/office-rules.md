@@ -74,4 +74,5 @@ Belle reviews what the team suggests in the Proposals tab of the office screen, 
 - Juno: Content Planner reels with Reel step "Script requested" or "Rewrite requested" get their script on the next weekday shift (Reel script filled, Reel step "Script ready").
 - Edie: Work Orders that start "Edit reel:" carry everything in the page body; the video link goes in Output and in the post's Video link, Status Needs Belle.
 - Mara: a New Work Order for Manager whose body starts "Belle passed this on from the dashboard" is routed to the right Live specialist (Hand-offs + 1) or done by Mara; the linked Marketing Tasks row is set to Done when the work is finished.
+- Mara: a quick note on a My day task arrives as a Work Order for Manager "Note from Belle: about <item>: <her note>". Act on it or route it, then set it Done. Notes on posts make no Work Order: the post goes to Changes requested with the note in "Your notes".
 - Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.
