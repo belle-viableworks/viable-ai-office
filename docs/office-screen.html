@@ -404,8 +404,13 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_016Ba437Xdg8gQibooNTQxqh"};
-const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_016Ba437Xdg8gQibooNTQxqh","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+/* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
+const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
+async function fireOnCall(a){await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL_ONLY[a]})}
+async function kickOnCall(a){if(!onCallOnly(a))return false;try{await fireOnCall(a);return true}catch(e){return false}}
+const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
  {Agent:"Manager",Owns:"Daily updates, reminders, systems review",Status:"Live",Order:1},
@@ -417,7 +422,8 @@ const BASE=[
  {Agent:"Outreach",Owns:"Lead lists from Vincent: websites, owners, emails. Tier A tags, Tier B qualifying",Status:"Live",Order:4},
  {Agent:"Figma designer",Owns:"Posts, carousels, email images",Status:"Live",Order:6},
  {Agent:"SEO/AEO specialist",Owns:"Rankings, AI answers, weekly to-do",Status:"Live",Order:7},
- {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Live",Order:8}
+ {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Live",Order:8},
+ {Agent:"Meta ads",Owns:"Meta ad concepts, paused set-ups, results, less waste",Status:"Live",Order:7.5}
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 /* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
@@ -521,12 +527,12 @@ function renderCall(){const b=$("oncall");if(!b)return;const t=$("oncall-t"),a=$
 
 let roster=BASE.slice(), wos=[], runs=[], reports=[], lessons=[], ideas=[], decs=[], hudn=[], repTab="Daily", colOpen={}, lastSig="", mcp=null, sample=null, canShift=false, loaded={r:false,w:false,l:false,p:false,s:false,i:false,d:false,h:false}, errs={};
 /* who sees what: Juno checks the creatives' drafts before they count as "Needs you"; Noted folds a job away; Approved means you already said yes */
-const CREATIVE=["Copywriter","Ad script writer","SEO/AEO","Figma designer"];
+const CREATIVE=["Copywriter","Ad script writer","SEO/AEO","Figma designer","Meta ads"];
 const yes=v=>v===true||v==="__YES__";
 const isNoted=w=>yes(w.Noted);
 const junoLive=()=>{const j=roster.find(r=>r.Agent==="Marketing manager");return !!j&&j.Status==="Live"};
 const junoMark=w=>/\bJuno:/i.test(txt(w.Feedback));
-const withJuno=w=>w.Status==="Marketing check"||(w.Status==="Needs Belle"&&CREATIVE.includes(w.Agent)&&junoLive()&&!junoMark(w)&&!yes(w.Approved));
+const withJuno=w=>w.Status==="Marketing check"||(w.Status==="Needs Belle"&&CREATIVE.includes(w.Agent)&&!(w.Agent==="Meta ads"&&w.Gate==="Costs money")&&junoLive()&&!junoMark(w)&&!yes(w.Approved));
 const okWait=w=>w.Status==="Needs Belle"&&yes(w.Approved);
 const needsYou=w=>w.Status==="Needs Belle"&&!yes(w.Approved)&&!withJuno(w)&&!isNoted(w);
 const isTodo=w=>(w.Status==="New"||w.Status==="Changes asked"||okWait(w))&&!isNoted(w);
@@ -574,7 +580,7 @@ const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],"Marketing manager":[{days:[
  Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
  Editor:[{days:[2,4],h:15,m:7}]};
 const SCHED_X=[{who:"Manager",days:[5],h:16,m:13,label:"Friday wrap + Vincent"}];
-const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56"};
+const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56","Meta ads":"#1877f2"};
 function manilaNow(){const n=new Date(Date.now()+8*36e5);return{dow:n.getUTCDay(),mins:n.getUTCHours()*60+n.getUTCMinutes(),date:n}}
 function nextShift(agent){const ss=SCHED[agent];if(!ss)return null;const {dow,mins}=manilaNow();let best=null;
   ss.forEach(s=>{const at=s.h*60+s.m;for(let k=0;k<8;k++){const d=(dow+k)%7;if(s.days.includes(d)&&(k>0||at>mins)){const diff=k*1440+at-mins;if(best==null||diff<best)best=diff;break}}});return best}
@@ -605,7 +611,7 @@ function renderMove(){
 }
 /* ---- the office map. All positions are % of the floor image (x from left, y from top), feet first. ---- */
 const LOOK={Manager:["#2a1d18","#e2a97e","bun"],"Marketing manager":["#3a2416","#d9a074","long",1],Inbox:["#5a2d1a","#f0c29c","long"],Sales:["#17120f","#c98d62","short"],Copywriter:["#8a3d1c","#efbf98","bob"],Researcher:["#1d1d1d","#d9a074","short",1],
- Outreach:["#a35a2a","#f0c29c","quiff"],"Figma designer":["#e3b23c","#f3cba6","long"],"SEO/AEO specialist":["#4a3020","#c98d62","quiff"],"Ad script writer":["#2b1b3a","#e2a97e","spiky"],Editor:["#9aa09c","#efbf98","bob",1]};
+ Outreach:["#a35a2a","#f0c29c","quiff"],"Figma designer":["#e3b23c","#f3cba6","long"],"SEO/AEO specialist":["#4a3020","#c98d62","quiff"],"Ad script writer":["#2b1b3a","#e2a97e","spiky"],Editor:["#9aa09c","#efbf98","bob",1],"Meta ads":["#1a1a2e","#d9a074","bun",1]};
 const HAIR={short:'<path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
  bun:'<circle cx="24" cy="5" r="5"/><path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
  long:'<path d="M9 31c-2-17 4-26 15-26s17 9 15 26c-1-9-2-14-4-17-3 1-8 2-11 2s-8-1-11-2c-2 3-3 8-4 17z"/>',
@@ -618,7 +624,7 @@ function avatarSvg(agent){
   return '<svg viewBox="0 0 48 60" aria-hidden="true"><ellipse class="sh" cx="24" cy="56.5" rx="13" ry="3.5"/><rect x="17" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="25" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="12" y="31" width="24" height="21" rx="10" fill="'+top+'"/><circle cx="11.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="36.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="24" cy="20" r="14" fill="'+skin+'"/><g fill="'+hair+'">'+(HAIR[style]||HAIR.short)+'</g><g class="eyes" fill="#1f2a27"><ellipse cx="18.5" cy="22" rx="1.9" ry="2.3"/><ellipse cx="29.5" cy="22" rx="1.9" ry="2.3"/></g><circle cx="14.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><circle cx="33.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><path d="M21 27.5q3 2.6 6 0" fill="none" stroke="#1f2a27" stroke-width="1.4" stroke-linecap="round"/>'+(gl?'<g fill="none" stroke="#1f2a27" stroke-width="1.3"><circle cx="18.5" cy="22" r="4.3"/><circle cx="29.5" cy="22" r="4.3"/><path d="M22.8 22h2.4"/></g>':'')+'</svg>';
 }
 function mini(agent){const s=el("span","mini");s.innerHTML=avatarSvg(agent);return s}
-const SEAT={Manager:[22.4,28.4],"Marketing manager":[44.4,45.6],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2]};
+const SEAT={Manager:[22.4,28.4],"Marketing manager":[44.4,45.6],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],"Meta ads":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2]};
 const SPARE=[[71,51.4],[75.5,50.2],[73.5,61.8],[77.6,59.8],[55,56.6],[67.2,41]];
 const SPOTS=[{k:"coffee",x:37.4,y:26,e:"☕",t:"Coffee break"},{k:"nap",x:68,y:16.4,e:"💤",t:"Napping on the sofa"},{k:"water",x:58.4,y:18,e:"💦",t:"Watering the plants"},
  {k:"read",x:64.9,y:24.2,e:"📖",t:"Reading in the lounge"},{k:"dance",x:59.6,y:26.2,e:"🎵",t:"Dance break"},{k:"chat",x:68.4,y:47.4,e:"💬",t:"Chatting at the round table"},
@@ -649,6 +655,7 @@ function statusLine(pl){const a=pl.r.Agent,st=pl.st;
   if(st==="queued"){const n=nQueue(a);return n+" job"+(n>1?"s":"")+(a==="Manager"&&callBusy()?" · starting now":" for the next shift")}
   if(st==="paused")return"Paused by you";
   if(st==="planned")return"Starts "+(fmtDate(pl.r["date:Start:start"])||"later");
+  if(ONCALL_ONLY[a]&&!pl.spot)return"On call · starts when you give a job";
   return pl.spot?pl.spot.e+" "+pl.spot.t:"Idle";
 }
 function personEl(pl){
@@ -842,9 +849,9 @@ function woActs(w){
       const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();y.onclick=()=>{n.disabled=true;run(y,"Yes, approve")};
       const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
   }else if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
-    const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
+    const c=el("div","confirm");c.append(el("div",null,w.Agent==="Meta ads"&&w.Gate==="Costs money"?"Nova never switches ads on. Open the link, turn the ad on in Ads Manager yourself, then approve here so Nova starts watching the results.":w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
-    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();redraw();flash(isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
+    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();const ak=await kickOnCall(w.Agent);redraw();flash(ak?"Approved. "+who+" is starting on it now.":isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
     const ar=el("div","actions");ar.append(y);
     ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
   if(isList(w)&&(w.Status==="New"||w.Status==="Working")&&canShift&&mcp)mk("\u25B6 Keep going","go",async(b,l)=>{if(Date.now()-ottoLast<6e4){flash("Otto was just started. Give him a minute.");return}b.disabled=true;b.textContent="Starting\u2026";try{await fireOtto();b.textContent="Started";flash("Otto is starting the next batch now.")}catch(e){zone.replaceChildren(el("div","err",errText(e,CCR,"start Otto")));b.disabled=false;b.textContent=l}});
@@ -857,7 +864,7 @@ function woActs(w){
     let ch=null;if(w.Status==="Needs Belle"&&!yes(w.Approved)){ch=el("button","btn warn","Send + ask for changes");ch.type="button";ar.append(ch)}
     const send=async changes=>{const t=ta.value.trim();if(!t){ta.focus();return}sv.disabled=true;if(ch)ch.disabled=true;sv.textContent="Sending\u2026";
       const props={Feedback:("Belle, "+stamp()+": "+t+"\n"+txt(w.Feedback)).trim().slice(0,1900),"New comment":"__YES__"};if(changes)props.Status="Changes asked";
-      try{await setWO(w,props);const ck=w.Agent==="Manager"&&await callMara();redraw();flash(ck?"Sent. Mara is reading it now and logs what she learned.":changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
+      try{await setWO(w,props);const ck=w.Agent==="Manager"&&await callMara();const kk=await kickOnCall(w.Agent);redraw();flash(kk?"Sent. "+who+" is reading it now.":ck?"Sent. Mara is reading it now and logs what she learned.":changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
       catch(e){fail(e,"save the comment");sv.disabled=false;sv.textContent="Send comment";if(ch)ch.disabled=false}};
     f.addEventListener("submit",e=>{e.preventDefault();send(false)});if(ch)ch.onclick=()=>send(true);
     {const mb=micBtn(ta);if(mb)ar.append(mb)}
@@ -1029,7 +1036,8 @@ function quickJob(d,r){
   f.addEventListener("submit",async e=>{e.preventDefault();if(!ta.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
     const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":ta.value.trim().slice(0,1800),"Agent":woName(r.Agent),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
-      const qk=r.Agent==="Manager"&&await callMara();ta.value="";out.replaceChildren(el("p","note",qk?"Added. "+maraNow(true):"Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
+      const qk=r.Agent==="Manager"&&await callMara();let ok2=false;if(onCallOnly(r.Agent)){try{await fireOnCall(r.Agent);ok2=true}catch(e){}}
+      ta.value="";out.replaceChildren(el("p","note",qk?"Added. "+maraNow(true):ok2?"Added. "+(NICK[r.Agent]||r.Agent)+" is starting on it now. A new thread shows in your Claude project in a minute or two.":ONCALL_ONLY[r.Agent]?"Added. Couldn't start "+(NICK[r.Agent]||r.Agent)+" from here: tap Start "+(NICK[r.Agent]||r.Agent)+" now.":"Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
     catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Give job"}});
   d.append(f);
 }
@@ -1037,7 +1045,7 @@ function openAgent(name){
   const r=roster.find(x=>x.Agent===name)||{Agent:name};const st=stateOf(r);const nick=NICK[r.Agent]||r.Agent;const isM=r.Agent==="Manager";
   openDrawer(d=>{
     const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
-    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,isM&&callOn()&&ns!=null?"On call: starts the moment you give her a job · daily report "+fmtIn(ns).replace(/^Next shift /,""):LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
+    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,isM&&callOn()&&ns!=null?"On call: starts the moment you give her a job · daily report "+fmtIn(ns).replace(/^Next shift /,""):ONCALL_ONLY[r.Agent]&&st!=="paused"&&st!=="planned"?LABEL[st]+" · On call: starts the moment you give "+nick+" a job":LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
     const top=el("div","actions quickrow"),tz=el("div");
     if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk);
       const np=propsLoaded()?propsWaiting().length:0;const pb=el("button","btn","💡 Proposals"+(np?" ("+np+")":""));pb.type="button";pb.onclick=()=>openProposals();top.append(pb)}
@@ -1128,7 +1136,7 @@ WHAT YOU CAN'T DO FROM HERE
 JOBS
 - When she asks for work, or says yes to a suggestion, put a job line at the very end of your reply, exactly like this:
 [[JOB: <agent> | <the job in plain words, complete enough to do without this chat>]]
-- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor. (Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
+- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor, Meta ads. (Nova, Meta ads, is on call: a job for her starts right away. Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
 - She gets a button to confirm. Nothing is created until she taps it, so say "want me to start on it?" style, not "done".
 - Default to agent Manager: she wants one person to hand things to, and you start right away. Use another agent only when she names them or the work can wait for their shift.
 - At most 2 job lines per reply, and only when she asked or agreed.
@@ -1143,6 +1151,7 @@ function officeData(){
   L.push("- Mara is on call (Belle's order, Dec 2): a job, note, comment or approval Belle gives Mara starts one small run right away and takes a few minutes; Mara brings in a teammate as a helper when needed. Mara's 12:17 PM weekday shift is for her report, the huddle and her suggestions.",
     "- The other agents work in scheduled shifts. A job given straight to them is picked up on their next shift, or Belle can press \"Start shift now\" in their panel.",
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
+    "- Nova (Meta ads) joined Dec 2, on call only: concepts, paused set-ups, results; Belle turns ads on herself in Ads Manager.",
     "- Ace (Ad script writer) was let go on Dec 2; Juno and Cleo cover reel and ad scripts. Edie (Editor) is Live from Dec 2. Otto works once a week (Tue) plus on call: Belle drops Vincent's lead CSV on his desk and he fills in websites, owners and emails in batches of 25 until the list is done.",
     "- Friday 4:13 PM, after Sage's review: the Friday wrap emails Vincent one reminder with his open items and Sage's recommendations.",
     "- Creative drafts from Cleo, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
@@ -1213,7 +1222,7 @@ function jobCard(m,j){
   n.onclick=()=>{j.state="skipped";saveChat();chatRedraw()};
   y.onclick=async()=>{y.disabled=true;n.disabled=true;y.textContent="Adding…";const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":j.job.slice(0,1800),"Agent":woName(ag),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
-      j.state="added";j.now=ag==="Manager"&&await callMara();saveChat();refresh();chatRedraw();flash(j.now?maraNow(true):"Job added for "+nick+".")}
+      j.state="added";j.now=ag==="Manager"&&await callMara();const jk=await kickOnCall(ag);saveChat();refresh();chatRedraw();flash(j.now?maraNow(true):jk?"Job added. "+nick+" is starting on it now.":"Job added for "+nick+".")}
     catch(e){out.replaceChildren(el("div","err",errText(e,NOTION,"add the job")));y.disabled=false;n.disabled=false;y.textContent="✓ Yes, give the job"}};
   row.append(y,n);c.append(row,out);return c;
 }
@@ -1247,7 +1256,7 @@ $("talk").addEventListener("click",openChat);
 function openNewJob(pre){
   openDrawer(d=>{head(d,"New job",callOn()?"Give it to Mara and she starts right away, bringing in whoever she needs. A job given straight to a teammate waits for their next shift.":"Goes into Work Orders. The agent picks it up on its next shift.");
     const f=el("form");f.style.cssText="display:flex;flex-direction:column;gap:12px";
-    const ag=el("select");ag.id="job-agent";roster.forEach(r=>{const o=el("option",null,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent+(r.Status!=="Live"?" ("+(r.Status==="Planned"?"not started":String(r.Status).toLowerCase())+")":r.Agent==="Manager"&&callOn()?" (starts right away)":" (next shift)"));o.value=r.Agent;ag.append(o)});ag.value=pre||"Manager";
+    const ag=el("select");ag.id="job-agent";roster.forEach(r=>{const o=el("option",null,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent+(r.Status!=="Live"?" ("+(r.Status==="Planned"?"not started":String(r.Status).toLowerCase())+")":(r.Agent==="Manager"&&callOn())||onCallOnly(r.Agent)?" (starts right away)":" (next shift)"));o.value=r.Agent;ag.append(o)});ag.value=pre||"Manager";
     const la=el("label",null,"Who");la.append(ag);
     const rq=el("textarea");rq.id="job-req";rq.required=true;rq.maxLength=1800;rq.placeholder="e.g. Write 3 caption options for Friday's audiology post";const lr=el("label",null,"What you want, in plain words");lr.append(rq);
     const due=el("input");due.type="date";due.id="job-due";const t=new Date(Date.now()+3*864e5);due.value=t.toISOString().slice(0,10);const ld=el("label",null,"Due");ld.append(due);
@@ -1258,7 +1267,8 @@ function openNewJob(pre){
       const props={"Request":rq.value.trim().slice(0,1800),"Agent":woName(ag.value),"Status":"New","Gate":g.value,"Requested by":"Belle","Hand-offs":0};
       if(due.value){props["date:Due:start"]=due.value;props["date:Due:is_datetime"]=0}
       try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:props}]});
-        const nk=ag.value==="Manager"&&await callMara();out.replaceChildren(el("p","note",nk?"Added. "+maraNow(true):"Added. It shows on the floor in a moment."));sb.textContent="Added";refresh()}
+        const nk=ag.value==="Manager"&&await callMara();let ok2=false;if(onCallOnly(ag.value)){try{await fireOnCall(ag.value);ok2=true}catch(e){}}
+        out.replaceChildren(el("p","note",nk?"Added. "+maraNow(true):ok2?"Added. "+(NICK[ag.value]||ag.value)+" is starting on it now.":"Added. It shows on the floor in a moment."));sb.textContent="Added";refresh()}
       catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Add job"}});
     d.append(f);
     if(!mcp)d.append(el("p","note","Adding jobs works when this page can use your Notion connector. You can also add a row to Work Orders in Notion."));

@@ -1,242 +1,254 @@
 {
-  "timezone_offset_hours": 8,
-  "databases": {
-    "roster": "42939dee8f0681958671dc1a577f9740",
-    "work_orders": "42939dee8f0681a5a827cadc45699f8b",
-    "run_log": "42939dee8f0681c39041f72f2fbb804f",
-    "activity_log": "42939dee8f0681f38fb8e4643875ea6a"
-  },
-  "agents": [
+ "timezone_offset_hours": 8,
+ "databases": {
+  "roster": "42939dee8f0681958671dc1a577f9740",
+  "work_orders": "42939dee8f0681a5a827cadc45699f8b",
+  "run_log": "42939dee8f0681c39041f72f2fbb804f",
+  "activity_log": "42939dee8f0681f38fb8e4643875ea6a"
+ },
+ "agents": [
+  {
+   "name": "Manager",
+   "roster": "Manager",
+   "nick": "Mara",
+   "trigger": "trig_011CaF6oSULZTLaRg2wpUfQN",
+   "wake": "schedule",
+   "shifts": [
     {
-      "name": "Manager",
-      "roster": "Manager",
-      "nick": "Mara",
-      "trigger": "trig_011CaF6oSULZTLaRg2wpUfQN",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "at": "12:17"
-        }
-      ],
-      "model_tier": "high"
-    },
-    {
-      "name": "Marketing manager",
-      "roster": "Marketing manager",
-      "nick": "Juno",
-      "trigger": "trig_01X2XGxBzcWzD4QTGt3qdBva",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "at": "11:37"
-        }
-      ],
-      "model_tier": "high",
-      "leads": [
-        "Copywriter",
-        "Ad script writer",
-        "SEO/AEO",
-        "Figma designer"
-      ]
-    },
-    {
-      "name": "Inbox",
-      "roster": "Inbox",
-      "nick": "Ivy",
-      "trigger": "trig_01FjjGg22d9QxrfWSeEe8hd3",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6
-          ],
-          "at": "05:47"
-        },
-        {
-          "days": [
-            2,
-            3,
-            4,
-            5,
-            6
-          ],
-          "at": "07:13"
-        },
-        {
-          "days": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "at": "21:13"
-        }
-      ],
-      "model_tier": "light",
-      "extra_triggers": {
-        "inbox_zero": "trig_01861m1iHCrb5T5cAMZDxXwH"
-      }
-    },
-    {
-      "name": "Sales",
-      "roster": "Sales",
-      "nick": "Rico",
-      "trigger": "trig_011RmB3P15RKLsFWCVyFi2nj",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            1,
-            3,
-            5
-          ],
-          "at": "13:53"
-        }
-      ],
-      "model_tier": "light"
-    },
-    {
-      "name": "Copywriter",
-      "roster": "Copywriter",
-      "nick": "Cleo",
-      "trigger": "trig_01UMnXmvjNDqtx13NAhjzdKj",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            1,
-            3,
-            5
-          ],
-          "at": "15:53"
-        }
-      ],
-      "model_tier": "high"
-    },
-    {
-      "name": "Researcher",
-      "roster": "Researcher",
-      "nick": "Remy",
-      "trigger": "trig_014DyCfLAb3jDGanJt33wHJH",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            4
-          ],
-          "at": "13:19"
-        }
-      ],
-      "model_tier": "light"
-    },
-    {
-      "name": "Outreach",
-      "roster": "Outreach",
-      "nick": "Otto",
-      "trigger": "trig_01MddVEMvw6oxAkcrz7iBgdN",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            2
-          ],
-          "at": "14:47"
-        }
-      ],
-      "model_tier": "light",
-      "on_call": "trig_01YFnDYUCAvVdUUzUdk6XQBQ"
-    },
-    {
-      "name": "Figma designer",
-      "roster": "Figma designer",
-      "nick": "Fig",
-      "trigger": "trig_019fhdhmvmGviRGjCpPwyPHL",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            3,
-            5
-          ],
-          "at": "14:23"
-        }
-      ],
-      "model_tier": "high"
-    },
-    {
-      "name": "SEO/AEO",
-      "roster": "SEO/AEO specialist",
-      "nick": "Sage",
-      "trigger": "trig_01EqbwhBzDdpTMW3krCgpC5B",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            1,
-            5
-          ],
-          "at": "15:17"
-        }
-      ],
-      "model_tier": "light"
-    },
-    {
-      "name": "Ad script writer",
-      "roster": "Ad script writer",
-      "nick": "Ace",
-      "trigger": "trig_01NNMsun9XEWcbJFvEJ6SYvn",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            2
-          ],
-          "at": "13:37"
-        }
-      ],
-      "model_tier": "light",
-      "let_go": "2026-12-02",
-      "enabled": false
-    },
-    {
-      "name": "Editor",
-      "roster": "Editor",
-      "nick": "Edie",
-      "trigger": "trig_016Ba437Xdg8gQibooNTQxqh",
-      "wake": "schedule",
-      "shifts": [
-        {
-          "days": [
-            2,
-            4
-          ],
-          "at": "15:07"
-        }
-      ],
-      "model_tier": "light"
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "at": "12:17"
     }
-  ],
-  "_notes": "days: 0=Sun..6=Sat, Manila time. wake: 'schedule' = the agent's own scheduled task wakes it and office_gate.py leaves it alone; 'on_demand' = office_gate.py wakes it only when the board has work for it (remove or thin its cron schedule first, and add FIRE_TOKEN_<NAME> to the repo secrets). Keep shifts in step with the scheduled tasks; office_health.py uses them to spot missed shifts.",
-  "notes": "Shift times are Manila local. Ivy's task runs on US Eastern time (8:13 AM and 6:13 PM, Mon to Fri), so her Manila times move one hour earlier during US daylight saving (March to November). Belle works from 1 PM Manila; Mara reports at 12:17 PM. model_tier is what Belle asked for on Dec 1 2026: high for Mara, Cleo and Fig, light for the rest. Ivy also has a daily Inbox zero task at 5:47 AM Manila (extra_triggers.inbox_zero): it files and archives the whole inbox under labels and writes its own Run Log row. Juno the Marketing manager (from Dec 2 2026) leads the creative team and runs before Mara so her headline is in Mara's report."
+   ],
+   "model_tier": "high"
+  },
+  {
+   "name": "Marketing manager",
+   "roster": "Marketing manager",
+   "nick": "Juno",
+   "trigger": "trig_01X2XGxBzcWzD4QTGt3qdBva",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "at": "11:37"
+    }
+   ],
+   "model_tier": "high",
+   "leads": [
+    "Copywriter",
+    "Ad script writer",
+    "SEO/AEO",
+    "Figma designer",
+    "Meta ads"
+   ]
+  },
+  {
+   "name": "Inbox",
+   "roster": "Inbox",
+   "nick": "Ivy",
+   "trigger": "trig_01FjjGg22d9QxrfWSeEe8hd3",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "at": "05:47"
+    },
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "at": "07:13"
+    },
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "at": "21:13"
+    }
+   ],
+   "model_tier": "light",
+   "extra_triggers": {
+    "inbox_zero": "trig_01861m1iHCrb5T5cAMZDxXwH"
+   }
+  },
+  {
+   "name": "Sales",
+   "roster": "Sales",
+   "nick": "Rico",
+   "trigger": "trig_011RmB3P15RKLsFWCVyFi2nj",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      1,
+      3,
+      5
+     ],
+     "at": "13:53"
+    }
+   ],
+   "model_tier": "light"
+  },
+  {
+   "name": "Copywriter",
+   "roster": "Copywriter",
+   "nick": "Cleo",
+   "trigger": "trig_01UMnXmvjNDqtx13NAhjzdKj",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      1,
+      3,
+      5
+     ],
+     "at": "15:53"
+    }
+   ],
+   "model_tier": "high"
+  },
+  {
+   "name": "Researcher",
+   "roster": "Researcher",
+   "nick": "Remy",
+   "trigger": "trig_014DyCfLAb3jDGanJt33wHJH",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      4
+     ],
+     "at": "13:19"
+    }
+   ],
+   "model_tier": "light"
+  },
+  {
+   "name": "Outreach",
+   "roster": "Outreach",
+   "nick": "Otto",
+   "trigger": "trig_01MddVEMvw6oxAkcrz7iBgdN",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      2
+     ],
+     "at": "14:47"
+    }
+   ],
+   "model_tier": "light",
+   "on_call": "trig_01YFnDYUCAvVdUUzUdk6XQBQ"
+  },
+  {
+   "name": "Figma designer",
+   "roster": "Figma designer",
+   "nick": "Fig",
+   "trigger": "trig_019fhdhmvmGviRGjCpPwyPHL",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      3,
+      5
+     ],
+     "at": "14:23"
+    }
+   ],
+   "model_tier": "high"
+  },
+  {
+   "name": "SEO/AEO",
+   "roster": "SEO/AEO specialist",
+   "nick": "Sage",
+   "trigger": "trig_01EqbwhBzDdpTMW3krCgpC5B",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      1,
+      5
+     ],
+     "at": "15:17"
+    }
+   ],
+   "model_tier": "light"
+  },
+  {
+   "name": "Ad script writer",
+   "roster": "Ad script writer",
+   "nick": "Ace",
+   "trigger": "trig_01NNMsun9XEWcbJFvEJ6SYvn",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      2
+     ],
+     "at": "13:37"
+    }
+   ],
+   "model_tier": "light",
+   "let_go": "2026-12-02",
+   "enabled": false
+  },
+  {
+   "name": "Editor",
+   "roster": "Editor",
+   "nick": "Edie",
+   "trigger": "trig_016Ba437Xdg8gQibooNTQxqh",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      2,
+      4
+     ],
+     "at": "15:07"
+    }
+   ],
+   "model_tier": "light"
+  },
+  {
+   "name": "Meta ads",
+   "roster": "Meta ads",
+   "nick": "Nova",
+   "trigger": "trig_01L4voNTM7LhCFc5QrohqBee",
+   "wake": "on_call",
+   "shifts": [],
+   "model_tier": "light",
+   "on_call": "trig_01L4voNTM7LhCFc5QrohqBee",
+   "joined": "2026-12-02"
+  }
+ ],
+ "_notes": "days: 0=Sun..6=Sat, Manila time. wake: 'schedule' = the agent's own scheduled task wakes it and office_gate.py leaves it alone; 'on_demand' = office_gate.py wakes it only when the board has work for it (remove or thin its cron schedule first, and add FIRE_TOKEN_<NAME> to the repo secrets). Keep shifts in step with the scheduled tasks; office_health.py uses them to spot missed shifts.",
+ "notes": "Shift times are Manila local. Ivy's task runs on US Eastern time (8:13 AM and 6:13 PM, Mon to Fri), so her Manila times move one hour earlier during US daylight saving (March to November). Belle works from 1 PM Manila; Mara reports at 12:17 PM. model_tier is what Belle asked for on Dec 1 2026: high for Mara, Cleo and Fig, light for the rest. Ivy also has a daily Inbox zero task at 5:47 AM Manila (extra_triggers.inbox_zero): it files and archives the whole inbox under labels and writes its own Run Log row. Juno the Marketing manager (from Dec 2 2026) leads the creative team and runs before Mara so her headline is in Mara's report."
 }
