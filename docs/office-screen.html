@@ -235,6 +235,7 @@ textarea{min-height:90px;resize:vertical}
 
 .mb{font-family:var(--f-pix);font-size:10px;letter-spacing:.03em;min-height:34px;padding:6px 10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .mb:hover{border-color:var(--ink)} .mb:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .mb:disabled{opacity:.5}
+.mb.del{color:var(--warn);border-color:var(--warn);margin-left:auto;order:9}
 .mb.go{background:var(--ok);border-color:var(--ok);color:var(--panel)}
 .cform{display:flex;flex-direction:column;gap:8px} .cform textarea{min-height:70px}
 .meta.fb{white-space:pre-wrap;display:block;border-left:4px solid var(--line);padding-left:8px;overflow-wrap:anywhere}
@@ -861,6 +862,13 @@ function woActs(w){
     f.addEventListener("submit",e=>{e.preventDefault();send(false)});if(ch)ch.onclick=()=>send(true);
     {const mb=micBtn(ta);if(mb)ar.append(mb)}
     f.append(ta,ar);zone.replaceChildren(f);ta.focus()});
+  if(w.Status==="Dropped"){mk("\u21A9 Bring back","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New",Feedback:("Belle, "+stamp()+": brought back after deleting. Work on it again.\n"+txt(w.Feedback)).trim().slice(0,1900)});redraw();flash("Back on "+who+"'s desk. They pick it up next shift.")}catch(e){fail(e,"bring it back",b,l)}});box.append(row,zone);return box}
+  if(!closed||w.Status==="Done"){const del=mk("\uD83D\uDDD1 Delete","del",()=>{
+    if(zone.querySelector(".confirm")){zone.replaceChildren();return}
+    const c=el("div","confirm");c.append(el("div",null,"Delete this job? "+who+" won't work on it and it leaves every list."+(w.Status==="Working"?" If "+who+" is in the middle of it right now, that run may still finish it.":"")+" You can bring it back under Deleted jobs."));
+    const y=el("button","btn warn","Yes, delete it");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
+    y.onclick=async()=>{y.disabled=true;n.disabled=true;y.textContent="Deleting\u2026";try{await setWO(w,{Status:"Dropped",Feedback:("Belle, "+stamp()+": deleted from the office screen (given by mistake). Don't work on it.\n"+txt(w.Feedback)).trim().slice(0,1900)});redraw();flash("Deleted. "+who+" won't work on it.")}catch(e){fail(e,"delete it");y.disabled=false;n.disabled=false;y.textContent="Yes, delete it"}};
+    const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});del.title="Given by mistake? Take it off the desk."}
   mk(isNoted(w)?"\u21A9 Bring back":"\u2713 Noted","",async(b,l)=>{b.disabled=true;const to=isNoted(w)?"__NO__":"__YES__";try{await setWO(w,{Noted:to});redraw();flash(to==="__YES__"?"Noted. It's folded away under Noted.":"Back on your list.")}catch(e){fail(e,"change it",b,l)}}).title=isNoted(w)?"Show it in your lists again":"I've seen it. Fold it away.";
   box.append(row,zone);return box;
 }
@@ -1045,7 +1053,7 @@ function openAgent(name){
     if(top.children.length)d.append(top,tz);
     if(isM)reportsSection(d);
     if(r.Agent==="Outreach"&&st!=="planned")leadDrop(d);
-    const all=wos.filter(w=>w.Agent===woName(r.Agent));const mine=all.filter(w=>!isNoted(w));const noted=all.filter(w=>isNoted(w)&&w.Status!=="Dropped");const open=mine.filter(w=>OPEN.includes(w.Status)).sort((a,b)=>OPEN.indexOf(a.Status)-OPEN.indexOf(b.Status));const done=mine.filter(w=>!OPEN.includes(w.Status));
+    const all=wos.filter(w=>w.Agent===woName(r.Agent));const mine=all.filter(w=>!isNoted(w));const noted=all.filter(w=>isNoted(w)&&w.Status!=="Dropped");const open=mine.filter(w=>OPEN.includes(w.Status)).sort((a,b)=>OPEN.indexOf(a.Status)-OPEN.indexOf(b.Status));const done=mine.filter(w=>!OPEN.includes(w.Status)&&w.Status!=="Dropped");const gone=all.filter(w=>w.Status==="Dropped");
     d.append(el("h3",null,isM?"Mara's own jobs":nick+"'s jobs right now"));
     if(open.length){const l=el("ul","list");open.slice(0,12).forEach(w=>l.append(woItem(w)));d.append(l)}
     else d.append(el("p","note",!loaded.w?"Loading jobs…":st==="planned"?nick+" hasn't started yet.":noted.length?"Nothing new on "+nick+"'s desk. The rest is under Noted.":"Nothing on "+nick+"'s desk. Give a job below."));
@@ -1061,6 +1069,7 @@ function openAgent(name){
     }
     d.append(acts,zone);
     if(done.length){const dd=el("details","about");dd.append(el("summary",null,"Finished jobs ("+done.length+")"));const l=el("ul","list");l.style.marginTop="8px";done.slice(0,12).forEach(w=>l.append(woItem(w)));dd.append(l);d.append(dd)}
+    if(gone.length){const dd=el("details","about");dd.append(el("summary",null,"\uD83D\uDDD1 Deleted jobs ("+gone.length+")"));const l=el("ul","list");l.style.marginTop="8px";gone.slice(0,12).forEach(w=>l.append(woItem(w)));dd.append(l);d.append(dd)}
     if(loaded.s){const les=lessons.filter(x=>x.Agent===woName(r.Agent)||x.Agent==="Everyone");const dd=el("details","about");dd.append(el("summary",null,"Learned from you ("+les.length+")"));
       if(!les.length)dd.append(el("p","note","Nothing yet. Comment on one of "+nick+"'s jobs and the lesson shows up here after the next shift."));
       else{const ll=el("ul","list");ll.style.marginTop="8px";les.slice(0,12).forEach(x=>{const li=el("li","item");li.append(el("div",null,x.Lesson||"(lesson)"));const m=el("div","meta");if(x.Kind)m.append(el("span","pill s-working",x.Kind));if(x["date:Date:start"])m.append(el("span",null,fmtDate(x["date:Date:start"])));if(x.Agent==="Everyone")m.append(el("span",null,"Whole team"));li.append(m);if(x["Belle said"])li.append(el("div","meta","You said: "+txt(x["Belle said"])));ll.append(li)});dd.append(ll)}
