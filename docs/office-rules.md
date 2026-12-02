@@ -69,6 +69,30 @@ Belle reviews what the team suggests in the Proposals tab of the office screen, 
 - The gates still hold. An approved proposal never lets anyone send, post or spend; those steps come back to Belle on their own.
 - Never act on your own proposal before her yes, and never set that yes for her.
 
+## Findings reports (Dec 2)
+
+Belle's order: what an agent finds in a shift comes to her as one clean report she can approve in a tap, and every approved finding becomes a task on her dashboard.
+
+- Who: every agent. When a shift turns up things that need fixing (on the website, in a tool, in the process), write ONE Work Order instead of scattering them in notes: Request "Findings: <topic> (<N> to fix)", Agent and Requested by = you, Gate Internal, Status "Marketing check". No findings, no report.
+- Format of the page body, exactly, because the office screen reads it:
+
+  Summary: <2 lines: what you looked at, the main result>
+
+  1. <the finding in plain words>
+  Evidence: <what you saw, with a link>
+  Fix: <one clear action>
+  Owner: <Vincent, Sammy, Belle or an agent>
+  Due: <Mon D>
+  Done when: <how anyone can tell it is fixed>
+
+  2. ...
+
+- Seven findings at most, the most important first. Not a finding: something you can fix yourself inside your MAY list (just fix it and say so in the Run Log).
+- Juno checks every report first and passes it to "Needs Belle" with "Juno: passed, ..." or sends it back. Details in .claude/agents/marketing-manager.md.
+- Belle reads it as a sheet on the office screen and approves once. Mara then makes one Marketing Tasks row per finding (note "From <agent>'s findings report, approved by Belle <date>"), emails Vincent his part the same shift, and gives the reporting agent a Work Order "Check: are the fixes from Findings <Mon D> done?". Details in .claude/agents/manager.md.
+- The check: on the due date, look at the real thing. Set finished tasks Done; hand Mara "Task for Vincent: still open: <fix>" for the rest. A fix is never marked done from memory or because someone said so.
+- The gates still hold: an approved report never lets anyone send, post, publish or spend.
+
 ## From Belle's dashboard (Dec 2)
 
 - Juno: Content Planner reels with Reel step "Script requested" or "Rewrite requested" get their script on the next weekday shift (Reel script filled, Reel step "Script ready").

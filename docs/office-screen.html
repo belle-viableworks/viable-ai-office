@@ -224,6 +224,16 @@ textarea{min-height:90px;resize:vertical}
 .mb.rec{background:var(--warn);border-color:var(--warn);color:var(--panel)}
 @media (prefers-reduced-motion:no-preference){.mb.rec{animation:micp 1.2s ease-in-out infinite}}
 @keyframes micp{50%{opacity:.6}}
+/* findings report sheet */
+.fs{border:2px solid var(--line);background:var(--paper);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fs h4{font-family:var(--f-pix);font-size:10px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--accent)}
+.fs p{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.fs-list{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:10px}
+.fs-list li{padding-left:2px} .fs-list li::marker{font-family:var(--f-head);font-weight:700;color:var(--accent)}
+.fs-list li>*+*{margin-top:5px}
+.fs-t{font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.fs-fix{font-size:13px;line-height:1.5;overflow-wrap:anywhere} .fs-fix b{font-family:var(--f-pix);font-size:9px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:4px}
+.fs .pp-more h4{color:var(--muted)}
 /* proposals */
 .tile.t-prop.on{border-color:var(--soon)} .tile.t-prop.on .n{color:var(--soon)}
 .card.prop{border-left-color:var(--soon)}
@@ -405,6 +415,8 @@ const pg=u=>{const m=String(u||"").split("?")[0].replace(/-/g,"").match(/[0-9a-f
 const isChg=w=>/^approved (change|idea|decision)\s*:/i.test(w.Request||"");
 const isAsk=w=>/^note from belle:\s*about the proposal/i.test(w.Request||"");
 const isJunoProp=w=>/^juno proposes\b/i.test(w.Request||"");
+/* a findings report: an agent's list of things to fix, written in the Work Order's page. Belle approves it; Mara turns it into tasks. */
+const isFind=w=>/^findings\s*:/i.test(w.Request||"");
 const linkedWO=(x,f)=>{const id=pg(x.url);return id?wos.filter(w=>w.Status!=="Dropped"&&f(w)&&pg(w.Output)===id):[]};
 const plain=v=>txt(v).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,"$1").replace(/\\([|$*_~])/g,"$1");
 function proposalsAll(){
@@ -456,8 +468,8 @@ function renderMove(){
   mv.classList.toggle("clear",needs.length===0);$("move-tag").textContent=needs.length?"YOUR MOVE":"ALL CLEAR";
   $("needs-t").textContent=needs.length?(needs.length+" thing"+(needs.length>1?"s are":" is")+" waiting for your OK"+(nj?" · Juno is checking "+nj+" more first":"")):nj?"Nothing needs you. Juno is checking "+nj+" draft"+(nj>1?"s":"")+" before "+(nj>1?"they reach":"it reaches")+" you.":"Nothing needs you. The team is handling it.";
   needs.slice(0,6).forEach(w=>{const c=el("div","card");c.append(el("div","who",(w.Agent||"Agent")+(w["date:Due:start"]?" · due "+fmtDate(w["date:Due:start"]):"")),el("div","what",w.Request||"(untitled)"));
-    c.append(el("div","why",w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":"Review the draft, then approve or ask for changes."));
-    const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(o){const a=el("a","btn primary","Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}
+    c.append(el("div","why",w.Gate==="Outward"?"Approving lets it go out (send / post / publish).":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Findings report, checked by Juno. Approve it and Mara turns each fix into a task and emails Vincent his part.":"Review the draft, then approve or ask for changes."));
+    const go=el("div","go");const o=safeUrl(w.Output)||safeUrl(w.url);if(isFind(w)){const rb=el("button","btn primary","Read the report");rb.type="button";rb.onclick=openNeeds;go.append(rb)}else if(o){const a=el("a","btn primary","Review draft");a.href=o;a.target="_blank";a.rel="noopener";go.append(a)}
     const dz=el("button","mb","Approve, comment, done");dz.type="button";dz.onclick=openNeeds;go.append(dz);
     if(mcp&&w.url){const nb=el("button","mb","\u2713 Noted");nb.type="button";nb.title="I've seen it. Fold it away.";nb.onclick=async()=>{nb.disabled=true;try{await setWO(w,{Noted:"__YES__"});flash("Noted. Find it again under Noted on the team board.")}catch(e){nb.disabled=false;showMsg(errText(e,NOTION,"mark it noted"))}};go.append(nb)}
     c.append(go);cards.append(c)});
@@ -648,7 +660,48 @@ function woItem(w){
   if(w.Agent)m.append(el("span",null,w.Agent));if(w["date:Due:start"])m.append(el("span",null,"Due "+fmtDate(w["date:Due:start"])));if(w.Gate)m.append(el("span",null,w.Gate));
   li.append(m);const o=safeUrl(w.Output);if(o){const oa=el("a",null,isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
   if(w.Feedback)li.append(el("div","meta fb",txt(w.Feedback)));
+  if(isFind(w)&&mcp&&w.url)li.append(findSheet(w));
   if(mcp&&w.url)li.append(woActs(w));return li;
+}
+/* ---- findings report shown as a clean sheet, read from the Work Order's page ---- */
+const findCache={};
+function findParse(text){
+  const m=String(text||"").match(/<content>([\s\S]*?)<\/content>/);
+  const lines=plain(m?m[1]:text).replace(/<\/?(b|i|u|s|strong|em|span|br)\b[^>]*>/gi,"").replace(/\*\*/g,"").replace(/\\([^\w\s])/g,"$1").split(/\n+/).map(l=>l.replace(/^[\s>\-*•]+/,"").trim()).filter(Boolean);
+  const out={summary:"",items:[]};let cur=null;
+  lines.forEach(l=>{
+    if(/^#+\s/.test(l)||/^<\/?[a-z]/i.test(l))return;
+    const n=l.match(/^\d+[.)]\s+(.+)$/);
+    if(n){cur={t:n[1].replace(/^(finding|issue)\s*:\s*/i,""),f:{}};out.items.push(cur);return}
+    const kv=l.match(/^([A-Za-z][A-Za-z ]{1,18}):\s*(.+)$/);const k=kv?kv[1].trim().toLowerCase():"";
+    if(kv&&cur){cur.f[k]=(cur.f[k]?cur.f[k]+" ":"")+kv[2];return}
+    if(cur){cur.f.note=(cur.f.note?cur.f.note+" ":"")+l;return}
+    out.summary+=(out.summary?" ":"")+(k==="summary"?kv[2]:l)});
+  return out;
+}
+const findVincent=w=>{const c=findCache[pg(w.url)];return !!(c&&c.data&&c.data.items.some(it=>/vincent|beans|amiel/i.test(it.f.owner||"")))};
+function findFill(box,data){
+  box.replaceChildren(el("h4",null,"Findings report"+(data.items.length?" · "+data.items.length+" to fix":"")));
+  if(data.summary)box.append(el("p","fs-sum",cut(data.summary,420)));
+  if(!data.items.length){box.append(el("p","note","Open the job in Notion to read the full report."));return}
+  const ol=el("ol","fs-list");
+  data.items.slice(0,12).forEach(it=>{const li=el("li"),f=it.f;li.append(el("div","fs-t",it.t));
+    if(f.fix){const x=el("div","fs-fix");x.append(el("b",null,"Fix "),document.createTextNode(f.fix));li.append(x)}
+    const ch=el("div","pp-chips");if(f.owner)ch.append(el("span","pill "+(/vincent|beans|amiel/i.test(f.owner)?"s-working":"s-queued"),"Owner: "+cut(f.owner,40)));if(f.due)ch.append(el("span","pill s-queued","Due: "+cut(f.due,24)));if(ch.children.length)li.append(ch);
+    const more=[["Evidence",f.evidence],["Done when",f["done when"]],["Note",f.note]].filter(x=>x[1]);
+    if(more.length){const dd=el("details","about");dd.append(el("summary",null,"Evidence and done when"));const w=el("div","pp-more");more.forEach(([k,v])=>{const b=el("div","pp-sx");b.append(el("h4",null,k),el("p",null,v));w.append(b)});dd.append(w);li.append(dd)}
+    ol.append(li)});
+  box.append(ol);
+}
+function findSheet(w){
+  const box=el("div","fs"),k=pg(w.url);const c=findCache[k];
+  const load=()=>{const cc=findCache[k];if(cc&&cc.data&&Date.now()-cc.at<3e5){findFill(box,cc.data);return}
+    box.replaceChildren(el("p","note","Loading the report…"));
+    const e={at:Date.now(),data:null};findCache[k]=e;
+    mcp.callTool(NOTION,"notion-fetch",{id:pid(w)}).then(r=>{const p=r&&r.payload;e.data=findParse(typeof p==="string"?p:p&&typeof p.text==="string"?p.text:"");findFill(box,e.data)})
+      .catch(()=>{delete findCache[k];box.replaceChildren(el("p","note","Couldn't load the report here. Open the job in Notion to read it."))})};
+  if(isDone(w)&&!(c&&c.data)){const b=el("button","mb","Show the report");b.type="button";b.onclick=load;box.append(b)}else load();
+  return box;
 }
 /* your marks on a job: approve, mark done, comment (the agent learns from it), noted (fold it away) */
 function woActs(w){
@@ -657,10 +710,15 @@ function woActs(w){
   const fail=(e,what,b,label)=>{zone.replaceChildren(el("div","err",errText(e,NOTION,what)));if(b){b.disabled=false;b.textContent=label}};
   const mk=(label,cls,fn)=>{const b=el("button","mb"+(cls?" "+cls:""),label);b.type="button";b.onclick=()=>fn(b,label);row.append(b);return b};
   if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
-    const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":"Approve this as it is? "+who+" picks it up next shift."));
+    const c=el("div","confirm");c.append(el("div",null,w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? On her next shift Mara turns each fix into a task on your dashboard, emails Vincent his part, and sets a check that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
-    y.onclick=async()=>{y.disabled=true;y.textContent="Saving\u2026";try{await setWO(w,{Approved:"__YES__"});redraw();flash("Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
-    const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
+    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});redraw();flash(isFind(w)?"Approved. Mara makes the tasks and emails Vincent on her next shift.":"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
+    const ar=el("div","actions");ar.append(y);
+    if(isFind(w)&&canShift){const yn=el("button","btn",findVincent(w)?"Approve + email Vincent now":"Approve + start Mara now");yn.type="button";yn.title="Mara runs one extra shift right away, so the tasks and Vincent's email go out in a few minutes. It uses some of your Claude plan, like any chat.";
+      yn.onclick=async()=>{y.disabled=true;yn.disabled=true;n.disabled=true;yn.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"})}catch(e){fail(e,"approve it");return}
+        let ok=true;try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS.Manager})}catch(e){ok=false}
+        redraw();flash(ok?"Approved, and Mara's shift is starting. The tasks and Vincent's email go out in a few minutes.":"Approved. Mara's shift didn't start, so she picks it up on her next one.")};ar.append(yn)}
+    ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
   if(!closed)mk("Mark done","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"Done"});redraw();flash("Marked done. It moved to Finished jobs.")}catch(e){fail(e,"mark it done",b,l)}});
   if(w.Status==="Done")mk("\u21A9 Reopen","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New"});redraw();flash("Reopened. "+who+" picks it up next shift.")}catch(e){fail(e,"reopen it",b,l)}});
   mk("\uD83D\uDCAC Comment","",()=>{
@@ -945,6 +1003,7 @@ function officeData(){
     "- Creative drafts from Cleo, Ace, Sage and Fig go to Juno's Marketing check first. Juno passes them to Belle or sends them back. When nothing is going to Belle, Juno proposes something.",
     "- Mara is the only agent who reports to Belle, and emails Vincent his items (one short email per shift at most). Ivy sends only replies Belle approved.",
     "- On this screen Belle can Approve, Mark done, Comment (the agent logs what it learned in Lessons from Belle) and mark Noted (folds a job away).",
+    "- Findings reports: after a shift an agent lists what needs fixing in a Work Order that starts \"Findings:\". Juno checks it, then Belle approves it under Needs you. After her yes Mara turns each fix into a Marketing Tasks row (her dashboard shows those), emails Vincent his part and sets a check that it got fixed.",
     "- Proposals (system changes from Mara's daily review, team huddle proposals, strategy decisions) wait in the Proposals tab on this screen. Belle approves, sets aside or comments there. Mara puts an approved change in place on her next shift and writes back what changed.");
   nl("COUNTS");
   if(loaded.w)L.push("- Waiting for Belle's OK: "+wos.filter(needsYou).length,"- With Juno for a marketing check first: "+wos.filter(w=>withJuno(w)&&!isNoted(w)).length,"- Being worked on: "+wos.filter(w=>w.Status==="Working").length,"- Queued for a next shift: "+wos.filter(isTodo).length,"- Folded away as Noted: "+wos.filter(w=>isNoted(w)&&w.Status!=="Dropped").length);else L.push("NOT LOADED");
