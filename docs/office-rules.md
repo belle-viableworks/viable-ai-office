@@ -117,3 +117,7 @@ Belle's order: Mara is always available, does nothing unless Belle gave her a ta
 - Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.
 - Lead lists (Dec 2): Belle drops Vincent's CSV on Otto's desk; "Otto on call" fills in websites, owners and emails in batches of 25 (Apollo within plan credits, never invent an address), and keeps going until the list is done. Otto's weekly shift (Tue) does one batch of any unfinished list.
 - Friday (Dec 2): Sage ends the Friday review with "Open for Vincent"; the 4:13 PM Friday wrap emails Vincent his open items once.
+
+## Vincent's replies (Dec 3)
+
+Belle wants every reply from Vincent read and filed the same day. Mara checks for his replies at the start of her weekday shift and in every on-call run; Ivy does the same on her two US-hours shifts (about 9:13 PM and 7:13 AM Manila). For each item he answers: update its Marketing Tasks row (Notes "Vincent replied <date>: ...", Status Done / Doing / Waiting), post one Huddle Finding for the teammate it touches (Sage for site and SEO, Otto for lead lists, Juno for Compass moves, Rico for clients), put anything only Belle can decide in a Needs Belle Work Order, and add one Activity Log row. Nobody replies to his reply; the next weekday email covers what he still needs. Details: VINCENT'S REPLIES in .claude/agents/manager.md.
