@@ -522,7 +522,9 @@ async function fireOnCall(a){await mcp.callTool(CCR,"fire_trigger",{trigger_id:O
 /* Edie's finished reels (Belle, Dec 2): Output = the video, Feedback line "Planner row: <link>".
    Approve here = the same Go as Approve on the Marketing HQ dashboard: it sets the post's "Go given",
    and the social routine schedules it in Metricool. No extra AI run. */
-const videoSrc=w=>{const m=txt(w.Feedback).match(/Video asset:\s*([0-9a-f]{32})/i);if(m)return "/_blob/"+m[1].toLowerCase();const o=safeUrl(w.Output);return o&&/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(o)?o:null};
+/* videos live in each artifact's own store: copies made for the new office are mapped here (old id -> new id) */
+const ASSET_MAP={"7eca9619609be2dc0c9ceb7931e89f15":"31e7ee58574c7538e15da0b836b24f37"};
+const videoSrc=w=>{const f=txt(w.Feedback);const n=f.match(/Video asset \(new office\):\s*([0-9a-f]{32})/i);if(n)return "/_blob/"+n[1].toLowerCase();const m=f.match(/Video asset:\s*([0-9a-f]{32})/i);if(m){const id=m[1].toLowerCase();return "/_blob/"+(ASSET_MAP[id]||id)}const o=safeUrl(w.Output);return o&&/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(o)?o:null};
 const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!(safeUrl(w.Output)||videoSrc(w));
 /* "YOUR MOVE" (Belle, Dec 3): every ask to Belle starts with one short line, so she can say okay without reading the whole note. */
 const cutTo=(t,n)=>t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"\u2026":t;
@@ -1395,7 +1397,7 @@ function decisions(){
   out.forEach(d=>d.key=decKey(d));return out.filter(d=>!answered.has(d.key)).sort((a,b)=>rank(a)-rank(b));
 }
 function decKind(d){if(d.k==="prop")return[d.p.tag,"k-plan"];if(d.k==="lab")return["Lab idea","k-pick"];const w=d.w,y=yourMove(w);
-  if(isJunoProp(w))return["Plan change","k-plan"];if(y&&y.opts&&y.opts.length)return["Pick one","k-pick"];if(isReel(w))return["Watch, then decide","k-approve"];if(isFind(w))return["Report","k-pick"];
+  if(isJunoProp(w))return["Plan change","k-plan"];if(y&&y.opts&&y.opts.length)return["Pick one","k-pick"];if(isReel(w))return["Watch it","k-approve"];if(isFind(w))return["Report","k-pick"];
   if(w.Gate==="Costs money")return["Costs money","k-money"];if(w.Gate==="Outward")return["Goes out","k-approve"];return["Approve","k-approve"]}
 const stripJ=t=>String(t||"").replace(/^juno proposes\s*:?\s*/i,"");
 function decQ(d){if(d.k==="prop")return d.p.t;if(d.k==="lab"){const q=plain(d.x["Needs from Belle"]).trim();return q?cut(q,160):"Pursue "+(d.x.Experiment||"this experiment")+"?"}const y=yourMove(d.w);return y?y.t:stripJ(d.w.Request)||"(untitled)"}
@@ -1495,6 +1497,7 @@ function drawCard(){
     if(opts.length){const cs=el("div","choices");const rec=recOf(note).toLowerCase();opts.forEach((o,i)=>{const b=el("button","choice");b.type="button";const best=rec&&rec.includes(o.toLowerCase().slice(0,14));if(best)b.classList.add("best");
         b.append(el("span","n",String(i+1)),el("span",null,o));if(best)b.append(el("span","tag","Recommended"));b.onclick=()=>yes(o);cs.append(b)});area.append(cs)}
     else if(isReel(w)&&videoSrc(w)){const vb=videoBox(w);if(vb)area.append(vb)}
+    if(w.Agent==="Editor"){const eb=B("Open the editing room","sm","play",()=>{endWalk();openRoom("editing")});eb.style.alignSelf="flex-start";area.append(eb)}
     else if(isFind(w)&&mcp&&w.url)area.append(findSheet(w));
     else if(!paintGist(cleanNote(note))){const what=y?stripJ(w.Request):cleanNote(note);const qq=decQ(d).toLowerCase().replace(/[^a-z0-9]/g,""),ww=(what||"").toLowerCase().replace(/[^a-z0-9]/g,"");if(what&&!(ww&&qq.includes(ww)))area.append(el("p","gistplain",cut(what,500)))}
     const o=safeUrl(w.Output);if(o&&!(isReel(w)&&videoSrc(w)===o)){const a=A(isReel(w)?"Watch the video":isJunoProp(w)?"Open the full proposal":"Open the draft",o,"sm","arrow");a.style.alignSelf="flex-start";area.append(a)}
@@ -1636,6 +1639,15 @@ function decButtons(body,filter){const ds=decisions().filter(filter);ds.slice(0,
 function belleIdeas(){return wos.filter(w=>w["Requested by"]==="Belle"&&w.Status!=="Dropped"&&/^idea from belle\s*:/i.test(w.Request||"")).slice(0,4)}
 function ownerOf(w){const m=txt(w.Feedback).match(/^\s*owner\s*:\s*([^\n.]+)/im);return m?m[1].trim():""}
 function researchSub(){const r=latestRes();return r?"Remy: "+cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),60):"Next research Thursday"}
+/* Editing room (Belle, Dec 3): every edit in one place, with the video, caption and Edie's latest note */
+const editJobs=()=>wos.filter(w=>w.Agent==="Editor"&&w.Status!=="Dropped"&&!isList(w));
+const planCache={};
+function plannerInfo(id,cb){if(!mcp||!id)return;const c=planCache[id];if(c&&c.v&&Date.now()-c.at<3e5){cb(c.v);return}if(c&&c.busy)return;planCache[id]={busy:true,at:Date.now()};
+  mcp.callTool(NOTION,"notion-fetch",{id}).then(r=>{const p=r&&r.payload;const t=typeof p==="string"?p:p&&typeof p.text==="string"?p.text:"";let pr={};const pm=t.match(/<properties>\s*([\s\S]*?)\s*<\/properties>/);if(pm){try{pr=JSON.parse(pm[1])}catch(e){}}
+    const cm=t.match(/##\s*Caption\s*\n([\s\S]*?)(?:\n##\s|<\/content>|$)/i);const v={title:pr["Short name"]||pr.Post||"",hook:plain(pr.Hook||""),cta:plain(pr["Call to action"]||""),date:pr["date:Date:start"]||"",status:pr.Status||"",step:pr["Reel step"]||"",caption:cm?plain(cm[1]).trim():"",video:safeUrl(pr["Video link"])};
+    planCache[id]={v,at:Date.now()};cb(v)}).catch(()=>{planCache[id]={v:{},at:Date.now()};cb({})})}
+const edieNote=w=>{const l=txt(w.Feedback).split("\n").map(x=>x.trim()).find(x=>/^edie\b/i.test(x));return l?plain(l).replace(/^edie,?\s*[^:]{0,20}:\s*/i,""):""};
+function editState(w){return needsYou(w)?["Needs you","k-approve"]:isDone(w)||w.Status==="Approved"?["Done","k-plan"]:w.Status==="Changes asked"?["Edie is changing it","k-pick"]:["Edie is editing","k-pick"]}
 function manilaISO(){return new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
 function vincentSub(){if(!(loaded.vo||loaded.db||loaded.lab))return"Shared desk with Vincent";const t=manilaISO();const late=vOpen.filter(x=>x["date:Due:start"]&&x["date:Due:start"]<t).length;const you=deskB.length+labReady().length;
   return vOpen.length+" waiting on him"+(late?" ("+late+" late)":"")+" · "+(you?you+" on you":"nothing on you")}
@@ -1652,6 +1664,7 @@ const ROOMS={
    ["content","pen","var(--good-soft)","var(--good)","Content desks",(()=>{const n=nd.filter(d=>["Copywriter","Figma designer","SEO/AEO specialist","Editor","Marketing manager"].includes(d.agent)).length;const j=wos.filter(w=>withJuno(w)&&!isNoted(w)).length;return(n?n+" need you":"Nothing needs you")+(j?" · "+j+" with Juno":"")})()],
    ["numbers","chart","var(--violet-soft)","var(--violet)","Numbers","This week at a glance"],
    ["money","wallet","var(--warn-soft)","var(--warn)","Money desk",pennyHired()?"Penny's desk":"Penny waits for your OK"],
+   ["editing","play","var(--good-soft)","var(--good)","Editing room",(()=>{const js=editJobs().filter(w=>!isDone(w)&&w.Status!=="Approved");const n=js.filter(needsYou).length;return js.length?js.length+" in the edit"+(n?" · "+n+" need"+(n>1?"":"s")+" you":""):"Nothing in the edit"})()],
    ["vincent","users","var(--aqua-soft)","var(--aqua)","Vincent's desk",vincentSub()]]
    .forEach(r=>{const x=el("button","roomrow");x.type="button";const ri=el("div","ri");ri.style.background=r[2];ri.style.color=r[3];ri.append(icon(r[1]));const t=el("div");t.style.minWidth="0";t.append(el("b",null,r[4]),el("span",null,r[5]));x.append(ri,t,icon("chev","color:var(--muted)"));x.onclick=()=>openRoom(r[0]);rl.append(x)});
   b.append(rl);
@@ -1732,6 +1745,25 @@ const ROOMS={
   b.append(el("h3",null,"More dashboards"));const ch=el("div","chips");["Social","Email","Website","SEO","Ideas"].forEach(t=>ch.append(el("span","chip",t)));b.append(ch);
   b.append(el("p","small","These Marketing HQ tabs move in here as rooms next. Until then they open in Marketing HQ."),A("Open Marketing HQ",HQ_URL,"wide","chart"))},
 
+ editing(R){const b=roomHead(R,"play","var(--good-soft)","var(--good)","Editing room","Every edit with Edie: the video, the caption, where it stands");
+  if(!loaded.w){b.append(el("p","skel","Loading…"));return}
+  const js=editJobs();const open=js.filter(w=>!isDone(w)&&w.Status!=="Approved"),done=js.filter(w=>isDone(w)||w.Status==="Approved").slice(0,4);
+  if(!js.length){b.append(el("p","sub","Nothing in the edit yet. A reel you send from Build this reel shows up here."));return}
+  const card=w=>{const c=boxEl(null);c.style.cssText="display:flex;flex-direction:column;gap:10px";const top=el("div","row");top.style.cssText="justify-content:space-between;gap:8px;align-items:flex-start";
+    top.append(el("b",null,cut(String(w.Request||"").replace(/^edit reel\s*:\s*/i,""),90)));const [sl,sc]=editState(w);top.append(kindChip(sl,sc));c.append(top);
+    const vb=videoBox(w);if(vb)c.append(vb);else c.append(el("p","small","No video uploaded yet."));
+    const meta=el("div");meta.style.cssText="display:flex;flex-direction:column;gap:8px";c.append(meta);
+    const pid_=plannerRow(w);if(pid_)plannerInfo(pid_,v=>{if(!meta.isConnected)return;meta.replaceChildren();
+      const sm=[v.date?"Posts "+fmtDate(String(v.date).slice(0,10)):"",v.step].filter(Boolean).join(" · ");if(sm)meta.append(el("span","small",sm));
+      if(v.hook){const h=el("div");h.append(el("small",null,"Hook"),el("p",null,cut(v.hook,200)));h.lastChild.style.margin="2px 0 0";meta.append(h)}
+      if(v.caption){const d=el("details","more");const s=el("summary");s.append(icon("chev","width:15px;height:15px"),document.createTextNode("Caption"));const p=el("p",null,cut(v.caption,1200));p.style.whiteSpace="pre-wrap";d.append(s,p);meta.append(d)}
+      if(v.cta)meta.append(el("span","small","Call to action: "+cut(v.cta,120)))});
+    const en=edieNote(w);if(en){const d=el("details","more");const s=el("summary");s.append(icon("chev","width:15px;height:15px"),document.createTextNode("Edie's latest note"));d.append(s,el("p",null,cut(en,900)));c.append(d)}
+    const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px";
+    if(needsYou(w)){const d=decisions().find(x=>x.k==="wo"&&x.w===w);if(d)row.append(B("Decide now","btn-main sm","arrow",()=>startWalk(d)))}
+    if(pid_)row.append(A("Planner row","https://app.notion.com/p/"+pid_,"sm"));if(safeUrl(w.url))row.append(A("Edit job","https://app.notion.com/p/"+pg(w.url),"sm"));c.append(row);return c};
+  open.forEach(w=>b.append(card(w)));
+  if(done.length){b.append(el("h3",null,"Finished"));done.forEach(w=>b.append(card(w)))}},
  vincent(R){const b=roomHead(R,"users","var(--aqua-soft)","var(--aqua)","Vincent's desk","Shared desk · what he did, what he owes, what he needs from you");
   const anyLoaded=loaded.vo||loaded.vd||loaded.db||loaded.lab||loaded.dv;
   if(!anyLoaded){b.append(el("p","skel",[errs.vo,errs.vd,errs.db,errs.lab].some(Boolean)?"Can't read the shared desk right now.":mcp?"Loading…":"Open this page in Claude to see Vincent's desk."));return}
