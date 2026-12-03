@@ -27,6 +27,8 @@ AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Ric
 - Content Planner Status has "Dropped": when a post is dropped, set Status Dropped (a note is not enough) and never schedule a Dropped row.
 
 ## Team changes, Dec 2
+- PAUSED Dec 3 (Belle): Meta ads wait until the Marketing HQ and agent flow is finished; no ads work until she restarts it.
+- Meta ads live in the Notion database "📣 Meta Ads Tests" and show on the Ads tab of Viable Marketing HQ (added Dec 3). Test 1 plan: up to ₱10,000, two rounds of single-image ads from Dec 8 through the holidays, time-first message. Juno is the growth lead for ads (one proposal at a time); Nova builds and reports.
 - Nova (meta-ads) joined, ON CALL only: a job on Nova's desk starts her right away. She proposes Meta ad concepts (Juno checks them), sets approved ones up switched OFF, and reports results. Belle turns ads on herself in Ads Manager; Nova never spends money.
 - Otto works once a week (Tue 2:47 PM) plus on call: Belle drops Vincent's lead CSV on Otto's desk on the office screen and the "Otto on call" task works the list in batches of 25.
 - Friday 4:13 PM: the Friday wrap (run as Mara) emails Vincent one reminder with his open items and Sage's "Open for Vincent" list.
