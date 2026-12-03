@@ -652,6 +652,25 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 .tr .kind{justify-self:start}
 @media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:19px}.sp-r{grid-template-columns:minmax(64px,100px) minmax(0,1fr) auto}.mnav h3{font-size:15px}}
 .mnav{flex-wrap:nowrap}.mnav h3{flex:1;min-width:0;text-align:center}
+/* research dashboard */
+.rdash{display:flex;flex-direction:column;gap:12px}
+.rflow{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:2px}
+.rstep{flex:1 1 0;min-width:104px;background:var(--panel-2);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.rstep .ri{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--muted);margin-bottom:2px}
+.rstep .ri svg{width:16px;height:16px}
+.rstep b{font-size:20px;font-weight:800;color:var(--muted);line-height:1.1}
+.rstep span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.rstep small{font-size:11.5px;color:var(--muted)}
+.rstep.has{background:var(--aqua-soft)}.rstep.has .ri{color:var(--aqua)}.rstep.has b{color:var(--ink)}
+.rarrow{align-self:center;color:var(--muted);font-size:20px;font-weight:700}
+.rsrc,.rhist{display:flex;flex-direction:column;gap:6px}
+.rsrc>small,.rhist>small{font-size:12px;font-weight:700;color:var(--muted)}
+.rsbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px}
+.rh-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.rh{flex:none;max-width:230px;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.rh b{font-size:13px;line-height:1.3}.rh span{font-size:12px;color:var(--muted)}
+.rh.on{background:var(--aqua-soft);border-color:var(--aqua)}
+@media (max-width:700px){.rarrow{display:none}.rstep{min-width:92px}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1979,7 +1998,7 @@ const ROOMS={
   bi.forEach(w=>{const ow=ownerOf(w);const r=el("div","li");const a=el("div");a.style.minWidth="0";a.append(el("b",null,cut(String(w.Request).replace(/^idea from belle\s*:\s*/i,""),90)),el("span",null,ow?ow+" owns it":"Mara is picking an owner"));r.append(a,kindChip(isDone(w)?"Handed over":w.Status==="Working"?"Starting":"With Mara","k-pick"));il.append(r)});
   iv.append(il);b.append(iv)},
 
- research(R){const r=latestRes();const b=roomHead(R,"book","var(--aqua-soft)","var(--aqua)",r?cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),70):"Research room",r?"Remy · "+(fmtDay(String(r.Created||r.createdTime||"").slice(0,10))||"latest"):"Remy studies the market every Thursday");
+ research(R){const r=(resPick&&wos.find(w=>w.url===resPick&&isRes(w)))||latestRes();const b=roomHead(R,"book","var(--aqua-soft)","var(--aqua)",r?cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),70):"Research room",r?"Remy · "+(fmtDay(String(r.Created||r.createdTime||"").slice(0,10))||"latest"):"Remy studies the market every Thursday");
   if(!loaded.w){b.append(el("p","skel","Loading…"));return}
   const body=el("div");body.style.cssText="display:flex;flex-direction:column;gap:14px";b.append(body);
   const src=r?(pg(r.Output)||pid(r)):"";
@@ -2512,11 +2531,37 @@ ROOMS.vincent=function(R){vincentBase(R);const b=R.querySelector(".room-body");i
     r.append(send,gm);mb.append(r);parts.push(mb)}
   parts.forEach(p=>b.insertBefore(p,anchor))};
 
+/* ---------------- Research dashboard (Belle, Dec 3: "create a dashboard for research as well. make it easy to visualize") ---------------- */
+let resPick=null;
+function researchDash(){const d=el("div","rdash");const all=wos.filter(isRes);const r=(resPick&&all.find(w=>w.url===resPick))||all[0]||null;
+  const src=r?(pg(r.Output)||pid(r)):"";const c=src&&pageCache[src];const ps=c&&c.text!=null?resParse(c.text):null;
+  let star=[];try{star=JSON.parse(localStorage.getItem("vw-star:"+(src||"ideas"))||"[]")}catch(e){}
+  const plans=wos.filter(w=>/^plan change from remy|^juno proposes/i.test(w.Request||"")&&w.Status!=="Dropped");
+  const waiting=plans.filter(needsYou).length,yesN=plans.filter(w=>w.Status==="Approved"||yes(w.Approved)).length,revising=all.filter(w=>w.Status==="Changes asked"||yes(w["New comment"])).length;
+  const last=all[0]&&(all[0].Created||all[0].createdTime);
+  d.append(tiles([["What Remy found",ps?String(ps.found.length):"–",ps?"in this report":"opening the report…"],["What he suggests",ps?String(ps.sug.length):"–","ideas to act on"],["Marked valuable",String(star.length),star.length?"ready to send to Juno":"tap the star on a finding",star.length?"ok":null],["Waiting for your yes",String(waiting),"Juno's plan changes",waiting?"warn":null]]));
+  /* the research journey, left to right */
+  const fl=el("div","rflow");[["book","Remy researches",all.length,"reports so far"],["star","You mark valuable",star.length,"picked"],["chat","Remy revises",revising,"updating now"],["bulb","Juno proposes",plans.filter(w=>!isDone(w)&&w.Status!=="Approved").length,"plan changes"],["check","Your yes",yesN,"approved"]]
+    .forEach(([ic,t,n,sub],i)=>{if(i)fl.append(el("span","rarrow","›"));const s=el("div","rstep"+(n?" has":""));const ib=el("span","ri");ib.append(icon(ic));s.append(ib,el("b",null,String(n)),el("span",null,t),el("small",null,sub));fl.append(s)});d.append(fl);
+  /* where the findings come from */
+  if(ps&&ps.found.length){const cnt={};ps.found.forEach(f=>{const m=String(f.d||f.t).match(/\(([^()]{2,40})\)\s*\.?$/);const k=m?m[1].trim():"No source named";cnt[k]=(cnt[k]||0)+1});
+    const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(ks.length&&!(ks.length===1&&ks[0]==="No source named")){const sw=el("div","rsrc");sw.append(el("small",null,"Where it comes from"));const bar=el("div","rsbar");const lg=el("div","plegend");
+      ks.forEach((k,i)=>{const col=["var(--aqua)","var(--violet)","var(--good)","var(--warn)","var(--stop)"][i%5];const s=el("span");s.style.cssText="flex:"+cnt[k]+";background:"+col;bar.append(s);const x=el("span");const dot=el("i");dot.style.background=col;x.append(dot,el("b",null,String(cnt[k])),document.createTextNode(" "+k));lg.append(x)});sw.append(bar,lg);d.append(sw)}}
+  /* every report, newest first: tap one to read it here */
+  if(all.length>1){const tl=el("div","rhist");tl.append(el("small",null,"Past research"));const row=el("div","rh-row");
+    all.slice(0,8).forEach(w=>{const on=r&&w.url===r.url;const b=el("button","rh"+(on?" on":""));b.type="button";const dt=w.Created||w.createdTime;
+      b.append(el("b",null,cut(String(w.Request||"Research").replace(/^research\s*:\s*/i,""),46)),el("span",null,(dt?fdShort(new Date(new Date(dt).getTime()+8*36e5).toISOString()):"")+(w.Status&&w.Status!=="Done"?" · "+w.Status:"")));
+      b.onclick=()=>{resPick=w.url===(all[0]&&all[0].url)?null:w.url;drawRoom(true)};row.append(b)});tl.append(row);d.append(tl)}
+  else if(last)d.append(el("p","small","First report filed "+fdShort(new Date(new Date(last).getTime()+8*36e5).toISOString())+". Remy's next one comes Thursday."));
+  return d}
+
 /* ---------------- the guide strip for the rooms that keep their own layout ---------------- */
 const GUIDES={research:["Remy researches every Thursday: what he found and what he suggests.","Mark what's valuable. Comment on a suggestion and Remy revises it first.","Send your picks to Juno. She turns them into one plan change with its cost, for your yes."],
   editing:["Edie edits each reel and posts a short test or a full cut here.","Open the studio for any edit: watch it, drop a voiceover, music or a logo, and send Edie a note.","Approve it in the studio when it's right. Want to talk it through? Start a new chat from the studio."],
   numbers:["This week's numbers, read from Notion every few minutes.","Tap a room above for the detail: Content for posts, Meta ads for ad results, Outreach for leads.","Agent shifts and their cost come from the Run Log."]};
-Object.keys(GUIDES).forEach(k=>{const base=ROOMS[k];ROOMS[k]=function(R){base(R);const b=R.querySelector(".room-body");if(!b)return;const g=el("div");guide(g,GUIDES[k]);b.insertBefore(g.firstChild,b.firstChild)}});
+Object.keys(GUIDES).forEach(k=>{const base=ROOMS[k];ROOMS[k]=function(R){base(R);const b=R.querySelector(".room-body");if(!b)return;const g=el("div");guide(g,GUIDES[k]);const first=b.firstChild;b.insertBefore(g.firstChild,first);if(k==="research"&&loaded.w){let dsh=researchDash();b.insertBefore(dsh,first);const upd=()=>{if(!dsh.isConnected)return;const n=researchDash();dsh.replaceWith(n);dsh=n};
+    b.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".star"))setTimeout(upd,60)});
+    let tries=0;const wait=()=>{if(!dsh.isConnected||tries++>25)return;if(dsh.querySelector(".tile b")&&dsh.querySelector(".tile b").textContent==="–"){const n=researchDash();if(n.querySelector(".tile b").textContent!=="–"){dsh.replaceWith(n);dsh=n;return}setTimeout(wait,400)}};setTimeout(wait,400)}}});
 /* the calendar and lead table change shape between laptop and phone */
 {let wasN=null;window.addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const n=narrow();if(wasN!==null&&n!==wasN&&["content","outreach"].includes(current))drawRoom(true);wasN=n},200)})}
 
