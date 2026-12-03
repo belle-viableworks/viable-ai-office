@@ -1417,6 +1417,8 @@ const colorOf=a=>(AV[agentOfWO(a)]||{}).c||COLOR[agentOfWO(a)]||"#7A3FC9";
 function face(agent,size){const ag=agentOfWO(agent);const n=String(NICK[ag]||ag||"?");const s=el("span","ava",n[0]);s.style.background=colorOf(ag);if(size){s.style.width=s.style.height=size+"px";s.style.fontSize=Math.round(size*.42)+"px"}s.setAttribute("aria-hidden","true");return s}
 function mini(agent){return face(agent,28)}
 ROLE.Vincent="Tech partner";AV.Vincent={c:"#2F8FA3"};
+/* Penny (hired Dec 3): Roster/Work Orders name "Money"; weekly Monday 11:13 AM + on call */
+ROLE.Money="Money keeper";AV.Money={c:"#A47EED",x:75,y:55};const PENNY_TRIG="trig_01A3iPaxhGsQTadPxFdfXyrm";const BUDGET_URL="https://app.notion.com/p/42939dee8f0681fea29df7ab61e9972b";NICK.Money="Penny";SHIFTS.Money=PENNY_TRIG;
 const pennyHired=()=>roster.some(x=>/money|penny|account/i.test(String(x.Agent||"")));
 
 /* ---------- decisions: everything waiting for Belle, one at a time ---------- */
@@ -1864,12 +1866,17 @@ const ROOMS={
   vDone.slice(0,8).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null)));
   if(!vDone.length)dl.append(el("p","small",loaded.vd?"Nothing marked done yet this week.":"Loading…"));db_.append(dl);b.append(db_);
   b.append(A("Open the shared desk in Notion",DESK_URL,"wide","arrow"))},
- money(R){const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money desk",pennyHired()?"Penny keeps track of the money":"Penny runs this once you say yes");
-  const n=decButtons(b,d=>d.k==="wo"&&/penny|money agent/i.test(d.w.Request||""));
-  if(!pennyHired()){const bx=boxEl(null,"What Penny would do");["Log every subscription and charge with its date and cost","Keep income and spending in one place","Flag tools nobody uses, price rises and renewals due in 7 days","Draft next month's budget. She only reads and reports; she never pays or cancels anything."].forEach(t=>{const r=el("div","row");r.style.cssText="gap:8px;align-items:flex-start;margin-top:6px;font-size:14px";r.append(icon("check","color:var(--good);margin-top:2px"),el("span",null,t));bx.append(r)});b.append(bx);
+ money(R){const hired=pennyHired();const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money desk",hired?"Penny keeps track of the money. She only reads and reports.":"Penny runs this once you say yes");
+  const n=decButtons(b,d=>d.agent==="Money"||(d.k==="wo"&&/penny|money agent/i.test(d.w.Request||"")));
+  if(hired){const row=roster.find(x=>x.Agent==="Money")||{};const st=String(row.Status||"");
+    if(/building/i.test(st)){const nb=el("div","next-box");nb.append(el("b",null,"Penny starts Monday, Dec 7"),el("p","small","Her first check reads the last 60 days of receipts and fills in what each tool costs and when it renews. After that she checks every Monday at 11:13 AM, and any job you give her starts her right away."));b.append(nb)}
+    const acts=el("div","row");acts.style.cssText="flex-wrap:wrap;gap:8px";acts.append(B("Give Penny a job","btn-main sm","plus",()=>openRoom("@Money")),A("Tools and budget in Notion",BUDGET_URL,"sm","arrow"));b.append(acts);
+    const mine=wos.filter(w=>w.Agent==="Money"&&w.Status!=="Dropped"&&!/hire penny/i.test(w.Request||""));b.append(el("h3",null,"Penny's checks and jobs"));
+    if(mine.length)b.append(jobRows(mine,5));else b.append(el("p","small",loaded.w?"Nothing yet. Her Monday check lands here as \u201cMoney check: <date>\u201d with the one thing to decide first.":"Loading…"))}
+  else{const bx=boxEl(null,"What Penny would do");["Log every subscription and charge with its date and cost","Keep income and spending in one place","Flag tools nobody uses, price rises and renewals due in 7 days","Draft next month's budget. She only reads and reports; she never pays or cancels anything."].forEach(t=>{const r=el("div","row");r.style.cssText="gap:8px;align-items:flex-start;margin-top:6px;font-size:14px";r.append(icon("check","color:var(--good);margin-top:2px"),el("span",null,t));bx.append(r)});b.append(bx);
     if(!n)b.append(el("p","small","Mara files the hiring decision in your decisions. Say yes there and Mara sets Penny up."))}
   b.append(el("h3",null,"Subscriptions we know of"));const l=el("div","list");[["Claude","AI team",""],["Notion","Second brain",""],["Apollo Basic","Lead emails","Started Dec 3"],["Higgsfield","Video and images",""],["ElevenLabs","Voice",""],["Metricool","Social scheduling",""],["Figma","Design",""]]
-   .forEach(s=>{const a=el("div");a.append(el("b",null,s[0]),el("span",null,s[1]));if(s[2]){a.append(el("br"));a.append(el("span","tflag newf",s[2]))}const r=el("div","li");r.append(a,el("span","amt","₱ —"));l.append(r)});b.append(l,el("p","small","Penny fills in the amounts and dates once she starts."))}
+   .forEach(s=>{const a=el("div");a.append(el("b",null,s[0]),el("span",null,s[1]));if(s[2]){a.append(el("br"));a.append(el("span","tflag newf",s[2]))}const r=el("div","li");r.append(a,el("span","amt","₱ —"));l.append(r)});b.append(l,el("p","small",hired?"Penny fills in the amounts and renewal dates from receipts on her first check.":"Penny fills in the amounts and dates once she starts."))}
 };
 function donutS(v,max){const r=30,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);return '<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="'+r+'" fill="none" stroke="var(--violet)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 38 38)"/></svg>'}
 function resParse(text){

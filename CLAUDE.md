@@ -19,7 +19,7 @@ Edit its file here and commit. The next shift picks it up. No need to touch the 
 
 ## Team
 Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, builds leads), Sammy (Apollo manual emails).
-AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
+AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2), Penny money (Money keeper, read-only, weekly Mon 11:13 AM plus on call, starts Dec 7). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
 
 ## Team changes, Dec 2
 - Nova (meta-ads) joined, ON CALL only: a job on Nova's desk starts her right away. She proposes Meta ad concepts (Juno checks them), sets approved ones up switched OFF, and reports results. Belle turns ads on herself in Ads Manager; Nova never spends money.
