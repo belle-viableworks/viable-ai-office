@@ -242,6 +242,7 @@ textarea{min-height:90px;resize:vertical}
 .yourmove b{font-family:var(--f-pix);font-size:10px;letter-spacing:.06em;color:var(--warn)}
 .yourmove span{font-weight:700;font-size:15px;line-height:1.35}
 .yourmove small{font-size:12px;color:var(--muted)}
+.ymacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ymacts .btn{min-height:40px}
 .card .why.ym{font-size:14px;font-weight:700;color:var(--ink,inherit)}
 details.fbd{margin-top:6px}details.fbd>summary{cursor:pointer;font-size:12px;color:var(--muted);padding:4px 0}
 .reelbox{margin:6px 0}.reelv{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border:2px solid var(--line);object-fit:contain}
@@ -423,10 +424,31 @@ const videoSrc=w=>{const m=txt(w.Feedback).match(/Video asset:\s*([0-9a-f]{32})/
 const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!(safeUrl(w.Output)||videoSrc(w));
 /* "YOUR MOVE" (Belle, Dec 3): every ask to Belle starts with one short line, so she can say okay without reading the whole note. */
 const cutTo=(t,n)=>t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"\u2026":t;
-const yourMove=w=>{const f=txt(w.Feedback);let m=f.match(/^\s*YOUR MOVE:\s*(.+)$/im);if(m)return {t:cutTo(m[1].trim(),170),own:true};
+const yourMove=w=>{const f=txt(w.Feedback);let m=f.match(/^\s*YOUR MOVE:\s*(.+)$/im);if(m){let t=m[1].trim(),opts=[];const pk=t.match(/\[\s*(?:pick|options?|choose)\s*:\s*([^\]]+)\]/i);if(pk){opts=pk[1].split("|").map(x=>x.trim()).filter(Boolean).slice(0,4).map(x=>cutTo(x,40));t=t.replace(pk[0],"").trim()}return {t:cutTo(t,170),own:true,opts}}
   m=f.match(/Waiting on you:\s*([^\n]+?)(?:\.(?:\s|$)|$)/i);if(m)return {t:cutTo(m[1].trim(),170),own:false};return null};
 const moveFallback=w=>isReel(w)?"Watch the video. Happy? Approve. Not yet? Comment what to change.":w.Gate==="Costs money"?"Okay to spend on this? Approve, or comment what to change.":w.Gate==="Outward"?"Okay to send or post this? Approve, or comment what to change.":isFind(w)?"Read the report and approve the fixes you want.":"Have a look. Approve if it's good, or comment what to change.";
-function moveBox(w){const y=yourMove(w);const b=el("div","yourmove");b.append(el("b",null,"\uD83D\uDC49 YOUR MOVE"),el("span",null,y?y.t:moveFallback(w)),el("small",null,"\u2713 Approve = okay \u00B7 \uD83D\uDCAC Comment = change something"));return b}
+/* Belle, Dec 3: "If you ask me to decide, give me a quick decision option. If you ask me to approve, an approve option. Also a reject option." */
+function moveBox(w,acts){const y=yourMove(w);const b=el("div","yourmove");b.append(el("b",null,"\uD83D\uDC49 YOUR MOVE"),el("span",null,y?y.t:moveFallback(w)));
+  if(!(mcp&&w.url&&acts)){b.append(el("small",null,"\u2713 Approve = okay \u00B7 \uD83D\uDCAC Comment = change something"));return b}
+  const who=nickOf(w.Agent),row=el("div","ymacts"),zone=acts.querySelector(".wa-zone");
+  const btn=(label,cls,fn)=>{const x=el("button","btn"+(cls?" "+cls:""),label);x.type="button";x.onclick=()=>fn(x,label);row.append(x);return x};
+  const fail=(e,what,x,label)=>{x.disabled=false;x.textContent=label;if(zone)zone.replaceChildren(el("div","err",errText(e,NOTION,what)));else showMsg(errText(e,NOTION,what))};
+  const after=async()=>{const ck=w.Agent==="Manager"&&await callMara();const kk=await kickOnCall(w.Agent);return kk||ck};
+  const opts=y&&y.opts||[];
+  if(opts.length){opts.forEach((o,i)=>btn(o,i===0?"primary":"",async(x,label)=>{
+      const go=async()=>{x.disabled=true;x.textContent="Saving\u2026";try{
+        await setWO(w,{"New comment":"__YES__",Feedback:("Belle, "+stamp()+": DECISION: "+o+".\n"+txt(w.Feedback)).trim().slice(0,1900)});
+        let fast=false;if(isJunoProp(w)){fast=await approveJunoProp(w)}else{await setWO(w,{Approved:"__YES__"});fast=await after()}
+        redraw();flash("You picked \u201C"+o+"\u201D. "+(fast?who+" is on it now.":who+" goes with it next shift."))}catch(e){fail(e,"save your pick",x,label)}};
+      if((w.Gate==="Outward"||w.Gate==="Costs money")&&zone){const c=el("div","confirm");c.append(el("div",null,"Pick \u201C"+o+"\u201D? "+(w.Gate==="Costs money"?"This one spends money.":"This one sends or posts something.")));
+        const ok=el("button","btn primary","Yes, pick it");ok.type="button";const no=el("button","btn","Cancel");no.type="button";no.onclick=()=>zone.replaceChildren();ok.onclick=()=>{zone.replaceChildren();go()};
+        const ar=el("div","actions");ar.append(ok,no);c.append(ar);zone.replaceChildren(c);ok.focus()}else go()}))}
+  else{const g=acts.querySelector(".mb.go");if(g){g.style.display="none";btn("\u2713 Approve","primary",()=>{g.click();(zone||acts).scrollIntoView({block:"nearest",behavior:"smooth"})})}}
+  btn("\u2717 No","warn",async(x,label)=>{x.disabled=true;x.textContent="Saving\u2026";try{
+      await setWO(w,{Approved:"__NO__",Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": NO to: "+(y?y.t:"this")+" Don't go ahead with it. (Tap Comment to add why.)\n"+txt(w.Feedback)).trim().slice(0,1900)});
+      const fast=await after();redraw();flash("Sent your no. "+(fast?who+" is reading it now.":who+" sees it next shift.")+" Want to say why? Use Comment.")}catch(e){fail(e,"send your no",x,label)}});
+  const cb=[...acts.querySelectorAll(".mb")].find(m=>/Comment/.test(m.textContent));if(cb)btn("\uD83D\uDCAC Change something","",()=>{cb.click();(zone||acts).scrollIntoView({block:"nearest",behavior:"smooth"})});
+  b.append(row);return b}
 function videoBox(w){const src=videoSrc(w);if(!src)return null;const box=el("div","reelbox");const v=document.createElement("video");v.className="reelv";v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="metadata";v.src=src;
   v.onerror=()=>{const n=el("div","note","The video can't play inside the screen. ");const l=el("a",null,"Open it in a new tab");l.href=src;l.target="_blank";l.rel="noopener";n.append(l);box.replaceChildren(n)};box.append(v);return box}
 const plannerRow=w=>{const m=txt(w.Feedback).match(/Planner row:\s*\[?[^\n]*?(?:notion\.(?:so|com)\/(?:p\/)?)?(?:[^\s\/\]()]*-)?([0-9a-f]{32})/i);return m?m[1]:null};
@@ -812,12 +834,12 @@ function woItem(w){
   m.append(el("span","pill s-"+(okWait(w)||withJuno(w)?"queued":({"Working":"working","Needs Belle":"needs","New":"queued","Changes asked":"queued","Marketing check":"queued","Approved":"idle","Done":"idle","Dropped":"idle"}[w.Status]||"idle")),lab));
   if(isNoted(w))m.append(el("span","pill s-idle","Noted"));if(yes(w["New comment"]))m.append(el("span","pill s-working","Comment sent"));
   if(w.Agent)m.append(el("span",null,w.Agent));if(w["date:Due:start"])m.append(el("span",null,"Due "+fmtDate(w["date:Due:start"])));if(w.Gate)m.append(el("span",null,w.Gate));
-  li.append(m);const waits=w.Status==="Needs Belle"&&!yes(w.Approved)&&!withJuno(w);if(waits)li.append(moveBox(w));
+  li.append(m);const waits=w.Status==="Needs Belle"&&!yes(w.Approved)&&!withJuno(w);const acts=mcp&&w.url?woActs(w):null;if(waits)li.append(moveBox(w,acts));
   const vb=isReel(w)&&videoBox(w);if(vb)li.append(vb);
   const o=safeUrl(w.Output);if(o&&!(vb&&videoSrc(w)===o)){const oa=el("a",isReel(w)&&!vb?"btn primary":null,isReel(w)?"\u25B6 Watch the video":isChg(w)||isAsk(w)?"Open the proposal":"Open draft");oa.href=o;oa.target="_blank";oa.rel="noopener";li.append(oa)}
   if(w.Feedback){const fb=el("div","meta fb",txt(w.Feedback));if(waits){const d=document.createElement("details");d.className="fbd";d.append(el("summary",null,"Full note from "+nickOf(w.Agent)),fb);li.append(d)}else li.append(fb)}
   if(isFind(w)&&mcp&&w.url)li.append(findSheet(w));
-  if(mcp&&w.url)li.append(woActs(w));return li;
+  if(acts)li.append(acts);return li;
 }
 /* ---- findings report shown as a clean sheet, read from the Work Order's page ---- */
 const findCache={};
