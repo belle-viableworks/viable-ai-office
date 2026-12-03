@@ -518,6 +518,159 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
   .st-left{position:static}
   .slots{grid-template-columns:minmax(0,1fr)}
 }
+/* ===== Marketing HQ inside the office (Dec 3) ===== */
+.guide{background:var(--aqua-soft);border-radius:14px;padding:12px 14px}
+.guide-h{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px}
+.guide-h svg{color:var(--aqua);width:17px;height:17px}
+.guide-steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 14px}
+.guide-steps li{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.guide-steps .gn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);color:var(--aqua);font-weight:800;font-size:12px;display:grid;place-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.tile{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .tl{font-size:12.5px;color:var(--muted);font-weight:600}
+.tile b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .ts{font-size:12px;color:var(--muted)}
+.tile.t-warn{background:var(--warn-soft);border-color:transparent}.tile.t-ok{background:var(--good-soft);border-color:transparent}
+.btn.icon-only{padding:7px 9px}
+.btn.icon-only svg{margin:0}
+/* social calendar: tones like Marketing HQ */
+.t-bad{--tc:var(--stop)}.t-warn{--tc:var(--warn)}.t-appr{--tc:var(--aqua)}.t-ok{--tc:var(--good)}.t-idle{--tc:var(--muted)}
+.social{display:flex;flex-direction:column;gap:10px}
+.mnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mnav h3{margin:0;font-size:16px}
+.pbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;background:var(--line)}
+.pbar span{background:var(--tc)}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend i,.pc i,.pd-st i{width:9px;height:9px;border-radius:50%;background:var(--tc);flex:none;display:inline-block}
+.cwrap{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.cwrap.has-sel{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.cwrap.has-sel .pdetail{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}}
+@media (max-width:999px){.cwrap.has-sel .pdetail{order:-1}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-h{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
+.cal-d{min-height:84px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-d.out{opacity:.45}
+.cal-d.today{border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}
+.cal-d.two{background:var(--warn-soft)}
+.cal-n{font-size:11.5px;font-weight:700;color:var(--muted)}
+.cal-d.today .cal-n{color:var(--violet)}
+.pc{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font:inherit;font-size:12px;font-weight:600;line-height:1.25;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:8px;padding:5px 7px;cursor:pointer;min-width:0}
+.pc span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pc:hover{border-color:var(--tc)}
+.pc.on{background:var(--violet-soft);border-color:var(--violet);border-left-color:var(--tc)}
+.agenda{display:flex;flex-direction:column;gap:6px}
+.ag-day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.ag-day:first-child{border-top:0}
+.ag-d{font-size:12.5px;font-weight:700;color:var(--muted);padding-top:6px}
+.ag-day.today .ag-d{color:var(--violet)}
+.ag-c{display:flex;flex-direction:column;gap:5px}
+.ag-c .pc{font-size:13.5px;padding:8px 10px}
+.pdetail{display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.pd-t{display:block;font-size:16px}
+.pd-st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;background:var(--panel-2);border-radius:12px;padding:9px 12px}
+.pd-st span{grid-column:2;font-size:12.5px;color:var(--muted)}
+.pd-st b{font-size:13.5px}
+.pd-ask{background:var(--stop-soft);border-radius:12px;padding:9px 12px}
+.pd-ask small{font-weight:700;color:var(--stop)}.pd-ask p{margin:2px 0 0;font-size:13.5px}
+.pdetail textarea,.odrop textarea,.leadbox input,.lq{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+/* Meta ads: Facebook feed card */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.fstep{background:var(--panel-2);border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.fstep b{font-size:18px;font-weight:800;color:var(--muted)}.fstep span{font-size:11.5px;color:var(--muted);font-weight:600}
+.fstep.has{background:var(--violet-soft)}.fstep.has b{color:var(--violet)}
+.ads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;align-items:start}
+.fb{background:#fff;color:#1C1E21;border:1px solid #DADDE1;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;font-family:Helvetica,Arial,sans-serif;box-shadow:var(--shadow)}
+.fb-head{display:flex;align-items:center;gap:9px;padding:11px 12px 6px}
+.fb-av{width:38px;height:38px;border-radius:50%;background:#6C4BF4;color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.fb-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.fb-name b{font-size:14.5px}.fb-name small{font-size:12px;color:#65676B;display:inline-flex;align-items:center;gap:3px}
+.fb-head .kind{font-family:var(--f)}
+.fb-text{margin:0;padding:2px 12px 10px;font-size:14px;line-height:1.38;white-space:pre-wrap}
+.fb-more{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#65676B;cursor:pointer}
+.fb-media{aspect-ratio:4/5;background:#0A0A13;position:relative;overflow:hidden}
+.fb-media img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9%;container-type:inline-size}
+.fb-art p{margin:0;color:#fff;font-weight:800;font-size:9cqw;line-height:1.08;letter-spacing:-.01em}
+.fb-art .ig-mark{position:absolute;left:9%;bottom:6%}
+.fb-link{display:flex;align-items:center;gap:10px;background:#F0F2F5;padding:10px 12px}
+.fb-link>div{flex:1;display:flex;flex-direction:column}
+.fb-link small{font-size:12px;color:#65676B;text-transform:uppercase;letter-spacing:.02em}
+.fb-link b{font-size:15px;line-height:1.25}
+.fb-cta{flex:none;background:#E4E6EB;color:#050505;font-weight:700;font-size:14px;border-radius:6px;padding:8px 12px}
+.fb-acts{display:flex;justify-content:space-around;border-top:1px solid #DADDE1;margin:4px 12px 0;padding:6px 0;color:#65676B;font-size:13.5px;font-weight:600}
+.fb-acts span{display:inline-flex;align-items:center;gap:6px}
+.fb .ig-foot{color:#65676B;margin:0;padding:4px 12px 0}
+.fb-more-info{padding:8px 12px;font-family:var(--f);color:#1C1E21}
+.fb-more-info summary{cursor:pointer;font-weight:700;font-size:13px;color:#4B2FD0}
+.kv{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.kv small{font-size:11.5px;font-weight:700;color:#65676B;text-transform:uppercase;letter-spacing:.03em}.kv p{margin:1px 0 0;font-size:13px;line-height:1.4}
+.fb .btn{font-family:var(--f)}
+.fb .tweak textarea{width:100%;box-sizing:border-box;font:14px var(--f);border:1px solid #DADDE1;border-radius:10px;padding:9px 11px;margin-bottom:8px;color:#1C1E21;background:#fff}
+/* Outreach: tier lists */
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tierbtn{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.tierbtn b{font-size:15px}.tierbtn span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.tierbtn.on{background:var(--violet-soft);border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}
+.tierbtn.on b{color:var(--violet)}
+.leadbox{display:flex;flex-direction:column;gap:8px}
+.leadbox .lq{flex:1;min-width:200px;width:auto}
+.lrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr) 70px;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;cursor:pointer;width:100%}
+.lrow:hover{background:var(--panel-2)}
+.lrow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lrow b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-s{align-items:flex-start}
+.lr-pv{font-size:12.5px;font-weight:700;color:var(--violet);text-decoration:none;justify-self:end}
+.lhead{cursor:default;border-top:0;padding-bottom:4px}.lhead:hover{background:none}
+.lhead span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+@media (max-width:700px){.tiers{grid-template-columns:minmax(0,1fr)}.lhead{display:none}.lrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.lr-o{grid-column:1}.lr-s{grid-column:1;flex-direction:row!important;align-items:center;gap:8px!important}.lr-pv{grid-column:2;grid-row:1}}
+.odrop{border:2px dashed var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.odrop.over{border-color:var(--violet);background:var(--violet-soft)}
+.chip.miss{color:var(--stop);background:var(--stop-soft);border-color:transparent}
+.pick{font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.pick.on{background:var(--violet);border-color:var(--violet);color:#fff}
+/* Money */
+.spend{display:flex;flex-direction:column;gap:7px}
+.sp-r{display:grid;grid-template-columns:minmax(90px,160px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.sp-n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-b{height:10px;background:var(--panel-2);border-radius:999px;overflow:hidden}.sp-b i{display:block;height:100%;background:var(--warn);border-radius:999px}
+.sp-r b{font-variant-numeric:tabular-nums}
+.ttable{display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 80px 96px 70px 90px;gap:10px;align-items:center;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:9px 4px;cursor:pointer;width:100%}
+.tr:hover{background:var(--panel-2)}
+.tr.th{cursor:default;border-top:0;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.tr.th:hover{background:none}
+.tt{display:flex;flex-direction:column;min-width:0}.tt b{font-size:13.5px}.tt small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta{font-weight:700;font-variant-numeric:tabular-nums}
+.tr .tflag{margin:0;justify-self:start}
+@media (max-width:700px){.tr{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.tr.th{display:none}.tr>span:nth-child(2),.tr>span:nth-child(3),.tr>span:nth-child(5){display:none}.tr>span:nth-child(6){grid-column:1/-1}}
+/* Vincent quick actions */
+.quick-acts{display:flex;flex-wrap:wrap;gap:8px}
+.guide summary{list-style:none;cursor:pointer}.guide summary::-webkit-details-marker{display:none}
+.guide:not([open]) summary::after{content:"Show";margin-left:auto;font-size:12.5px;font-weight:700;color:var(--aqua)}
+.guide[open] summary::after{content:"Hide";margin-left:auto;font-size:12.5px;font-weight:700;color:var(--aqua)}
+.tr .kind{justify-self:start}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:19px}.sp-r{grid-template-columns:minmax(64px,100px) minmax(0,1fr) auto}.mnav h3{font-size:15px}}
+.mnav{flex-wrap:nowrap}.mnav h3{flex:1;min-width:0;text-align:center}
+/* research dashboard */
+.rdash{display:flex;flex-direction:column;gap:12px}
+.rflow{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:2px}
+.rstep{flex:1 1 0;min-width:104px;background:var(--panel-2);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.rstep .ri{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--muted);margin-bottom:2px}
+.rstep .ri svg{width:16px;height:16px}
+.rstep b{font-size:20px;font-weight:800;color:var(--muted);line-height:1.1}
+.rstep span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.rstep small{font-size:11.5px;color:var(--muted)}
+.rstep.has{background:var(--aqua-soft)}.rstep.has .ri{color:var(--aqua)}.rstep.has b{color:var(--ink)}
+.rarrow{align-self:center;color:var(--muted);font-size:20px;font-weight:700}
+.rsrc,.rhist{display:flex;flex-direction:column;gap:6px}
+.rsrc>small,.rhist>small{font-size:12px;font-weight:700;color:var(--muted)}
+.rsbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px}
+.rh-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.rh{flex:none;max-width:230px;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.rh b{font-size:13px;line-height:1.3}.rh span{font-size:12px;color:var(--muted)}
+.rh.on{background:var(--aqua-soft);border-color:var(--aqua)}
+@media (max-width:700px){.rarrow{display:none}.rstep{min-width:92px}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -657,7 +810,7 @@ const BASE=[
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 /* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
-const ONCALL="trig_013TZL9AuwR8p4s1RJ4vchHL";
+const ONCALL="trig_012dZej5PQNdhxZQsQgGWR3W";
 let callAt=0,callLast=0,callTrail=null,callState="";
 try{callAt=+localStorage.getItem("vw-oncall")||0}catch(e){}
 const callOn=()=>!!(mcp&&canShift);
@@ -1374,7 +1527,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+". Agents work in shifts, so this shows what they've written to Notion. Refreshes every minute.";}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["t","g","j","a","vo","vd","dv","db","lab"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -1845,7 +1998,7 @@ const ROOMS={
   bi.forEach(w=>{const ow=ownerOf(w);const r=el("div","li");const a=el("div");a.style.minWidth="0";a.append(el("b",null,cut(String(w.Request).replace(/^idea from belle\s*:\s*/i,""),90)),el("span",null,ow?ow+" owns it":"Mara is picking an owner"));r.append(a,kindChip(isDone(w)?"Handed over":w.Status==="Working"?"Starting":"With Mara","k-pick"));il.append(r)});
   iv.append(il);b.append(iv)},
 
- research(R){const r=latestRes();const b=roomHead(R,"book","var(--aqua-soft)","var(--aqua)",r?cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),70):"Research room",r?"Remy · "+(fmtDay(String(r.Created||r.createdTime||"").slice(0,10))||"latest"):"Remy studies the market every Thursday");
+ research(R){const r=(resPick&&wos.find(w=>w.url===resPick&&isRes(w)))||latestRes();const b=roomHead(R,"book","var(--aqua-soft)","var(--aqua)",r?cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),70):"Research room",r?"Remy · "+(fmtDay(String(r.Created||r.createdTime||"").slice(0,10))||"latest"):"Remy studies the market every Thursday");
   if(!loaded.w){b.append(el("p","skel","Loading…"));return}
   const body=el("div");body.style.cssText="display:flex;flex-direction:column;gap:14px";b.append(body);
   const src=r?(pg(r.Output)||pid(r)):"";
@@ -2062,6 +2215,355 @@ renderAll();setInterval(renderAll,60000);
   watch(V_VOPEN,"vo",r=>{vOpen=r},300000);watch(V_VDONE,"vd",r=>{vDone=r},300000);watch(V_DESKV,"dv",r=>{deskV=r},300000);watch(V_DESKB,"db",r=>{deskB=r},120000);watch(V_LAB,"lab",r=>{lab=r},120000);
   watch(V_LESSONS,"s",r=>{lessons=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))},300000);
 })();
+
+/* ===================================================================
+   Marketing HQ inside the office (Belle, Dec 3, 5:13 PM):
+   "I like how Marketing HQ is already set up, and I really need it to be integrated here."
+   Content = HQ's social calendar + post preview. Meta ads = HQ's feed previews.
+   Outreach = Tier A / B / C lead lists + a CSV for Otto. Money = HQ's budget dashboard.
+   Vincent = copy, email and his to-do list in one tap. Every room: how it works + a new-chat studio.
+   =================================================================== */
+IC.copy='<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>';
+IC.globe='<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>';
+IC.thumb='<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>';
+IC.share='<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>';
+IC.upload='<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>';
+IC.left='<path d="m15 18-6-6 6-6"/>';IC.right='<path d="m9 18 6-6-6-6"/>';
+
+const V_POSTS="view://42939dee-8f06-8102-a6e5-000c504333f3";
+const V_TOOLS="view://42939dee-8f06-8105-a5a1-000c5e9f307f";
+const LEADS_DB="https://www.notion.so/41c39dee8f068145b61ac3bfe95087a4";
+const V_TIER={A:LEADS_DB+"?v=42b39dee8f06816688d0000ca284ee8c",B:LEADS_DB+"?v=42b39dee8f06812caaeb000c4dc42472",C:LEADS_DB+"?v=42b39dee8f068196b7e4000c32ca9d14"};
+const tierLink=k=>V_TIER[k].replace("https://www.notion.so/","https://app.notion.com/p/");
+const VINCENT_TODO="https://app.notion.com/p/42939dee8f06812ca9aeee6cbd0ccd5b?v=42b39dee8f06814bbc3e000ccc475428";
+const ADS_PLAN="https://app.notion.com/p/42a39dee8f06814e95b3e81911d0ce10",ADS_DB="https://app.notion.com/p/42a39dee8f0681ef9e9cdf4e655c85c6";
+const MC_PLANNER="https://app.metricool.com/planner?blogId=8466660";
+let posts=[],tools=[],tiers={A:[],B:[],C:[]};const hqOn={};
+function hqWatch(key,view,apply,ms){if(!mcp||hqOn[key])return;hqOn[key]=1;watch(view,key,apply,ms||300000)}
+const peso=n=>"₱"+Math.round(Number(n)||0).toLocaleString("en-US");
+const fdShort=iso=>{const d=new Date(String(iso).slice(0,10)+"T12:00:00Z");return isNaN(d)?String(iso||""):d.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})};
+const narrow=()=>(($("room")||{}).clientWidth||window.innerWidth)<700;
+const chatUrl=brief=>"https://claude.ai/code?prompt="+encodeURIComponent(brief)+"&repositories="+encodeURIComponent(REPO);
+async function copyText(t,ok){let done=false;try{await navigator.clipboard.writeText(t);done=true}catch(e){const ta=el("textarea");ta.value=t;ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.append(ta);ta.select();try{done=document.execCommand("copy")}catch(_){}ta.remove()}
+  flash(done?(ok||"Copied."):"Couldn't copy here. Select the text and copy it yourself.");return done}
+/* "How this room works": the same short strip in every room (Belle: "guidance on everything") */
+function guide(b,steps,title){const g=el("details","guide");if(!narrow())g.open=true;const h=el("summary","guide-h");h.append(icon("bulb"),el("b",null,title||"How this room works"));g.append(h);
+  const ol=el("ol","guide-steps");steps.forEach((s,i)=>{const li=el("li");li.append(el("span","gn",String(i+1)),el("span",null,s));ol.append(li)});g.append(ol);b.append(g);return g}
+function tiles(arr){const w=el("div","tiles");arr.forEach(([label,val,sub,tone])=>{const t=el("div","tile"+(tone?" t-"+tone:""));t.append(el("span","tl",label),el("b",null,String(val)));if(sub)t.append(el("span","ts",sub));w.append(t)});return w}
+/* a studio for anything: a new Claude chat that already knows the job, plus the brief to copy */
+function studioRow(brief,label){const r=el("div","row");r.style.cssText="flex-wrap:wrap;gap:8px";
+  r.append(A(label||"Talk it through in a new chat",chatUrl(brief),"sm","chat"));
+  const cp=B("Copy the brief","sm","copy",()=>copyText(brief,"Brief copied. Paste it into a new chat if the chat opens empty."));r.append(cp);return r}
+const noteLine=(old,line)=>{const o=plain(old||"").trim();return(o?o+"\n":"")+line};
+async function setRow(row,props){await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(row),command:"update_properties",properties:props});Object.assign(row,props);refresh()}
+
+/* ---------------- Content: the HQ social calendar ---------------- */
+let postMonth=null,selPost=null,postBusy=false;
+const postDay=p=>{const s=String(p["date:Date:start"]||"");if(!s)return"";return s.includes("T")?new Date(s).toLocaleDateString("en-CA",{timeZone:"America/New_York"}):s.slice(0,10)};
+const postName=p=>plain(p["Short name"])||String(plain(p.Post)||"Post").replace(/^[A-Z]{1,3}-?\d+[a-z]?\s*·\s*/,"").replace(/^Legacy\s*·\s*/,"");
+const postAsk=p=>plain(p["Needs Belle"]||"").trim();
+function postTone(p){const a=p.Status||"";return a==="Scheduled"||a==="Posted"?"ok":postAsk(p)||a==="Needs your OK"||a==="Changes requested"?"bad":a==="Design ready"?(p["date:Go given:start"]?"appr":"warn"):"idle"}
+const TONES=["bad","warn","appr","ok","idle"];
+const TONE_T={ok:"Scheduled or live",appr:"Approved, being scheduled",warn:"Designed, not approved yet",bad:"Needs your OK or an answer",idle:"Being made"};
+const monthName=m=>new Date(m+"-15T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
+const addMonth=(m,n)=>{const d=new Date(m+"-15T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};
+function postChip(p){const t=postTone(p);const c=el("button","pc t-"+t+(selPost===p.url?" on":""));c.type="button";c.title=postName(p)+" · "+(p.Status||"")+" · "+TONE_T[t];
+  c.append(el("i"),el("span",null,postName(p)));c.onclick=()=>{selPost=selPost===p.url?null:p.url;drawRoom(true);
+    requestAnimationFrame(()=>{const d=document.querySelector(".pdetail");if(d&&narrow())d.scrollIntoView({block:"start",behavior:"smooth"})})};return c}
+function postCalendar(list,m){const byDay={};list.forEach(p=>{const d=postDay(p);(byDay[d]=byDay[d]||[]).push(p)});const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  if(narrow()){const ag=el("div","agenda");const days=Object.keys(byDay).filter(d=>d.slice(0,7)===m).sort();
+    if(!days.length)ag.append(el("p","small","No posts planned for "+monthName(m)+" yet."));
+    days.forEach(d=>{const r=el("div","ag-day"+(d===today?" today":""));const dl=new Date(d+"T12:00:00Z");r.append(el("div","ag-d",dl.toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"})+" "+dl.getUTCDate()));
+      const cs=el("div","ag-c");byDay[d].forEach(p=>cs.append(postChip(p)));r.append(cs);ag.append(r)});return ag}
+  const cal=el("div","cal");["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(d=>cal.append(el("div","cal-h",d)));
+  const first=new Date(m+"-01T12:00:00Z");const start=new Date(first);start.setUTCDate(1-((first.getUTCDay()+6)%7));
+  const last=new Date(first);last.setUTCMonth(last.getUTCMonth()+1);last.setUTCDate(0);const end=new Date(last);end.setUTCDate(last.getUTCDate()+(7-((last.getUTCDay()+6)%7)-1));
+  for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1)){const iso=d.toISOString().slice(0,10);const c=el("div","cal-d"+(iso.slice(0,7)!==m?" out":"")+(iso===today?" today":"")+((byDay[iso]||[]).length>1?" two":""));
+    c.append(el("span","cal-n",iso===today?"Today":String(d.getUTCDate())));(byDay[iso]||[]).forEach(p=>c.append(postChip(p)));cal.append(c)}
+  return cal}
+function postBrief(p){return["You are helping Belle (Viable Works) with ONE social post in the AI Office repo. Read CLAUDE.md and docs/office-rules.md first.",
+  "The post: \""+postName(p)+"\", Content Planner row "+p.url+" (Notion). Status now: "+(p.Status||"?")+". Goes out "+(postDay(p)||"(no date)")+", 9 AM US Eastern.",
+  "Open the row's page: \"## Caption\" and the numbered \"## On-image lines\" are what she sees in the office preview. Talk it through with her: caption, on-image words, design, date.",
+  "Write what you agree on back to the page, add a line to Your notes \"Chat "+fdShort(manilaISO())+": <what changed>\", and set Status to Needs your OK so she can approve it on the office screen.",
+  "Never schedule, publish or post anything. Only her Go on the screen does that. Win back your time is the message; no founding-spots offer."].join("\n")}
+function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
+  const top=el("div","row");top.style.cssText="justify-content:space-between;gap:8px;align-items:flex-start";const tt=el("div");tt.style.minWidth="0";
+  tt.append(el("b","pd-t",postName(p)),el("span","small",[postDay(p)?etWhen(p["date:Date:start"]||postDay(p)):"No date",p.Format].filter(Boolean).join(" · ")));
+  const x=el("button","close");x.type="button";x.setAttribute("aria-label","Close this post");x.append(icon("x","width:15px;height:15px"));x.onclick=()=>{selPost=null;drawRoom(true)};top.append(tt,x);box.append(top);
+  const st=el("div","pd-st t-"+t);st.append(el("i"),el("b",null,p.Status==="Changes requested"?"Changes requested":p.Status==="Posted"?"Posted":TONE_T[t]),
+    el("span",null,p.Status==="Changes requested"?"The team is redoing it from your note.":p.Status==="Posted"?"It's live.":t==="appr"?"You gave the Go on "+fdShort(p["date:Go given:start"])+". It goes into Metricool next.":t==="ok"?"In Metricool, publishing on its date.":p.Status==="Design ready"?"Fig designed it. Give the Go and it gets scheduled.":p.Status==="Needs your OK"?"The idea and words are ready for your OK. Then Fig designs it.":"Status: "+(p.Status||"not set")));box.append(st);
+  const ask=postAsk(p);if(ask){const a=el("div","pd-ask");a.append(el("small",null,"The team asks"),el("p",null,ask));box.append(a)}
+  const hold=el("div","igwrap");const sk=el("div","ig ig-skel");sk.append(el("div","ig-head"),el("div","ig-media"),el("p","small","Loading the post preview…"));hold.append(sk);box.append(hold);
+  postInfo(pg(p.url),v=>{if(!hold.isConnected)return;let ch=p.Channel;if(typeof ch==="string"){try{ch=JSON.parse(ch)}catch(e){ch=ch?[ch]:[]}}
+    const vv=Object.assign({hook:plain(p.Hook),date:p["date:Date:start"],format:p.Format,channels:Array.isArray(ch)?ch:[],figma:safeUrl(p["Figma frame"])},Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>x&&(!Array.isArray(x)||x.length))));
+    hold.replaceChildren(postPreview(vv,null));const vid=safeUrl(p["Video link"])||vv.video;if(vid){const a=A("Watch the reel",vid,"sm","play");a.style.marginTop="8px";hold.append(a)}});
+  if(plain(p["Call to action"]))box.append(el("p","small","Call to action: "+cut(plain(p["Call to action"]),160)));
+  /* actions, the same as the Marketing HQ buttons */
+  const msg=el("p","small");msg.hidden=true;
+  const canApprove=!["Scheduled","Posted","Changes requested"].includes(p.Status||"")&&(p.Status==="Needs your OK"||(p.Status==="Design ready"&&!p["date:Go given:start"])||!!ask);
+  const acts=el("div","row");acts.style.cssText="flex-wrap:wrap;gap:8px";
+  let ans=null;if(canApprove&&ask){ans=el("textarea");ans.rows=2;ans.maxLength=600;ans.placeholder="Your answer (optional)";box.append(ans)}
+  if(canApprove){const lab=p.Status==="Design ready"?"Give the Go":p.Status==="Needs your OK"?"Approve":"Done, send my answer";
+    const go=B(lab,"btn-main","check",async()=>{if(!mcp||postBusy)return;postBusy=true;go.disabled=true;go.lastChild.textContent="Saving…";
+      try{const a=ans?ans.value.trim():"";const r=ask||(p.Status==="Design ready"?"Go":"OK on the idea");const d={"Needs Belle":""};
+        const s=p.Status==="Design ready"||(p.Status==="Needs your OK"&&!!safeUrl(p["Figma frame"]));if(p.Status==="Needs your OK")d.Status=s?"Design ready":"Ready for production";
+        if(s&&!p["date:Go given:start"]){d["date:Go given:start"]=manilaISO();d["date:Go given:is_datetime"]=0}
+        d["Your notes"]=noteLine(p["Your notes"],"Dashboard "+fdShort(manilaISO())+": done: "+cut(r,140)+(a?". Answer: "+a:""));
+        await setRow(p,d);flash(p.Status==="Design ready"&&d["date:Go given:start"]?"That's your Go. The team schedules it in Metricool.":d.Status==="Ready for production"?"Approved. Fig designs it next.":"Done. The team has your answer.");drawRoom(true)}
+      catch(e){go.disabled=false;go.lastChild.textContent=lab;showMsg(errText(e,NOTION,"save that"))}finally{postBusy=false}});acts.append(go)}
+  const f=el("form","tweak");f.hidden=true;const ta=el("textarea");ta.rows=3;ta.maxLength=800;ta.placeholder="What should change? The caption, the words on the image, the date…";f.append(ta);
+  const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const mb=micBtn(ta);if(mb)fr.append(mb);const sb=el("button","btn btn-main sm");sb.type="submit";sb.append(icon("arrow"),document.createTextNode("Send my changes"));fr.append(sb);f.append(fr);
+  f.addEventListener("submit",async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v){ta.focus();return}if(!mcp)return;sb.disabled=true;
+    try{await setRow(p,{Status:"Changes requested","Needs Belle":"","Your notes":noteLine(p["Your notes"],"Dashboard "+fdShort(manilaISO())+": "+v)});kickOnCall("Marketing manager");flash("Sent. The team redoes it and brings it back for your OK.");drawRoom(true)}
+    catch(err){sb.disabled=false;showMsg(errText(err,NOTION,"send your changes"))}});
+  if(!["Posted"].includes(p.Status||""))acts.append(B("Ask for changes","sm","pencil",()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()}));
+  acts.append(A("Open in Notion",p.url,"sm"));box.append(acts,f,msg);
+  const sd=el("details","about");sd.append(el("summary",null,"Talk it through in a new chat"),el("p","small","Opens a new Claude chat that already knows this post, so you can go back and forth on the caption or design. It writes the result back for your OK here."),studioRow(postBrief(p),"Start the chat"));box.append(sd);
+  return box}
+ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--good)","Social and content","Your posts for the month, like Marketing HQ, and Juno's team");
+  guide(b,["The team drafts the month's posts in Notion. Juno checks every one before you see it.","Tap a post on the calendar to see it as it will look. Approve it, give the Go, or ask for changes.","Approved posts go to Metricool and publish on their date, 9 AM US Eastern."]);
+  const C=["Marketing manager","Copywriter","Figma designer","SEO/AEO specialist","Editor"];const n=decButtons(b,d=>C.includes(d.agent));
+  hqWatch("po",V_POSTS,r=>{posts=r.filter(p=>p.Status!=="Dropped")},120000);
+  if(!postMonth)postMonth=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}).slice(0,7);
+  const m=postMonth;const sec=el("div","social");b.append(sec);
+  const nav=el("div","mnav");const pv=B("","sm icon-only","left",()=>{postMonth=addMonth(m,-1);selPost=null;drawRoom(true)});pv.setAttribute("aria-label","Previous month");
+  const nx=B("","sm icon-only","right",()=>{postMonth=addMonth(m,1);selPost=null;drawRoom(true)});nx.setAttribute("aria-label","Next month");
+  const inM=posts.filter(p=>postDay(p).slice(0,7)===m);
+  nav.append(pv,el("h3",null,"Posts for "+monthName(m)),nx);sec.append(nav);
+  if(!mcp){sec.append(el("p","small","Open the office in Claude to see your posts."));}
+  else if(!loaded.po){sec.append(el("p","skel",errs.po?"Can't read the Content Planner right now.":"Loading your posts…"))}
+  else{const cnt={};TONES.forEach(t=>cnt[t]=inM.filter(p=>postTone(p)===t).length);
+    if(inM.length){const bar=el("div","pbar");TONES.forEach(t=>{if(cnt[t]){const s=el("span","t-"+t);s.style.flex=String(cnt[t]);s.title=cnt[t]+" "+TONE_T[t];bar.append(s)}});sec.append(bar);
+      const lg=el("div","plegend");TONES.forEach(t=>{if(!cnt[t])return;const x=el("span","t-"+t);x.append(el("i"),el("b",null,String(cnt[t])),document.createTextNode(" "+TONE_T[t]));lg.append(x)});sec.append(lg)}
+    const sel=selPost&&posts.find(p=>p.url===selPost);const wrap=el("div","cwrap"+(sel?" has-sel":""));
+    wrap.append(postCalendar(posts,m));if(sel)wrap.append(postDetail(sel));sec.append(wrap);
+    const lr=el("div","row");lr.style.cssText="flex-wrap:wrap;gap:8px;align-items:center";if(!sel&&inM.length)lr.append(el("span","small","Tap a post to see the preview and approve it."));lr.append(A("Metricool planner",MC_PLANNER,"sm"));sec.append(lr)}
+  const wj=wos.filter(w=>withJuno(w)&&!isNoted(w));if(wj.length){b.append(el("h3",null,"With Juno for a check ("+wj.length+")"));b.append(jobRows(wj,4))}
+  const jobs=C.flatMap(a=>openList(a)).filter(w=>!needsYou(w)&&!withJuno(w));b.append(el("h3",null,"On the team's desks"));if(jobs.length)b.append(jobRows(jobs,6));else b.append(el("p","small","Nothing on their desks right now."));
+  const ask=el("details","about");ask.append(el("summary",null,"Give the content team a job"));quickJob(ask,{Agent:"Marketing manager"});b.append(ask)};
+
+/* ---------------- Meta ads: HQ's Facebook feed previews ---------------- */
+const num=v=>{const m=String(v==null?"":v).replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0};
+const adLive=x=>/live|running|active|on\b/i.test(String(x.Status||""))&&!/off|paused/i.test(String(x.Status||""));
+const AD_FLOW=[["Idea",/idea|draft/i],["Juno check",/juno|check/i],["Needs you",/needs belle/i],["Set up (off)",/set up|paused|off/i],["Live",/live|running|active/i]];
+function adBrief(x){return["You are helping Belle (Viable Works) with ONE Meta ad in the AI Office repo. Read CLAUDE.md, docs/office-rules.md and .claude/agents/meta-ads.md (you act as Nova).",
+  "The ad: \""+plain(x.Ad)+"\", row "+x.url+" in the Meta Ads Tests database. Status: "+(x.Status||"?")+". Plan: "+ADS_PLAN,
+  "Talk it through with her: primary text, image text, headline, the visual brief. Write what you agree on back to the row and set Status to Needs Belle so she sees it in the office.",
+  "Never turn an ad on, spend, boost or change billing. Belle switches ads on herself. Message: win back your (and your team's) time."].join("\n")}
+function fbCard(x){const c=el("article","fb");
+  const hd=el("div","fb-head");hd.append(el("span","fb-av","V"));const nm=el("div","fb-name");const sub=el("small");sub.append(document.createTextNode("Sponsored · "),icon("globe","width:11px;height:11px"));nm.append(el("b",null,"Viable Works"),sub);hd.append(nm);
+  const stc=/needs belle/i.test(x.Status||"")?"k-approve":adLive(x)?"k-plan":"k-pick";hd.append(kindChip(/needs belle/i.test(x.Status||"")?"Needs you":x.Status||"Draft",stc));c.append(hd);
+  const pt=plain(x["Primary text"]||x.Hook||"");if(pt){const p=el("p","fb-text");if(pt.length>140){p.append(document.createTextNode(pt.slice(0,140).replace(/\s+\S*$/,"")+"… "));const mo=el("button","fb-more","See more");mo.type="button";mo.onclick=()=>{p.replaceChildren(document.createTextNode(pt))};p.append(mo)}else p.textContent=pt;c.append(p)}
+  const media=el("div","fb-media");const img=safeUrl(x["Preview image"]);
+  if(img&&/\.(png|jpe?g|webp|gif)(\?|$)/i.test(img)){const im=document.createElement("img");im.src=img;im.alt=plain(x["Image text"]||x.Ad||"Ad image");im.loading="lazy";media.append(im)}
+  else{const art=el("div","fb-art");const it=plain(x["Image text"]||"");art.append(el("p",null,it||"Design not made yet"));art.append(el("span","ig-mark","viableworks"));media.append(art)}
+  c.append(media);
+  const to=String(x["Sends to"]||"");const lk=el("div","fb-link");const lt=el("div");lt.style.minWidth="0";lt.append(el("small",null,/instant form/i.test(to)?"Free guide · Instant form":"viable-works.com"),el("b",null,plain(x.Headline)||"Headline not written yet"));
+  lk.append(lt,el("span","fb-cta",plain(x["CTA button"])||"Learn more"));c.append(lk);
+  const ac=el("div","fb-acts");[["thumb","Like"],["chat","Comment"],["share","Share"]].forEach(([i,t])=>{const s=el("span");s.append(icon(i,"width:16px;height:16px"),document.createTextNode(t));ac.append(s)});c.append(ac);
+  if(!img)c.append(el("p","ig-foot","Draft look with the real image words. Fig makes the final image."));
+  /* behind the ad */
+  const d=el("details","fb-more-info");d.append(el("summary",null,"Behind this ad: angle, audience, budget"));const dl=el("div","kv");
+  [["Angle",x.Angle],["Audience",x.Audience],["Budget",x["Budget PHP"]?peso(x["Budget PHP"])+(x["date:Start:start"]?", "+fdShort(x["date:Start:start"])+(x["date:End:start"]?" to "+fdShort(x["date:End:start"]):""):""):""],["Spent",num(x["Spent PHP"])?peso(x["Spent PHP"]):""],["Results",x.Results],["Kill rule",x["Kill rule"]],["Visual brief",x["Visual brief"]],["Notes",x.Notes]]
+    .forEach(([k,v])=>{v=plain(v||"");if(!v)return;const r=el("div");r.append(el("small",null,k),el("p",null,v));dl.append(r)});d.append(dl);
+  const lr=el("div","row");lr.style.cssText="flex-wrap:wrap;gap:8px;margin-top:8px";if(safeUrl(x["Creative link"]))lr.append(A("Creative",x["Creative link"],"sm"));if(safeUrl(x["Ads Manager link"]))lr.append(A("Ads Manager",x["Ads Manager link"],"sm"));lr.append(A("Open in Notion",x.url,"sm"));d.append(lr);c.append(d);
+  /* tweak it: a job on Nova's desk, she starts right away */
+  const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px;padding:0 12px 12px";
+  const f=el("form","tweak");f.hidden=true;f.style.padding="0 12px 12px";const ta=el("textarea");ta.rows=3;ta.maxLength=700;ta.placeholder="What should Nova change in this ad?";f.append(ta);
+  const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const mb=micBtn(ta);if(mb)fr.append(mb);const sb=el("button","btn btn-main sm");sb.type="submit";sb.append(icon("arrow"),document.createTextNode("Send to Nova"));fr.append(sb);f.append(fr);
+  f.addEventListener("submit",async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v){ta.focus();return}if(!mcp)return;sb.disabled=true;
+    try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Tweak ad: "+plain(x.Ad)).slice(0,200),"Agent":"Meta ads","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0},
+      content:"Belle, on the Meta ads room of the office screen, "+stamp()+" (Manila):\n\n"+v+"\n\nThe ad: "+x.url+"\n\nChange the row (copy, image text, headline or visual brief) as she asks, keep Juno's check, then set the ad row back to Needs Belle so she sees the new version in the office. Never switch anything on or spend."}]});
+      const k=await kickOnCall("Meta ads");ta.value="";f.hidden=true;sb.disabled=false;flash(k?"Nova has your note and is changing the ad now.":"Saved on Nova's desk. She picks it up on her next run.");refresh()}
+    catch(err){sb.disabled=false;showMsg(errText(err,NOTION,"send your note to Nova"))}});
+  row.append(B("Tweak it","sm","pencil",()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()}),A("Talk it through in a new chat",chatUrl(adBrief(x)),"sm","chat"));c.append(row,f);
+  return c}
+ROOMS.ads=function(R){const b=roomHead(R,"mega","var(--stop-soft)","var(--stop)","Meta ads","Every ad as it will look in the feed. Nova sets up, you switch on");
+  guide(b,["Nova writes each ad as one row in Notion, and Juno checks it.","You read each ad here as it will look in the feed. Tweak it, or answer Nova's question at the top.","Nova sets approved ads up in Ads Manager, switched off.","You switch them on yourself. Nova reports results and stops losers by the kill rule."]);
+  decButtons(b,d=>d.agent==="Meta ads");
+  if(!loaded.a){b.append(el("p","skel",errs.a?"Can't read the Meta Ads Tests table right now.":mcp?"Loading the ads…":"Open the office in Claude to see the ads."));return}
+  const spent=adsRows.reduce((s,x)=>s+num(x["Spent PHP"]),0),plan=adsRows.reduce((s,x)=>s+num(x["Budget PHP"]),0),leadsN=adsRows.reduce((s,x)=>s+num(x.Results),0),live=adsRows.filter(adLive).length;
+  b.append(tiles([["Spent so far",peso(spent),"of the "+peso(ADS_CAP)+" budget"],["Planned",peso(plan),adsRows.length+" ads"],["Leads",String(leadsN),"from the instant form"],["Cost per lead",leadsN?peso(spent/leadsN):"–","kill rule: ₱800, no lead"],["Ads live",String(live),live?"switched on by you":"all off for now",live?"ok":null]]));
+  const fl=el("div","flow");AD_FLOW.forEach(([t,re],i)=>{const n=adsRows.filter(x=>re.test(String(x.Status||""))&&(i!==3||!adLive(x))).length;const s=el("div","fstep"+(n?" has":""));s.append(el("b",null,String(n)),el("span",null,t));fl.append(s)});b.append(fl);
+  if(!adsRows.length){b.append(el("p","small","No ads yet. Nova drafts them when you give her a job."))}
+  const rounds={};adsRows.forEach(x=>{const k=plain(x.Round)||"Ads";(rounds[k]=rounds[k]||[]).push(x)});
+  Object.keys(rounds).sort().forEach(k=>{const xs=rounds[k];const st=xs.map(x=>x["date:Start:start"]).filter(Boolean).sort()[0],en=xs.map(x=>x["date:End:start"]).filter(Boolean).sort().pop();
+    b.append(el("h3",null,k+(st?" · "+fdShort(st)+(en?" to "+fdShort(en):""):"")+" · "+peso(xs.reduce((s,x)=>s+num(x["Budget PHP"]),0))));
+    const g=el("div","ads-grid");xs.forEach(x=>g.append(fbCard(x)));b.append(g)});
+  const lr=el("div","row");lr.style.cssText="flex-wrap:wrap;gap:8px";lr.append(A("The ads plan",ADS_PLAN,"sm","report"),A("All ads in Notion",ADS_DB,"sm"),B("Give Nova a job","sm","plus",()=>openRoom("@Meta ads")));b.append(lr)};
+
+/* ---------------- Outreach: Tier A / B / C lead lists + a CSV for Otto ---------------- */
+let tierSel="A",leadQ="";
+const TIER_T={A:["Tier A","You send from belle@, with a preview made for them"],B:["Tier B","Sammy's Apollo list (named owner)"],C:["Tier C","Later: no owner name or a weak fit"]};
+function leadRow(x){const r=el("button","lrow");r.type="button";r.onclick=()=>{const u=safeUrl(x.url);if(u)window.open(u,"_blank","noopener")};
+  const a=el("div","lr-a");a.append(el("b",null,plain(x.Practice)||"(practice)"),el("span",null,[plain(x.City),plain(x.State)].filter(Boolean).join(", ")+(x.Niche?" · "+plain(x.Niche):"")));
+  const o=el("div","lr-o");o.append(el("b",null,plain(x["Decision maker"])||plain(x.Contact)||"Owner not found"),el("span",null,plain(x.Email)||"no email yet"));
+  const s=el("div","lr-s");s.append(kindChip(x.Stage||"Found",/emailed|replied|call|won|preview sent/i.test(x.Stage||"")?"k-plan":"k-pick"));if(x["Next step"])s.append(el("span",null,plain(x["Next step"])));
+  r.append(a,o,s);const pv=safeUrl(x["Preview link"]);if(pv){const l=el("a","lr-pv","Preview");l.href=pv;l.target="_blank";l.rel="noopener";l.onclick=e=>e.stopPropagation();r.append(l)}else r.append(el("span","lr-pv none",""));return r}
+ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(--violet)","Outreach & lead lists","Otto finds them, Cleo writes, you send Tier A, Sammy sends Tier B");
+  guide(b,["Otto fills in each lead and sorts it. Tier A has the owner's own email, Tier B a named owner, Tier C is for later.","Tier A: you send each one from belle@ with a preview made for them. Tier B goes to Sammy's Apollo sequence once you approve the copy.","New list? Add the CSV at the bottom and tell Otto what to do. He works in batches of 25 and never emails anyone."]);
+  decButtons(b,d=>["Outreach","Sales","Inbox"].includes(d.agent));
+  ["A","B","C"].forEach(k=>hqWatch("t"+k.toLowerCase(),V_TIER[k],r=>{tiers[k]=r},300000));
+  if(loaded.j){const D=journeyData();b.append(tiles([["Tier A ready to send",String(D.ready.length),"previews built"],["Tier A emailed",String(D.sent.length),"from belle@"],["Tier A in all",String(D.A.length),""]]))}
+  const seg=el("div","tiers");seg.setAttribute("role","tablist");["A","B","C"].forEach(k=>{const on=k===tierSel;const t=el("button","tierbtn"+(on?" on":""));t.type="button";t.setAttribute("role","tab");t.setAttribute("aria-selected",String(on));
+    const ld=loaded["t"+k.toLowerCase()];t.append(el("b",null,TIER_T[k][0]+(ld?" · "+tiers[k].length:"")),el("span",null,TIER_T[k][1]));t.onclick=()=>{tierSel=k;leadQ="";drawRoom(true)};seg.append(t)});b.append(seg);
+  const key="t"+tierSel.toLowerCase();const box=el("div","leadbox");b.append(box);
+  if(!mcp)box.append(el("p","small","Open the office in Claude to see the lead lists."));
+  else if(!loaded[key])box.append(el("p","skel",errs[key]?"Can't read this list right now.":"Loading "+TIER_T[tierSel][0]+"…"));
+  else{const all=tiers[tierSel];const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap;align-items:center";
+    const q=el("input","lq");q.type="search";q.placeholder="Find a practice, owner or state";q.value=leadQ;q.setAttribute("aria-label","Find a lead");fr.append(q);
+    const cnt=el("span","small");fr.append(cnt,A("Open "+TIER_T[tierSel][0]+" in Notion",tierLink(tierSel),"sm"));box.append(fr);
+    const hd=el("div","lrow lhead");["Practice","Owner","Stage and next step",""].forEach(h=>hd.append(el("span",null,h)));box.append(hd);
+    const list=el("div","llist");box.append(list);
+    const paint=()=>{const s=leadQ.toLowerCase();const xs=all.filter(x=>!s||[x.Practice,x["Decision maker"],x.Contact,x.State,x.City,x.Email].map(plain).join(" ").toLowerCase().includes(s));
+      list.replaceChildren();xs.slice(0,60).forEach(x=>list.append(leadRow(x)));cnt.textContent=xs.length+" lead"+(xs.length===1?"":"s")+(xs.length>60?", showing 60":"");
+      if(!xs.length)list.append(el("p","small",all.length?"No lead matches that.":"This list is empty."))};
+    q.oninput=()=>{leadQ=q.value;paint()};paint();
+    if(tierSel==="A")box.append(el("p","small","Tap a lead to open it in Notion. Ready to send = a preview link is on the row."));
+    if(tierSel==="B")box.append(el("p","small","These also sit in Apollo as “Pelvic · Tier B”. Sammy's sequence starts once you approve the email copy."))}
+  const jobs=[...openList("Outreach"),...openList("Sales")];if(jobs.length){b.append(el("h3",null,"On Otto's and Rico's desks"));b.append(jobRows(jobs,5))}
+  b.append(el("h3",null,"Add a lead list for Otto"));if(mcp)ottoDrop(b);else b.append(el("p","small","Open the office in Claude to send Otto a list."))};
+/* a CSV plus what Otto should do with it (Belle: "add a CSV and then ask Otto to do something") */
+function ottoDrop(d){const box=el("div","odrop");
+  box.append(el("p","small","Drop a CSV (from Vincent, Apollo or anywhere). Pick what Otto should do, add a note if you like, and he starts right away."));
+  const inp=el("input");inp.type="file";inp.accept=".csv,text/csv";inp.id="otto-csv";inp.className="vh";
+  const pick=el("label","btn btn-main sm");pick.htmlFor="otto-csv";pick.append(icon("upload"),document.createTextNode("Choose the CSV"));const pr=el("div","row");pr.style.cssText="gap:8px;align-items:center;flex-wrap:wrap";pr.append(pick,el("span","small","or drag it here"));
+  const out=el("div");box.append(inp,pr,out);if(dropMsg&&Date.now()-dropMsg.at<3e5)out.append(el("div","box good",dropMsg.t));
+  box.addEventListener("dragover",e=>{e.preventDefault();box.classList.add("over")});box.addEventListener("dragleave",()=>box.classList.remove("over"));
+  box.addEventListener("drop",e=>{e.preventDefault();box.classList.remove("over");const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(f)});
+  inp.addEventListener("change",()=>{const f=inp.files&&inp.files[0];if(f)take(f)});
+  async function take(f){dropMsg=null;out.replaceChildren();const err=t=>out.append(el("div","box warn",t));
+    if(!/\.csv$/i.test(f.name)&&!/csv/i.test(f.type||"")){err("That isn't a CSV file. In Google Sheets or Excel: File, Download, CSV.");return}
+    if(f.size>5e6){err("That file is over 5 MB. Split it into smaller lists.");return}
+    let text="";try{text=await f.text()}catch(e){err("Couldn't read that file. Try saving it again as CSV.");return}
+    const lk=csvLook(parseCSV(text));if(lk.n<1){err("No leads in that file. The first row should be the column names, then one lead per row.");return}
+    const sum=el("div","box");sum.style.cssText="display:flex;flex-direction:column;gap:10px;margin-top:10px";
+    const big=el("div");big.append(el("b",null,lk.n+" lead"+(lk.n>1?"s":"")),el("span","small"," in "+f.name));sum.append(big);
+    const g=el("div","chips");[["No website",lk.mw],["No owner",lk.mo],["No email",lk.mm]].forEach(([k,v])=>g.append(el("span","chip"+(v?" miss":""),k+": "+v)));sum.append(g);
+    sum.append(el("span","small","Columns: "+lk.h.slice(0,10).join(", ")+(lk.h.length>10?" …":"")));
+    const modes=["Fill in what's missing","Sort into Tier A, B and C","Find more like these","Something else (say below)"];let mode=modes[0];
+    const mrow=el("div","chips");mrow.setAttribute("role","radiogroup");mrow.setAttribute("aria-label","What should Otto do?");
+    modes.forEach(m=>{const c=el("button","pick"+(m===mode?" on":""),m);c.type="button";c.setAttribute("role","radio");c.setAttribute("aria-checked",String(m===mode));c.onclick=()=>{mode=m;[...mrow.children].forEach(x=>{const on=x===c;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})};mrow.append(c)});
+    const ta=el("textarea");ta.rows=2;ta.maxLength=800;ta.placeholder="Anything else for Otto? e.g. “pelvic only, skip anyone we already emailed”";
+    const nr=el("div","row");nr.style.gap="8px";const mb=micBtn(ta);if(mb)nr.append(mb);
+    const batches=Math.ceil(Math.min(lk.n,300)/25);
+    const go=B("Send to Otto, start now","btn-main","arrow");go.disabled=!mcp;const cancel=B("Cancel","sm",null,()=>{out.replaceChildren();inp.value=""});const st=el("div");
+    sum.append(el("b",null,"What should Otto do?"),mrow,ta,nr,el("p","small","About "+batches+" batch"+(batches>1?"es":"")+" of 25, one after another. "+(lk.n>300?"He does the first 300; send the rest later. ":"")+"Apollo only within your plan's credits, never buys more. Nothing is emailed."));
+    const ar=el("div","row");ar.style.cssText="gap:8px;flex-wrap:wrap";ar.append(go,cancel);sum.append(ar,st);out.append(sum);
+    go.onclick=async()=>{micStop();const note=ta.value.trim();if(/^something else/i.test(mode)&&!note){ta.focus();flash("Tell Otto what to do in the box.");return}
+      go.disabled=true;cancel.disabled=true;go.lastChild.textContent="Sending…";
+      try{let aid="";if(assets){try{const a=await assets.upload(new Blob([text],{type:"text/csv"}));aid=a&&a.id||""}catch(e){}}
+        const fits=text.length<=120000;if(!fits&&!aid)throw{code:"too_big"};
+        const parts=fits?chunks(text.replace(/\r\n?/g,"\n").replace(/```/g,"'''"),1800):[];
+        const body=["Belle dropped this lead list on the Outreach room of the office screen, "+stamp()+" (Manila).","","Mode: "+mode,"Belle's note: "+(note||"(none)"),"File: "+f.name,"Rows: "+lk.n+" leads (plus the header row)","Columns: "+lk.h.join(", "),
+          "Missing in the file: website "+lk.mw+", owner "+lk.mo+", email "+lk.mm,"Asset id: "+(aid||"none"),"Keep-going task id: "+OTTO_CALL,"",
+          "Tiers: A = owner's own email and an ICP fit (Belle sends, preview first). B = named owner known (Sammy's Apollo list). C = no owner name or weak fit. Never put an info@ address in Tier A.","",
+          fits?"The CSV is below in "+parts.length+" part"+(parts.length>1?"s":"")+". Read them in order; the first line is the column names.":"The CSV did not fit on the page. Read it with the Artifact tool, path = the asset id above."];
+        parts.forEach((p,i)=>body.push("","CSV part "+(i+1)+" of "+parts.length,"```",p,"```"));
+        const prp={"Request":"Lead list from Belle: "+f.name.slice(0,80)+" ("+lk.n+" rows) · "+mode.replace(/ \(say below\)/,""),"Agent":"Outreach","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0};
+        await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:prp,content:body.join("\n")}]});
+        wos.unshift(Object.assign({},prp,{url:"",Created:new Date().toISOString(),Noted:"__NO__",Approved:"__NO__","New comment":"__NO__",Feedback:""}));
+        let started=false;if(canShift){try{await fireOtto();started=true}catch(e){}}
+        inp.value="";dropMsg={at:Date.now(),t:started?"Otto has the list and is starting now. His progress shows on his desk above.":"Saved on Otto's desk. He couldn't start from here, so he picks it up on his next run."};
+        out.replaceChildren(el("div","box good",dropMsg.t));refresh()}
+      catch(e){go.disabled=false;cancel.disabled=false;go.lastChild.textContent="Send to Otto, start now";st.replaceChildren(el("div","box warn",e&&e.code==="too_big"?"That file is too big for this view. Split it in two and drop each part.":errText(e,NOTION,"save the list")))}}}
+  d.append(box)}
+
+/* ---------------- Money: HQ's budget dashboard + Penny ---------------- */
+const toolPHP=t=>{const p=num(t["Monthly PHP"]);if(p>0)return p;const u=num(t["Monthly USD"]);return u>0?u*60:0};
+const toolUnsure=t=>/assumed|to fill/i.test(String(t["Cost status"]||""));
+ROOMS.money=function(R){const hired=pennyHired();const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money","Every tool we pay for, like the Marketing HQ budget. Penny keeps it current");
+  guide(b,["Penny reads receipts and renewal notices every Monday and fills in the table below.","She flags renewals in the next 7 days, price rises and tools nobody uses, as one decision for you.","You cancel or change things yourself. Penny only reads and reports, and never pays."]);
+  decButtons(b,d=>d.agent==="Money"||(d.k==="wo"&&/penny|money agent/i.test(d.w.Request||"")));
+  if(hired){const row=roster.find(x=>x.Agent==="Money")||{};if(/building/i.test(String(row.Status||""))){const nb=el("div","next-box");nb.append(el("b",null,"Penny starts Monday, Dec 7"),el("p","small","Her first check reads the last 60 days of receipts and fills in the costs marked “to confirm”. Until then you can still give her a job."));b.append(nb)}}
+  const acts=el("div","row");acts.style.cssText="flex-wrap:wrap;gap:8px";if(hired)acts.append(B("Give Penny a job","btn-main sm","plus",()=>openRoom("@Money")));acts.append(A("Budget page in Notion",BUDGET_URL,"sm"));b.append(acts);
+  hqWatch("to",V_TOOLS,r=>{tools=r},300000);
+  if(!mcp)b.append(el("p","small","Open the office in Claude to see the budget."));
+  else if(!loaded.to)b.append(el("p","skel",errs.to?"Can't read the Tool Stack right now.":"Loading the budget…"));
+  else{const paying=tools.filter(t=>t.Status==="Paying"),planned=tools.filter(t=>/trial|planned/i.test(t.Status||"")),unsure=tools.filter(toolUnsure);
+    const sum=xs=>xs.reduce((s,t)=>s+toolPHP(t),0);
+    b.append(tiles([["Paying now",peso(sum(paying))+"/mo",paying.length+" tool"+(paying.length===1?"":"s")+(paying.some(toolUnsure)?", some costs not confirmed":"")],["Planned or on trial",peso(sum(planned))+"/mo",planned.length+" tool"+(planned.length===1?"":"s")],["Costs to confirm",String(unsure.length),unsure.length?"Penny fills these from receipts":"all confirmed",unsure.length?"warn":"ok"]]));
+    const today=manilaISO(),soon=new Date(Date.now()+8*36e5+14*864e5).toISOString().slice(0,10);
+    const ren=tools.filter(t=>{const d=t["date:Next renewal:start"];return d&&d>=today&&d<=soon}).sort((a,c)=>String(a["date:Next renewal:start"]).localeCompare(String(c["date:Next renewal:start"])));
+    if(ren.length){const w=boxEl("warn","Renews in the next 2 weeks");ren.forEach(t=>w.append(el("p","small",plain(t.Tool)+": "+fdShort(t["date:Next renewal:start"])+(toolPHP(t)?" · "+peso(toolPHP(t)):""))));b.append(w)}
+    const bars=paying.filter(t=>toolPHP(t)>0).sort((a,c)=>toolPHP(c)-toolPHP(a));
+    if(bars.length){b.append(el("h3",null,"Where the money goes each month"));const mx=toolPHP(bars[0]);const sb=el("div","spend");
+      bars.forEach(t=>{const r=el("div","sp-r");const u=el("span","sp-b");const f=el("i");f.style.width=Math.max(3,toolPHP(t)/mx*100)+"%";u.append(f);r.append(el("span","sp-n",plain(t.Tool)),u,el("b",null,peso(toolPHP(t))));sb.append(r)});b.append(sb)}
+    b.append(el("h3",null,"Every tool ("+tools.length+")"));
+    const ord={Paying:0,Trial:1,Planned:2,Free:4};const xs=tools.slice().sort((a,c)=>(ord[a.Status]??3)-(ord[c.Status]??3)||toolPHP(c)-toolPHP(a));
+    const tb=el("div","ttable");const hd=el("div","tr th");["Tool","For","Status","Per month","Renews","Verdict"].forEach(h=>hd.append(el("span",null,h)));tb.append(hd);
+    xs.forEach(t=>{const r=el("button","tr");r.type="button";r.onclick=()=>{const u=safeUrl(t.url);if(u)window.open(u,"_blank","noopener")};
+      const n=el("span","tt");n.append(el("b",null,plain(t.Tool)),el("small",null,plain(t["What it's for"])||""));r.append(n,el("span","tc",plain(t.Channel)||""));
+      r.append(el("span",null,t.Status||""));const amt=toolPHP(t);r.append(toolUnsure(t)?el("span","tflag","to confirm"):el("span","ta",amt?peso(amt):t.Status==="Free"?"Free":"–"));
+      r.append(el("span","tc",t["date:Next renewal:start"]?fdShort(t["date:Next renewal:start"]):""));const v=String(t.Verdict||"");r.append(v?kindChip(v,/keep/i.test(v)?"k-plan":/cut|cancel/i.test(v)?"k-money":"k-pick"):el("span"));tb.append(r)});
+    b.append(tb);b.append(el("p","small","USD prices count at ₱60 to $1. Tap a tool to open it in Notion."))}
+  const mine=wos.filter(w=>w.Agent==="Money"&&w.Status!=="Dropped"&&!/hire penny/i.test(w.Request||""));b.append(el("h3",null,"Penny's checks and jobs"));
+  if(mine.length)b.append(jobRows(mine,5));else b.append(el("p","small",loaded.w?"Nothing yet. Her Monday check lands here as “Money check: <date>” with the one thing to decide first.":"Loading…"))};
+
+/* ---------------- Vincent: copy, email and his to-do list in one tap ---------------- */
+function vincentText(){const today=manilaISO();const open=vOpen.slice().sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9")));
+  const late=open.filter(t=>t["date:Due:start"]&&t["date:Due:start"]<today),rest=open.filter(t=>!late.includes(t));
+  const line=t=>"- "+plain(t.Task||"(task)")+(t["date:Due:start"]?" (due "+fdShort(t["date:Due:start"])+")":"")+(num(t["Times pushed"])>1?", pushed "+num(t["Times pushed"])+"x":"")+(t["Done when"]?". Done when: "+cut(plain(t["Done when"]),90):"");
+  const L=["Hi Vincent,","","Here's your list from the shared desk ("+fdShort(today)+"):"];
+  if(late.length)L.push("","Overdue:",...late.map(line));if(rest.length)L.push("",late.length?"Next:":"Open:",...rest.slice(0,10).map(line));
+  if(deskV.length)L.push("","On the desk for you:",...deskV.slice(0,5).map(r=>"- "+plain(r.Summary||"(note)")+(r["date:Due:start"]?" (by "+fdShort(r["date:Due:start"])+")":"")));
+  if(!late.length&&!rest.length&&!deskV.length)L.push("","Nothing open right now. Thank you!");
+  L.push("","Tick things off or answer on the shared desk: "+DESK_URL,"Your to-do list: "+VINCENT_TODO,"","Thanks,","Belle");return L.join("\n")}
+let vMail=false;
+const VINCENT_GUIDE=["Vincent posts updates and asks on the shared desk in Notion. Each ask for you becomes one decision here.","Copy his list or email it to him in one tap. Mara also sends him one reminder every Friday.","He ticks tasks done in Notion, and they show under Done this week."];
+const vincentBase=ROOMS.vincent;
+ROOMS.vincent=function(R){vincentBase(R);const b=R.querySelector(".room-body");if(!b)return;const anchor=b.firstChild;
+  const g=el("div");guide(g,VINCENT_GUIDE);
+  const qa=el("div","quick-acts");
+  qa.append(B("Copy for Vincent","btn-main sm","copy",()=>copyText(vincentText(),"Copied Vincent's list. Paste it anywhere.")),
+    B(vMail?"Close the email":"Email Vincent","sm","mail",()=>{vMail=!vMail;drawRoom(true)}),
+    A("His to-do list in Notion",VINCENT_TODO,"sm","report"),A("Shared desk",DESK_URL,"sm"));
+  const parts=[g.firstChild,qa];
+  if(vMail){const mb=boxEl(null,"Email Vincent");mb.style.cssText="display:flex;flex-direction:column;gap:8px";const subj=el("input","lq");subj.value="Your list from the shared desk, "+fdShort(manilaISO());subj.setAttribute("aria-label","Subject");
+    const ta=el("textarea");ta.rows=10;ta.maxLength=3500;ta.value=vincentText();ta.setAttribute("aria-label","Email to Vincent");mb.append(el("span","small","Edit it if you like. Mara sends it to Vincent's usual address and logs it on the desk, or open it in Gmail and send it yourself."),subj,ta);
+    const r=el("div","row");r.style.cssText="flex-wrap:wrap;gap:8px";const m2=micBtn(ta);if(m2)r.append(m2);
+    const send=B("Mara sends it now","btn-main sm","send",async()=>{micStop();const v=ta.value.trim();if(!v||!mcp)return;send.disabled=true;send.lastChild.textContent="Sending to Mara…";
+      try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Email Vincent: "+subj.value.trim()).slice(0,200),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0},
+        content:"Belle pressed “Mara sends it now” on Vincent's desk in the office, "+stamp()+" (Manila). This is her approval to send this one email.\n\nSend it to Vincent's usual address (the one in your task), exactly as written, from the usual account. No CC, no BCC, no attachments. One email only.\n\nSubject: "+subj.value.trim()+"\n\n"+v+"\n\nAfter sending: add a Desk log row (Type Update, From Belle, For Vincent, Summary “Emailed Vincent his list”), then set this Work Order Done with “Emailed Vincent <time>” in Feedback. If you don't have his address, or the send fails, send nothing and set this Work Order to Needs Belle with the reason."}]});
+        const k=await callMara();vMail=false;flash(k?"Mara is emailing Vincent now.":"Saved for Mara. She emails Vincent on her next run.");refresh();drawRoom(true)}
+      catch(e){send.disabled=false;send.lastChild.textContent="Mara sends it now";showMsg(errText(e,NOTION,"send it to Mara"))}});
+    const gm=B("Open in Gmail","sm","mail",()=>{const u="https://mail.google.com/mail/?view=cm&fs=1&su="+encodeURIComponent(subj.value)+"&body="+encodeURIComponent(ta.value);window.open(u,"_blank","noopener")});
+    r.append(send,gm);mb.append(r);parts.push(mb)}
+  parts.forEach(p=>b.insertBefore(p,anchor))};
+
+/* ---------------- Research dashboard (Belle, Dec 3: "create a dashboard for research as well. make it easy to visualize") ---------------- */
+let resPick=null;
+function researchDash(){const d=el("div","rdash");const all=wos.filter(isRes);const r=(resPick&&all.find(w=>w.url===resPick))||all[0]||null;
+  const src=r?(pg(r.Output)||pid(r)):"";const c=src&&pageCache[src];const ps=c&&c.text!=null?resParse(c.text):null;
+  let star=[];try{star=JSON.parse(localStorage.getItem("vw-star:"+(src||"ideas"))||"[]")}catch(e){}
+  const plans=wos.filter(w=>/^plan change from remy|^juno proposes/i.test(w.Request||"")&&w.Status!=="Dropped");
+  const waiting=plans.filter(needsYou).length,yesN=plans.filter(w=>w.Status==="Approved"||yes(w.Approved)).length,revising=all.filter(w=>w.Status==="Changes asked"||yes(w["New comment"])).length;
+  const last=all[0]&&(all[0].Created||all[0].createdTime);
+  d.append(tiles([["What Remy found",ps?String(ps.found.length):"–",ps?"in this report":"opening the report…"],["What he suggests",ps?String(ps.sug.length):"–","ideas to act on"],["Marked valuable",String(star.length),star.length?"ready to send to Juno":"tap the star on a finding",star.length?"ok":null],["Waiting for your yes",String(waiting),"Juno's plan changes",waiting?"warn":null]]));
+  /* the research journey, left to right */
+  const fl=el("div","rflow");[["book","Remy researches",all.length,"reports so far"],["star","You mark valuable",star.length,"picked"],["chat","Remy revises",revising,"updating now"],["bulb","Juno proposes",plans.filter(w=>!isDone(w)&&w.Status!=="Approved").length,"plan changes"],["check","Your yes",yesN,"approved"]]
+    .forEach(([ic,t,n,sub],i)=>{if(i)fl.append(el("span","rarrow","›"));const s=el("div","rstep"+(n?" has":""));const ib=el("span","ri");ib.append(icon(ic));s.append(ib,el("b",null,String(n)),el("span",null,t),el("small",null,sub));fl.append(s)});d.append(fl);
+  /* where the findings come from */
+  if(ps&&ps.found.length){const cnt={};ps.found.forEach(f=>{const m=String(f.d||f.t).match(/\(([^()]{2,40})\)\s*\.?$/);const k=m?m[1].trim():"No source named";cnt[k]=(cnt[k]||0)+1});
+    const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(ks.length&&!(ks.length===1&&ks[0]==="No source named")){const sw=el("div","rsrc");sw.append(el("small",null,"Where it comes from"));const bar=el("div","rsbar");const lg=el("div","plegend");
+      ks.forEach((k,i)=>{const col=["var(--aqua)","var(--violet)","var(--good)","var(--warn)","var(--stop)"][i%5];const s=el("span");s.style.cssText="flex:"+cnt[k]+";background:"+col;bar.append(s);const x=el("span");const dot=el("i");dot.style.background=col;x.append(dot,el("b",null,String(cnt[k])),document.createTextNode(" "+k));lg.append(x)});sw.append(bar,lg);d.append(sw)}}
+  /* every report, newest first: tap one to read it here */
+  if(all.length>1){const tl=el("div","rhist");tl.append(el("small",null,"Past research"));const row=el("div","rh-row");
+    all.slice(0,8).forEach(w=>{const on=r&&w.url===r.url;const b=el("button","rh"+(on?" on":""));b.type="button";const dt=w.Created||w.createdTime;
+      b.append(el("b",null,cut(String(w.Request||"Research").replace(/^research\s*:\s*/i,""),46)),el("span",null,(dt?fdShort(new Date(new Date(dt).getTime()+8*36e5).toISOString()):"")+(w.Status&&w.Status!=="Done"?" · "+w.Status:"")));
+      b.onclick=()=>{resPick=w.url===(all[0]&&all[0].url)?null:w.url;drawRoom(true)};row.append(b)});tl.append(row);d.append(tl)}
+  else if(last)d.append(el("p","small","First report filed "+fdShort(new Date(new Date(last).getTime()+8*36e5).toISOString())+". Remy's next one comes Thursday."));
+  return d}
+
+/* ---------------- the guide strip for the rooms that keep their own layout ---------------- */
+const GUIDES={research:["Remy researches every Thursday: what he found and what he suggests.","Mark what's valuable. Comment on a suggestion and Remy revises it first.","Send your picks to Juno. She turns them into one plan change with its cost, for your yes."],
+  editing:["Edie edits each reel and posts a short test or a full cut here.","Open the studio for any edit: watch it, drop a voiceover, music or a logo, and send Edie a note.","Approve it in the studio when it's right. Want to talk it through? Start a new chat from the studio."],
+  numbers:["This week's numbers, read from Notion every few minutes.","Tap a room above for the detail: Content for posts, Meta ads for ad results, Outreach for leads.","Agent shifts and their cost come from the Run Log."]};
+Object.keys(GUIDES).forEach(k=>{const base=ROOMS[k];ROOMS[k]=function(R){base(R);const b=R.querySelector(".room-body");if(!b)return;const g=el("div");guide(g,GUIDES[k]);const first=b.firstChild;b.insertBefore(g.firstChild,first);if(k==="research"&&loaded.w){let dsh=researchDash();b.insertBefore(dsh,first);const upd=()=>{if(!dsh.isConnected)return;const n=researchDash();dsh.replaceWith(n);dsh=n};
+    b.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".star"))setTimeout(upd,60)});
+    let tries=0;const wait=()=>{if(!dsh.isConnected||tries++>25)return;if(dsh.querySelector(".tile b")&&dsh.querySelector(".tile b").textContent==="–"){const n=researchDash();if(n.querySelector(".tile b").textContent!=="–"){dsh.replaceWith(n);dsh=n;return}setTimeout(wait,400)}};setTimeout(wait,400)}}});
+/* the calendar and lead table change shape between laptop and phone */
+{let wasN=null;window.addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const n=narrow();if(wasN!==null&&n!==wasN&&["content","outreach"].includes(current))drawRoom(true);wasN=n},200)})}
 
 })();
 </script>
