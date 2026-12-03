@@ -34,5 +34,7 @@ AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Ric
 ## The new office (Dec 3, 2026)
 One app: the office is home and Marketing HQ lives inside it as rooms. Belle answers one decision at a time (I like it / Not this / Tweak it), types ideas to Mara who gives each to one owner, reads Remy's research first and marks what is valuable, and follows a weekly quest set by Mara. Proposals wait for her yes before anything is briefed or delegated. Rules: docs/office-rules.md "The new office". Page source: docs/office-v2.html (published as a preview; the old screen stays live until Belle switches).
 
+Working now (Dec 3): the office shows every Working job at the top. While you work a Work Order, keep ONE "NOW <Manila time>: step <n> of <m>: <what>. Next for Belle: <what> by <time>" line on top of Feedback and update it as you go; see docs/office-rules.md "WORKING NOW".
+
 ## Shared desk with Vincent (Dec 3, 2026)
 Belle, Vincent and both their agents share one Notion desk (Desk log, Lab, shared Drive folder) instead of email. Mara runs it: Vincent's asks become one YOUR MOVE each for Belle, her answers go back on the row, and his product experiments reach her as Pursue / Park. Rules: docs/office-rules.md "Shared desk with Vincent" and manager.md "SHARED DESK WITH VINCENT".
