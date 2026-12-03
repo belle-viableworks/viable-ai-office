@@ -30,3 +30,7 @@ AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Ric
 - Nova (meta-ads) joined, ON CALL only: a job on Nova's desk starts her right away. She proposes Meta ad concepts (Juno checks them), sets approved ones up switched OFF, and reports results. Belle turns ads on herself in Ads Manager; Nova never spends money.
 - Otto works once a week (Tue 2:47 PM) plus on call: Belle drops Vincent's lead CSV on Otto's desk on the office screen and the "Otto on call" task works the list in batches of 25.
 - Friday 4:13 PM: the Friday wrap (run as Mara) emails Vincent one reminder with his open items and Sage's "Open for Vincent" list.
+
+## The new office (Dec 3, 2026)
+One app: the office is home and Marketing HQ lives inside it as rooms. Belle answers one decision at a time (I like it / Not this / Tweak it), types ideas to Mara who gives each to one owner, reads Remy's research first and marks what is valuable, and follows a weekly quest set by Mara. Proposals wait for her yes before anything is briefed or delegated. Rules: docs/office-rules.md "The new office". Page source: docs/office-v2.html (published as a preview; the old screen stays live until Belle switches).
+

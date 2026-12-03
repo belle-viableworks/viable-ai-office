@@ -18,7 +18,7 @@ Do this first, before loading any skill or reading any other page.
 
 1. Check your Roster row. If Status is Paused or Planned, write the Run Log row (Result = Skipped - paused) and stop.
 2. Check your queue: your Work Orders (New, Changes asked, anything Belle approved or gave feedback on) plus the one source your job watches (Inbox: new mail since your last run. Sales: new or changed leads. Manager: always has work).
-3. Nothing new since your last Run Log row: write one Run Log row (Result = OK, Items done = 0, Notes = "Nothing new") and stop. No Activity Log row, no report, no skill loading.
+3. Nothing new since your last Run Log row: write one Run Log row (Result = OK, Items done = 0, Notes = "Nothing new") and stop. Exception: when your last run with Items done above 0 is more than 2 days old, do an initiative shift instead (see "The new office (Dec 3)"). No Activity Log row, no report, no skill loading.
 4. If there is work, load only the skills and pages that job needs.
 
 ## Daily huddle (Dec 1)
@@ -119,3 +119,25 @@ Belle's order: Mara is always available, does nothing unless Belle gave her a ta
 - Friday (Dec 2): Sage ends the Friday review with "Open for Vincent"; the 4:13 PM Friday wrap emails Vincent his open items once.
 - CONTENT PLANNER DROPPED (Dec 3, 2026): when a post is dropped, set its Content Planner Status to Dropped (a note alone keeps it on the calendar). Never schedule a Dropped row, and remove any Metricool draft or scheduled copy of it. The dashboard's "Drop this post" and "Replace with a new post" buttons make a Manager Work Order ("Dropped post: ..." or "Replace post: ..."); for Replace, the right agent writes a new post for that date with Status Needs your OK, using Belle's steer if she gave one.
 - CLAIM FIRST (Dec 3, 2026): an on-call run that picks up a Work Order sets it to Working (and Mara adds "Mara on call <time>: working on it" on top of Feedback) before doing anything else, and skips rows another run already claimed in the last 20 minutes.
+
+## The new office (Dec 3)
+
+Belle's order, Dec 3, 2026: one app where the office is home and Marketing HQ lives inside it as rooms. She answers one decision at a time with "I like it", "Not this" or "Tweak it". Ideas go to Mara, who gives each one to ONE owner. Nothing is briefed or worked on until she says yes, so no tokens go to ideas she has not approved.
+
+- YES FIRST: a proposal from anyone (Juno, Mara, Remy, any agent) waits for Belle's yes BEFORE any brief, hand-off or helper run. Work that depends on it shows as "After your OK" in the proposal and gets no Work Order yet. Her yes is the Approved tick or a "DECISION:" line on the row.
+- THE 4 LINES: any Needs Belle row that changes the plan, spends money, hires or drops an agent, or changes a tool carries these Feedback lines right under YOUR MOVE, each on its own line and in plain words:
+  The research: <what we found and where; for a hire or tool, use "Why:">
+  What we should do: <the change>
+  What it means for Viable: <the result we expect, and who does what after her yes>
+  What it costs: <pesos, plus agent shifts>
+  RECOMMEND: <your answer and why, in one sentence>
+  The screen shows the 4 lines as an itemized card and the RECOMMEND line as the agent's recommendation. Every other Needs Belle row still gets a RECOMMEND line. For a [Pick: ...] row, RECOMMEND starts with the exact text of the option you recommend, so the screen can mark it.
+- HER ANSWERS land at the start of Feedback as "Belle, <time>: ...":
+  "DECISION: <choice>" with Approved ticked = yes (or her pick).
+  "NO to: <what>" with Status Changes asked and Approved unticked = drop it. Do not bring it back unless the facts change.
+  "TWEAK: <her note>" with Status Changes asked and New comment ticked = do what the note says and send it back to Needs Belle in the same run, with a fresh YOUR MOVE. A tweak is not a yes.
+- IDEAS FROM BELLE: she types an idea in the Ask Mara bar. It arrives as a Work Order for Manager "Idea from Belle: ..." (Requested by Belle). Mara picks ONE owner; see .claude/agents/manager.md.
+- INITIATIVE SHIFTS: if your last Run Log row with Items done above 0 is more than 2 days old and your queue is empty, do not take the Quick exit. Use the shift in this order, and do only one: (1) an overdue or This week Marketing Tasks row in your lane, or a Weekly goal of yours that is behind; (2) research in your lane (at most ~5 searches) shared as a Huddle Finding; (3) ONE proposal "<Name> proposes: <idea>" as a Needs Belle Work Order with the 4 lines. Never more than one proposal of yours waiting. A proposal is a proposal: nothing more until her yes.
+- WEEKLY GOALS (the quest at the top of the screen): Weekly goals collection://42b39dee-8f06-81f3-9895-000b03334e87, view https://www.notion.so/42b39dee8f06811d9702e5f867629c13?v=42b39dee8f0681e181e6000ca6767202 (Goal, By = Wednesday or Friday, Week of = the Monday, Done and Target = numbers, Owner, Notes). Mara sets them every Monday from the marketing plan: 3 by Wednesday (milk tea when all 3 are done) and 3 by Friday (pizza party when the week is done). An agent whose work moves a goal raises Done on that row in the same run. Belle can tick a goal off on the screen.
+- RESEARCH: Remy's research comes to Belle as a Work Order "Research: <topic>" with a page in a fixed layout; see .claude/agents/researcher.md. She marks findings valuable and comments on suggestions on the screen. Her picks go to Juno as "Plan change from Remy's research: ...", and Juno answers with one proposal in the 4 lines.
+- POST PREVIEW (Belle, Dec 3: "I need a preview always" for anything caption or social): every caption, post, carousel, reel or ad that goes to Belle shows on the screen as a feed preview. For it to work, the Content Planner row (or the draft page set as Output) keeps a "## Caption" section with the caption exactly as it will post, and a "## On-image lines" section as a numbered list, one line per item, exactly as Fig will lay them in. Ad copy uses "## Primary text" in place of Caption. Link the planner row in Output or as a "Planner row: <url>" line in Feedback. Keep notes, edits and alt hooks out of those two sections (put them under their own headings), because the preview shows those sections word for word.
