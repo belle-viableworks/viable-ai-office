@@ -412,7 +412,7 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Money":"trig_01A3iPaxhGsQTadPxFdfXyrm"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
 const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
 const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
@@ -462,7 +462,7 @@ async function kickOnCall(a){if(onCallOnly(a)){try{await fireOnCall(a);return tr
   if(!shiftCallable(a))return false;const r=rosterName(a);let last=kicked[r]||0;try{last=Math.max(last,+(localStorage.getItem("kick:"+r)||0))}catch(e){}
   if(Date.now()-last<12e4)return true;
   try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r]});kicked[r]=Date.now();try{localStorage.setItem("kick:"+r,String(kicked[r]))}catch(e){}return true}catch(e){return false}}
-const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova"};
+const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova",Money:"Penny"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
  {Agent:"Manager",Owns:"Daily updates, reminders, systems review",Status:"Live",Order:1},
@@ -475,22 +475,28 @@ const BASE=[
  {Agent:"Figma designer",Owns:"Posts, carousels, email images",Status:"Live",Order:6},
  {Agent:"SEO/AEO specialist",Owns:"Rankings, AI answers, weekly to-do",Status:"Live",Order:7},
  {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Live",Order:8},
- {Agent:"Meta ads",Owns:"Meta ad concepts, paused set-ups, results, less waste",Status:"Live",Order:7.5}
+ {Agent:"Meta ads",Owns:"Meta ad concepts, paused set-ups, results, less waste",Status:"Live",Order:7.5},
+ {Agent:"Money",Owns:"Tools, subscriptions, renewals and the monthly budget. Read-only: never pays or cancels",Status:"Building",Order:9}
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 /* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
-const ONCALL="trig_013TZL9AuwR8p4s1RJ4vchHL";
+const ONCALL="trig_012dZej5PQNdhxZQsQgGWR3W";
 let callAt=0,callLast=0,callTrail=null,callState="";
 try{callAt=+localStorage.getItem("vw-oncall")||0}catch(e){}
 const callOn=()=>!!(mcp&&canShift);
 const forMara=w=>(w.Agent==="Manager"&&w["Requested by"]==="Belle"&&(w.Status==="New"||w.Status==="Working"))||(w.Agent==="Manager"&&yes(w["New comment"]))||(isFind(w)&&yes(w.Approved)&&w.Status!=="Done"&&w.Status!=="Dropped");
 function callBusy(){const age=Date.now()-callAt;if(!callAt||age>15*6e4)return false;return age<9e4||!loaded.w||wos.some(forMara)}
-async function fireCall(){callLast=Date.now();try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL});callState="on";callAt=Date.now();try{localStorage.setItem("vw-oncall",String(callAt))}catch(e){}}catch(e){callState="fail"}renderCall()}
-/* true = Mara is being started. Quick jobs in a row share one run; one more run a minute later catches stragglers. */
+const CALL_GAP=4*6e4;
+const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+async function fireCall(){callLast=Date.now();lsSet("vw-oncall-last",callLast);try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL});callState="on";callAt=Date.now();lsSet("vw-oncall",callAt)}catch(e){callState="fail"}renderCall()}
+/* true = Mara is being started. Taps within 4 minutes (in any tab) share one run; one catch-up run at the 4-minute mark picks up the rest. Each run claims its rows first, so two runs never do the same job (Dec 3). */
 async function callMara(){if(!callOn())return false;
-  const gap=Date.now()-callLast;
-  if(gap>6e4){callState="go";renderCall();await fireCall();return callState==="on"}
-  if(!callTrail)callTrail=setTimeout(()=>{callTrail=null;fireCall()},6e4-gap+500);
+  const last=Math.max(callLast,lsNum("vw-oncall-last"));const gap=Date.now()-last;
+  if(gap>CALL_GAP){callState="go";renderCall();await fireCall();return callState==="on"}
+  const due=last+CALL_GAP+500;
+  if(!callTrail&&lsNum("vw-oncall-trail")<last){lsSet("vw-oncall-trail",due);
+    callTrail=setTimeout(()=>{callTrail=null;if(lsNum("vw-oncall-last")>last)return;fireCall()},due-Date.now())}
   renderCall();return callState!=="fail"}
 const maraNow=ok=>ok?"Mara is starting on it now. You get a ping when she's done.":"Saved. Mara picks it up on her next shift.";
 /* Otto on call (Belle, Dec 2): she drops the lead list Vincent sends; Otto fills in websites, owners and emails in batches of 25 */
@@ -630,9 +636,9 @@ const LABEL={working:"Working",needs:"Needs you",queued:"Queued",idle:"Idle",pau
 const D7=[0,1,2,3,4,5,6];
 const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],"Marketing manager":[{days:[1,2,3,4,5],h:11,m:37}],Inbox:[{days:[0,1,2,3,4,5,6],h:5,m:47,label:"Ivy: inbox zero"},{days:[2,3,4,5,6],h:7,m:13},{days:[1,2,3,4,5],h:21,m:13}],Sales:[{days:[1,3,5],h:13,m:53}],Copywriter:[{days:[1,3,5],h:15,m:53}],
  Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
- Editor:[{days:[2,4],h:15,m:7}]};
+ Editor:[{days:[2,4],h:15,m:7}],Money:[{days:[1],h:11,m:13}]};
 const SCHED_X=[{who:"Manager",days:[5],h:16,m:13,label:"Friday wrap + Vincent"}];
-const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56","Meta ads":"#1877f2"};
+const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56","Meta ads":"#1877f2",Money:"#5b8c1a"};
 function manilaNow(){const n=new Date(Date.now()+8*36e5);return{dow:n.getUTCDay(),mins:n.getUTCHours()*60+n.getUTCMinutes(),date:n}}
 function nextShift(agent){const ss=SCHED[agent];if(!ss)return null;const {dow,mins}=manilaNow();let best=null;
   ss.forEach(s=>{const at=s.h*60+s.m;for(let k=0;k<8;k++){const d=(dow+k)%7;if(s.days.includes(d)&&(k>0||at>mins)){const diff=k*1440+at-mins;if(best==null||diff<best)best=diff;break}}});return best}
@@ -663,7 +669,7 @@ function renderMove(){
 }
 /* ---- the office map. All positions are % of the floor image (x from left, y from top), feet first. ---- */
 const LOOK={Manager:["#2a1d18","#e2a97e","bun"],"Marketing manager":["#3a2416","#d9a074","long",1],Inbox:["#5a2d1a","#f0c29c","long"],Sales:["#17120f","#c98d62","short"],Copywriter:["#8a3d1c","#efbf98","bob"],Researcher:["#1d1d1d","#d9a074","short",1],
- Outreach:["#a35a2a","#f0c29c","quiff"],"Figma designer":["#e3b23c","#f3cba6","long"],"SEO/AEO specialist":["#4a3020","#c98d62","quiff"],"Ad script writer":["#2b1b3a","#e2a97e","spiky"],Editor:["#9aa09c","#efbf98","bob",1],"Meta ads":["#1a1a2e","#d9a074","bun",1]};
+ Outreach:["#a35a2a","#f0c29c","quiff"],"Figma designer":["#e3b23c","#f3cba6","long"],"SEO/AEO specialist":["#4a3020","#c98d62","quiff"],"Ad script writer":["#2b1b3a","#e2a97e","spiky"],Editor:["#9aa09c","#efbf98","bob",1],"Meta ads":["#1a1a2e","#d9a074","bun",1],Money:["#3b2a1a","#e8b48a","bob",1]};
 const HAIR={short:'<path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
  bun:'<circle cx="24" cy="5" r="5"/><path d="M10 21c-1-10 5-16 14-16s15 6 14 16c-3-6-8-8-14-8s-11 2-14 8z"/>',
  long:'<path d="M9 31c-2-17 4-26 15-26s17 9 15 26c-1-9-2-14-4-17-3 1-8 2-11 2s-8-1-11-2c-2 3-3 8-4 17z"/>',
@@ -676,14 +682,14 @@ function avatarSvg(agent){
   return '<svg viewBox="0 0 48 60" aria-hidden="true"><ellipse class="sh" cx="24" cy="56.5" rx="13" ry="3.5"/><rect x="17" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="25" y="47" width="6" height="9.5" rx="3" fill="#2f3a4a"/><rect x="12" y="31" width="24" height="21" rx="10" fill="'+top+'"/><circle cx="11.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="36.5" cy="42" r="3.2" fill="'+skin+'"/><circle cx="24" cy="20" r="14" fill="'+skin+'"/><g fill="'+hair+'">'+(HAIR[style]||HAIR.short)+'</g><g class="eyes" fill="#1f2a27"><ellipse cx="18.5" cy="22" rx="1.9" ry="2.3"/><ellipse cx="29.5" cy="22" rx="1.9" ry="2.3"/></g><circle cx="14.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><circle cx="33.5" cy="26.5" r="2.4" fill="#f08a7a" opacity=".45"/><path d="M21 27.5q3 2.6 6 0" fill="none" stroke="#1f2a27" stroke-width="1.4" stroke-linecap="round"/>'+(gl?'<g fill="none" stroke="#1f2a27" stroke-width="1.3"><circle cx="18.5" cy="22" r="4.3"/><circle cx="29.5" cy="22" r="4.3"/><path d="M22.8 22h2.4"/></g>':'')+'</svg>';
 }
 function mini(agent){const s=el("span","mini");s.innerHTML=avatarSvg(agent);return s}
-const SEAT={Manager:[22.4,28.4],"Marketing manager":[44.4,45.6],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],"Meta ads":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2]};
+const SEAT={Manager:[22.4,28.4],"Marketing manager":[44.4,45.6],Inbox:[32.7,77.2],Sales:[51.4,57.4],Copywriter:[41.6,37.6],"Figma designer":[46,36.6],"Ad script writer":[50.2,35.6],"Meta ads":[50.2,35.6],Editor:[48.3,48.2],Researcher:[65,30],Outreach:[69,29],"SEO/AEO specialist":[72.7,28.2],Money:[74.6,53.2]};
 const SPARE=[[71,51.4],[75.5,50.2],[73.5,61.8],[77.6,59.8],[55,56.6],[67.2,41]];
 const SPOTS=[{k:"coffee",x:37.4,y:26,e:"☕",t:"Coffee break"},{k:"nap",x:68,y:16.4,e:"💤",t:"Napping on the sofa"},{k:"water",x:58.4,y:18,e:"💦",t:"Watering the plants"},
  {k:"read",x:64.9,y:24.2,e:"📖",t:"Reading in the lounge"},{k:"dance",x:59.6,y:26.2,e:"🎵",t:"Dance break"},{k:"chat",x:68.4,y:47.4,e:"💬",t:"Chatting at the round table"},
  {k:"snack",x:53.8,y:24.2,e:"🍪",t:"Snack at the pantry"},{k:"walk",x:45.5,y:79,x2:68,y2:73.5,e:"👟",t:"Stretching their legs"},{k:"yoga",x:72,y:70,e:"🧘",t:"Yoga stretch"},{k:"window",x:83,y:45,e:"🌤️",t:"Looking out the window"}];
 const MARA_IDLE=[{k:"tea",e:"🍵",t:"Tea in her office"},{k:"read",e:"📋",t:"Reading the reports"}];
 const ZPOLY=[{c:"#0f7b6c",pts:"7.2,22.4 24.6,16 27.8,32.4 9.6,38",label:"Mara's office",lx:7.4,ly:20.8},{c:"#6a45c0",pts:"9.8,39.4 23.8,35.2 26.2,49.4 12.2,53.6"},
- {c:"#c2471f",pts:"35.8,38 52,32.4 55.6,47.8 39,53.6",label:"Creatives",lx:30.6,ly:36.4},{c:"#3b5fc0",pts:"59.6,31.4 75,26 78,39.2 62,44.4",label:"Technical",lx:57.4,ly:30.8},{c:"#b8860b",pts:"41.2,60.4 57,54.6 60,67 44,72.6",label:"Client desk",lx:38.8,ly:59.8}];
+ {c:"#c2471f",pts:"35.8,38 52,32.4 55.6,47.8 39,53.6",label:"Creatives",lx:30.6,ly:36.4},{c:"#3b5fc0",pts:"59.6,31.4 75,26 78,39.2 62,44.4",label:"Technical",lx:57.4,ly:30.8},{c:"#b8860b",pts:"41.2,60.4 57,54.6 60,67 44,72.6",label:"Client desk",lx:38.8,ly:59.8},{c:"#5b8c1a",pts:"65.4,51.6 80.6,46 84.4,58.6 69.4,64.6",label:"Money desk",lx:70.5,ly:43.4}];
 (function(){const z=$("zones"),zl=$("zl");const NS="http://www.w3.org/2000/svg";ZPOLY.forEach(q=>{const p=document.createElementNS(NS,"polygon");p.setAttribute("points",q.pts);p.setAttribute("fill",q.c);p.setAttribute("stroke",q.c);z.append(p);
   if(q.label){const l=el("span","zl",q.label);l.style.left=q.lx+"%";l.style.top=q.ly+"%";l.style.background=q.c;zl.append(l)}})})();
 const hash=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
@@ -696,7 +702,7 @@ function placements(){
     const st=stateOf(r);let pos=SEAT[r.Agent]||SPARE[spare++%SPARE.length],spot=null;
     if(st==="idle"){
       if(r.Agent==="Manager")spot=MARA_IDLE[slot%MARA_IDLE.length];
-      else{let i=(hash(r.Agent)+slot)%SPOTS.length;while(taken.has(i))i=(i+1)%SPOTS.length;taken.add(i);spot=SPOTS[i];pos=[spot.x,spot.y]}
+      else if(taken.size<SPOTS.length){let i=(hash(r.Agent)+slot)%SPOTS.length;while(taken.has(i))i=(i+1)%SPOTS.length;taken.add(i);spot=SPOTS[i];pos=[spot.x,spot.y]}
     }
     return{r,st,pos,spot};
   });
@@ -708,6 +714,7 @@ function statusLine(pl){const a=pl.r.Agent,st=pl.st;
   if(st==="paused")return"Paused by you";
   if(st==="planned")return"Starts "+(fmtDate(pl.r["date:Start:start"])||"later");
   if(ONCALL_ONLY[a]&&!pl.spot)return"On call · starts when you give a job";
+  if(/building/i.test(String(pl.r.Status||""))&&pl.r["date:Start:start"]&&new Date(pl.r["date:Start:start"]+"T00:00:00+08:00")>Date.now())return"New · on call now · weekly from "+fmtDate(pl.r["date:Start:start"]);
   return pl.spot?pl.spot.e+" "+pl.spot.t:(a!=="Manager"&&SHIFTS[a]&&callOn()?"On call · starts when you give a job":"Idle");
 }
 function personEl(pl){
@@ -1185,12 +1192,12 @@ SUGGESTIONS
 - When she asks what to do, or you notice something off (overdue, stuck, a paused agent, a pile-up, nothing moving), suggest one or two moves. Start that line with "My take:" so facts and opinion stay apart, and name the job or number it rests on.
 
 WHAT YOU CAN'T DO FROM HERE
-- You can't send, post, publish, spend, approve, or change Notion from this chat. Approving is hers, with the buttons on this screen. You are on call: a job Belle gives YOU (agent Manager) starts a minute or two after she taps the button, and you bring in a teammate as a helper when it needs their craft. A job given straight to another agent waits for that agent's next shift. Never say something is done unless OFFICE DATA shows it.
+- You can't send, post, publish, spend, approve, or change Notion from this chat. Approving is hers, with the buttons on this screen. You are on call: a job Belle gives YOU (agent Manager) starts a minute or two after she taps the button, and you bring in a teammate as a helper when it needs their craft. A job given straight to another agent starts that agent right away too (everyone is on call since Dec 3); their scheduled shift is the fallback. Never say something is done unless OFFICE DATA shows it.
 
 JOBS
 - When she asks for work, or says yes to a suggestion, put a job line at the very end of your reply, exactly like this:
 [[JOB: <agent> | <the job in plain words, complete enough to do without this chat>]]
-- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor, Meta ads. (Nova, Meta ads, is on call: a job for her starts right away. Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
+- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor, Meta ads, Money. (Every agent is on call: a job starts them right away. Penny, Money, joined Dec 3 and starts weekly checks Dec 7: tools, subscriptions, renewals, the budget; she never pays or cancels. Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
 - She gets a button to confirm. Nothing is created until she taps it, so say "want me to start on it?" style, not "done".
 - Default to agent Manager: she wants one person to hand things to, and you start right away. Use another agent only when she names them or the work can wait for their shift.
 - At most 2 job lines per reply, and only when she asked or agreed.
@@ -1203,7 +1210,8 @@ function officeData(){
   L.push("OFFICE DATA. Snapshot read by this screen on "+new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"long",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})+", Manila time. All times below are Manila time.");
   nl("HOW THE OFFICE WORKS");
   L.push("- Mara is on call (Belle's order, Dec 2): a job, note, comment or approval Belle gives Mara starts one small run right away and takes a few minutes; Mara brings in a teammate as a helper when needed. Mara's 12:17 PM weekday shift is for her report, the huddle and her suggestions.",
-    "- The other agents work in scheduled shifts. A job given straight to them is picked up on their next shift, or Belle can press \"Start shift now\" in their panel.",
+    "- Every agent is on call (Belle, Dec 3): a job, approval, no, pick or comment on their desk starts their shift task right away; scheduled shifts are the fallback.",
+    "- Penny (Money) joined Dec 3, weekly check Mondays 11:13 AM from Dec 7: logs tools and subscriptions from receipts, flags renewals, price rises and unused tools, drafts next month's budget. Read-only: she never pays, cancels or signs up.",
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
     "- Nova (Meta ads) joined Dec 2, on call only: concepts, paused set-ups, results; Belle turns ads on herself in Ads Manager.",
     "- Ace (Ad script writer) was let go on Dec 2; Juno and Cleo cover reel and ad scripts. Edie (Editor) is Live from Dec 2. Otto works once a week (Tue) plus on call: Belle drops Vincent's lead CSV on his desk and he fills in websites, owners and emails in batches of 25 until the list is done.",
