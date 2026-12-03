@@ -475,6 +475,49 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 .ig-skel p{margin:10px 12px 12px}
 /* answer buttons stay in view under a long preview, on laptop too */
 .sheet-body .acts{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0 14px;margin-bottom:-14px;z-index:2;box-shadow:0 -10px 14px -12px rgba(20,16,40,.18)}
+/* Rooms as tabs (Dec 3): a room takes over the screen, like the Marketing HQ tabs */
+.roomtabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}
+.roomtabs::-webkit-scrollbar{display:none}
+.rtab{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.rtab .i{width:16px;height:16px}
+.rtab:hover{border-color:var(--violet-mid);color:var(--ink)}
+.rtab.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.rtab .tcount{min-width:18px;height:18px;border-radius:999px;background:var(--violet);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 5px}
+.rtab.on .tcount{background:#fff;color:var(--violet)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rtab.on{color:#14142B}:root:not([data-theme="light"]) .rtab .tcount{color:#14142B}}
+.inroom .main{grid-template-columns:minmax(0,1fr)}
+.inroom .stack,.inroom .stage{display:none}
+.inroom .room{grid-column:1/-1;position:static;max-height:none;overflow:visible;width:100%;max-width:1180px;margin:0 auto;padding:22px 26px}
+.edit-grid{display:flex;flex-direction:column;gap:12px}
+.inroom .edit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));align-items:start}
+/* Edit studio */
+.studio{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.st-left{position:sticky;top:14px}
+.st-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.st-right .box{display:flex;flex-direction:column;gap:8px}
+.st-right .box p{margin:0}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slot{border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--panel);transition:border-color .15s,background .15s}
+.slot.over{border-color:var(--violet);background:var(--violet-soft)}
+.slot .zi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--good-soft);color:var(--good);flex:none}
+.slot .zi .i{width:15px;height:15px}
+.slot .btn{align-self:flex-start}
+.slotfiles{display:flex;flex-direction:column;gap:4px}
+.sf{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.sf .i{width:14px;height:14px;color:var(--good);flex:none}
+.slotst:empty{display:none}
+.st-talk{gap:8px}
+.bub{max-width:88%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;align-self:flex-start}
+.bub.mine{align-self:flex-end;background:var(--violet-soft);border-color:transparent}
+.bub small{font-weight:800;color:var(--muted);font-size:11.5px}
+.bub p{margin:2px 0 0;font-size:13.5px;line-height:1.45}
+@media (max-width:860px){
+  .roomtabs{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .inroom .room{padding:16px}
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .st-left{position:static}
+  .slots{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <div class="wrap">
   <header class="top">
@@ -490,6 +533,7 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
       <span class="when" id="when"></span><div class="me" aria-label="Belle">B</div>
     </div>
   </header>
+  <nav class="roomtabs" id="tabs" aria-label="Rooms"></nav>
   <div id="msg" hidden></div>
 
   <main class="main">
@@ -1533,7 +1577,7 @@ function drawCard(){
     if(opts.length){const cs=el("div","choices");const rec=recOf(note).toLowerCase();opts.forEach((o,i)=>{const b=el("button","choice");b.type="button";const best=rec&&rec.includes(o.toLowerCase().slice(0,14));if(best)b.classList.add("best");
         b.append(el("span","n",String(i+1)),el("span",null,o));if(best)b.append(el("span","tag","Recommended"));b.onclick=()=>yes(o);cs.append(b)});area.append(cs)}
     else if(!sp&&isReel(w)&&videoSrc(w)){const vb=videoBox(w);if(vb)area.append(vb)}
-    if(w.Agent==="Editor"){const eb=B("Open the editing room","sm","play",()=>{endWalk();openRoom("editing")});eb.style.alignSelf="flex-start";area.append(eb)}
+    if(w.Agent==="Editor"){const eb=B("Open the edit studio","sm","play",()=>{endWalk();openRoom("studio:"+pg(w.url))});eb.style.alignSelf="flex-start";area.append(eb)}
     else if(isFind(w)&&mcp&&w.url)area.append(findSheet(w));
     else if(!paintGist(cleanNote(note))){const what=y?stripJ(w.Request):cleanNote(note);const qq=decQ(d).toLowerCase().replace(/[^a-z0-9]/g,""),ww=(what||"").toLowerCase().replace(/[^a-z0-9]/g,"");if(what&&!(ww&&qq.includes(ww)))area.append(el("p","gistplain",cut(what,500)))}
     const o=safeUrl(w.Output);if(o&&!(isReel(w)&&videoSrc(w)===o)){const a=A(isReel(w)?"Watch the video":isJunoProp(w)?"Open the full proposal":"Open the draft",o,"sm","arrow");a.style.alignSelf="flex-start";area.append(a)}
@@ -1664,7 +1708,7 @@ function renderJourney(){
 /* ---------- right panel: rooms ---------- */
 let current="home";
 function roomHead(R,ic,bg,fg,title,sub,closable){const h=el("div","room-head");const a=el("div","ava");a.style.cssText="background:"+bg+";color:"+fg+";border-radius:12px";a.append(icon(ic));const t=el("div");t.style.minWidth="0";const h2=el("h2",null,title);t.append(h2,el("div","small",sub));h.append(a,t);
-  if(closable!==false){const x=el("button","close");x.type="button";x.setAttribute("aria-label","Back to all rooms");x.append(icon("x","width:15px;height:15px"));x.onclick=()=>openRoom("home");h.append(x)}R.append(h);const b=el("div","room-body");R.append(b);return b}
+  if(closable!==false){const x=el("button","close");x.type="button";x.setAttribute("aria-label","Back to the office");x.append(icon("x","width:15px;height:15px"));x.onclick=()=>openRoom(current.startsWith("studio:")?"editing":"home");h.append(x)}R.append(h);const b=el("div","room-body");R.append(b);return b}
 function boxEl(cls,title){const b=el("div","box"+(cls?" "+cls:""));if(title)b.append(el("b",null,title));return b}
 function liRow(t,s,right,fn){const r=el(fn?"button":"div","li"+(fn?" click":""));if(fn){r.type="button";r.onclick=fn}const a=el("div");a.style.minWidth="0";a.append(el("b",null,t));if(s)a.append(el("span",null,s));r.append(a);if(right)r.append(typeof right==="string"?el("span","small",right):right);return r}
 function jobRows(list,lim){const box=el("div","joblist");list.slice(0,lim||5).forEach(w=>{const ag=agentOfWO(w.Agent);const b=el("button","jobrow");b.type="button";const t=el("div");t.style.minWidth="0";
@@ -1729,6 +1773,54 @@ function editState(w){return needsYou(w)?["Needs you","k-approve"]:isDone(w)||w.
 function manilaISO(){return new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
 function vincentSub(){if(!(loaded.vo||loaded.db||loaded.lab))return"Shared desk with Vincent";const t=manilaISO();const late=vOpen.filter(x=>x["date:Due:start"]&&x["date:Due:start"]<t).length;const you=deskB.length+labReady().length;
   return vOpen.length+" waiting on him"+(late?" ("+late+" late)":"")+" · "+(you?you+" on you":"nothing on you")}
+/* Edit studio (Belle, Dec 3): one place per edit to drop files, talk it through with Edie, and approve. */
+const NEW_OFFICE="https://claude.ai/artifact/RfCdacCbW7xTWLDXsoGbv5";const REPO="belle-viableworks/viable-ai-office";
+const SLOTS=[["voiceover","Voiceover","audio/*,.mp3,.wav,.m4a","The MP3 from ElevenLabs","mic"],["music","Background music","audio/*,.mp3,.wav,.m4a","An MP3 or WAV","play"],["logo","Logo","image/*,.svg","PNG or SVG","star"],["clip","Clips and photos","video/*,image/*","Add as many as you like","screen"]];
+const filesOf=w=>txt(w.Feedback).split("\n").map(l=>l.match(/FILE (voiceover|music|logo|clip):\s*(.+?)\s*\(asset ([0-9a-f]{32})/i)).filter(Boolean).map(m=>({slot:m[1].toLowerCase(),name:m[2],id:m[3].toLowerCase()}));
+const talkOf=w=>txt(w.Feedback).split("\n").map(l=>l.trim()).filter(l=>/^(belle|edie)\b,?/i.test(l)&&!/FILE (voiceover|music|logo|clip):/i.test(l)).slice(0,8).reverse();
+function studioBrief(w){const pr=plannerRow(w);return "Be Edie, the Editor of the Viable Works AI Office. Read .claude/agents/editor.md and docs/office-rules.md in this repo first, and use the Notion, ElevenLabs and Higgsfield connectors as Edie does.\n\nI want to work on this edit with you, back and forth, right here: "+String(w.Request||"")+"\nWork Order: "+w.url+(pr?"\nPlanner row: https://app.notion.com/p/"+pr:"")+"\n\nRead the Work Order and its Feedback first, then show me where it stands and ask what I want changed. I may drag files into this chat (voiceover, music, logo, clips). Files I added on the office screen are the FILE lines in the Feedback; read them with the Artifact tool, action read, url "+NEW_OFFICE+", path = the asset id. Anything that costs credits (ElevenLabs, Higgsfield) needs my OK in this chat first, one take each. Each time you have a new version, upload it to the office as editor.md says, so I can watch it there too, and add one \"Edie, <date>:\" line to the Feedback. When I say it's approved here, write \"Belle, <date>: DECISION: approved in the chat\" at the top of the Feedback and tick Approved."}
+function studio(R,id){const w=wos.find(x=>pg(x.url)===id);const name=w?cut(String(w.Request||"").replace(/^edit reel\s*:\s*/i,""),80):"Edit studio";
+  const b=roomHead(R,"play","var(--good-soft)","var(--good)",name,"Edit studio with Edie · drop files, talk it through, approve");
+  const bk=B("Back to the Editing room","sm",null,()=>openRoom("editing"));bk.style.alignSelf="flex-start";b.append(bk);
+  if(!w){b.append(el("p","skel",loaded.w?"This edit isn't in the Work Orders any more.":"Loading…"));return}
+  const g=el("div","studio");b.append(g);const L=el("div","st-left"),Rt=el("div","st-right");g.append(L,Rt);
+  if(mcp)L.append(socialPreview(w,()=>L.replaceChildren(el("p","small","No video or caption yet. Edie's first version shows here."))));else{const vb=videoBox(w);if(vb)L.append(vb)}
+  const [sl,sc]=editState(w);const top=el("div","row");top.style.cssText="gap:8px;flex-wrap:wrap;align-items:center";top.append(kindChip(sl,sc));Rt.append(top);
+  /* 1. your call */
+  if(needsYou(w)){const d=decisions().find(x=>x.k==="wo"&&x.w===w);const bx=boxEl("st-call","Your call");const y=yourMove(w);if(y&&y.q)bx.append(el("p",null,y.q));
+    const ar=el("div","row");ar.style.cssText="gap:8px;flex-wrap:wrap";if(d)ar.append(B("Approve this edit","btn-main sm","check",async e=>{const t=e.currentTarget;t.disabled=true;t.textContent="Saving…";try{const m=await decYes(d);answered.add(d.key);flash(m);renderAll();drawRoom(true)}catch(er){t.disabled=false;t.textContent="Approve this edit";flash(errText(er,NOTION,"save your answer"))}}));
+    ar.append(B("Ask Edie for changes","sm","pencil",()=>{const ta=Rt.querySelector(".st-note textarea");if(ta){ta.focus();ta.scrollIntoView({block:"center"})}}));bx.append(ar);Rt.append(bx)}
+  /* 2. talk it through in a new chat */
+  const ch=boxEl("st-chat","Talk it through with Edie");ch.append(el("p","small","Opens a new Claude chat with this edit's brief ready to send. Drag the ElevenLabs file, music or clips straight into that chat, go back and forth on changes, and say “approved” there when you're happy. It updates this edit for you."));
+  const cr=el("div","row");cr.style.cssText="gap:8px;flex-wrap:wrap";const brief=studioBrief(w);
+  cr.append(A("Start a new chat about this edit","https://claude.ai/code?prompt="+encodeURIComponent(brief)+"&repositories="+encodeURIComponent(REPO),"btn-main sm","chat"));
+  const cp=B("Copy the brief","sm",null,async()=>{try{await navigator.clipboard.writeText(brief);cp.lastChild.textContent="Copied"}catch(e){cp.lastChild.textContent="Couldn't copy"}setTimeout(()=>{if(cp.isConnected)cp.lastChild.textContent="Copy the brief"},2500)});cr.append(cp);ch.append(cr);Rt.append(ch);
+  /* 3. files for Edie */
+  const fb=boxEl("st-files","Files for Edie");fb.append(el("p","small",assets?"Drop a file on a box, or tap its button. Edie picks them up on her next run, or right away when you send her a note below.":"Open this office inside Claude to add files here."));
+  const have=filesOf(w);const grid=el("div","slots");fb.append(grid);
+  SLOTS.forEach(([k,label,accept,hint,ic])=>{const z=el("div","slot");const hd=el("div","row");hd.style.cssText="gap:8px;align-items:center";const zi=el("span","zi");zi.append(icon(ic));hd.append(zi,el("b",null,label));z.append(hd,el("span","small",hint));
+    const list=el("div","slotfiles");have.filter(f=>f.slot===k).forEach(f=>{const r=el("div","sf");r.append(icon("check"),el("span",null,cut(f.name,40)));list.append(r)});z.append(list);
+    const inp=document.createElement("input");inp.type="file";inp.accept=accept;inp.multiple=k==="clip";inp.hidden=true;z.append(inp);
+    const btn=B(have.some(f=>f.slot===k)&&k!=="clip"?"Replace "+label.toLowerCase():"Add "+label.toLowerCase(),"sm","plus",()=>inp.click());btn.disabled=!assets||!mcp;z.append(btn);
+    const st=el("span","small slotst");z.append(st);
+    const up=async files=>{if(!assets||!mcp)return;files=[...files].slice(0,k==="clip"?8:1);if(!files.length)return;btn.disabled=true;let lines=[];
+      for(const f of files){if(f.size>20*1024*1024){st.textContent=f.name+" is over 20 MB. Send it in the chat instead.";continue}st.textContent="Uploading "+f.name+"…";
+        try{const a=await assets.upload(f);if(a&&a.id){lines.push("Belle, "+stamp()+": FILE "+k+": "+String(f.name).replace(/[\r\n()]/g," ").slice(0,80)+" (asset "+a.id+" on the new office "+NEW_OFFICE+")");const r=el("div","sf");r.append(icon("check"),el("span",null,cut(f.name,40)));list.append(r)}}catch(e){st.textContent="Couldn't upload "+f.name+". Try again, or drop it in the chat."}}
+      if(lines.length){try{await setWO(w,{Feedback:(lines.reverse().join("\n")+"\n"+txt(w.Feedback)).trim().slice(0,1900)});st.textContent="Saved. Edie sees it on her next run.";}catch(e){st.textContent=errText(e,NOTION,"save the file note")}}
+      btn.disabled=false};
+    inp.onchange=()=>up(inp.files);
+    z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("over")});z.addEventListener("dragleave",()=>z.classList.remove("over"));z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("over");if(e.dataTransfer&&e.dataTransfer.files)up(e.dataTransfer.files)});
+    grid.append(z)});
+  Rt.append(fb);
+  /* 4. a quick note to Edie (starts her now) */
+  const nb=boxEl("st-note","Quick note to Edie");const f=el("form","tweak");const ta=document.createElement("textarea");ta.rows=3;ta.placeholder="What should change? For example: louder music, cut the last 2 seconds, use the new voiceover.";ta.setAttribute("aria-label","Note to Edie");f.append(ta);
+  const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const sb=B("Send to Edie","btn-main sm","send",null);sb.type="submit";fr.append(sb);{const mb=micBtn(ta,"Say it");if(mb)fr.append(mb)}f.append(fr);const fs=el("p","small");f.append(fs);
+  f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim()||(have.length?"I added files above. Please use them.":"");if(!v){ta.focus();return}if(!mcp){fs.textContent="Open this office inside Claude to send notes.";return}sb.disabled=true;fs.textContent="Sending…";
+    try{await setWO(w,{Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": TWEAK: "+v+"\n"+txt(w.Feedback)).trim().slice(0,1900)});const fast=await kickOnCall("Editor");ta.value="";fs.textContent=fast?"Edie has it and starts now.":"Edie picks it up on her next run.";drawRoom(true)}catch(er){fs.textContent=errText(er,NOTION,"send your note")}sb.disabled=false};
+  nb.append(f);Rt.append(nb);
+  /* 5. the conversation so far */
+  const t=talkOf(w);if(t.length){const cv=boxEl("st-talk","So far");t.forEach(l=>{const me=/^belle/i.test(l);const m=el("div","bub"+(me?" mine":""));m.append(el("small",null,me?"You":"Edie"),el("p",null,cut(plain(l).replace(/^(belle|edie),?\s*(?:[A-Za-z]{3} \d{1,2}(?:,? \d{1,2}:\d{2}\s*[AP]M)?)?\s*:\s*/i,""),400)));cv.append(m)});Rt.append(cv)}
+  const lk=el("div","row");lk.style.cssText="gap:8px;flex-wrap:wrap";const pr=plannerRow(w);if(pr)lk.append(A("Planner row","https://app.notion.com/p/"+pr,"sm"));lk.append(A("Edit job in Notion","https://app.notion.com/p/"+pg(w.url),"sm"));Rt.append(lk)}
 const ROOMS={
  home(R){const b=roomHead(R,"brief","var(--violet-soft)","var(--violet)","Marketing rooms","Tap a room or a person on the floor",false);
   const nx=el("div","next-box");const tag=el("span","nx");tag.append(icon("arrow","width:13px;height:13px"),document.createTextNode("Next up"));const tr=el("div","row");tr.style.cssText="gap:8px;margin-bottom:6px";tr.append(tag);nx.append(tr);
@@ -1838,10 +1930,10 @@ const ROOMS={
       if(v.cta)meta.append(el("span","small","Call to action: "+cut(v.cta,120)))});
     const en=edieNote(w);if(en){const d=el("details","more");const s=el("summary");s.append(icon("chev","width:15px;height:15px"),document.createTextNode("Edie's latest note"));d.append(s,el("p",null,cut(en,900)));c.append(d)}
     const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px";
-    if(needsYou(w)){const d=decisions().find(x=>x.k==="wo"&&x.w===w);if(d)row.append(B("Decide now","btn-main sm","arrow",()=>startWalk(d)))}
+    if(safeUrl(w.url))row.append(B(needsYou(w)?"Open the studio: needs you":"Open the studio",needsYou(w)||!isDone(w)?"btn-main sm":"sm","play",()=>openRoom("studio:"+pg(w.url))));
     if(pid_)row.append(A("Planner row","https://app.notion.com/p/"+pid_,"sm"));if(safeUrl(w.url))row.append(A("Edit job","https://app.notion.com/p/"+pg(w.url),"sm"));c.append(row);return c};
-  open.forEach(w=>b.append(card(w)));
-  if(done.length){b.append(el("h3",null,"Finished"));done.forEach(w=>b.append(card(w)))}},
+  const gO=el("div","edit-grid");open.forEach(w=>gO.append(card(w)));b.append(gO);
+  if(done.length){b.append(el("h3",null,"Finished"));const gD=el("div","edit-grid");done.forEach(w=>gD.append(card(w)));b.append(gD)}},
  vincent(R){const b=roomHead(R,"users","var(--aqua-soft)","var(--aqua)","Vincent's desk","Shared desk · what he did, what he owes, what he needs from you");
   const anyLoaded=loaded.vo||loaded.vd||loaded.db||loaded.lab||loaded.dv;
   if(!anyLoaded){b.append(el("p","skel",[errs.vo,errs.vd,errs.db,errs.lab].some(Boolean)?"Can't read the shared desk right now.":mcp?"Loading…":"Open this page in Claude to see Vincent's desk."));return}
@@ -1907,10 +1999,20 @@ function roomAgent(R,name){
   if(name==="Outreach"&&mcp)leadDrop(b);
   b.append(B("See all of "+nick+"'s jobs, lessons and shifts","wide",null,()=>openAgent(name)));
 }
-function openRoom(id){current=id;drawRoom(true);if(window.innerWidth<=1240&&id!=="home")$("room").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
+/* Rooms are tabs (Belle, Dec 3): opening one takes over the whole screen, like the Marketing HQ tabs. */
+const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["ads","mega","Meta ads"],["content","pen","Content"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["vincent","users","Vincent"]];
+function tabOf(id){if(id.startsWith("studio:"))return"editing";return TABS.some(t=>t[0]===id)?id:"home"}
+function renderTabs(){const n=$("tabs");if(!n)return;const on=tabOf(current);n.replaceChildren();
+  TABS.forEach(([id,ic,l])=>{const b=el("button","rtab"+(id===on?" on":""));b.type="button";b.append(icon(ic),document.createTextNode(l));if(id===on)b.setAttribute("aria-current","page");
+    const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:0;if(k)b.append(el("span","tcount",String(k)));
+    b.onclick=()=>openRoom(id);n.append(b)});
+  const a=n.querySelector(".rtab.on");if(a&&a.scrollIntoView&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-24)}
+function openRoom(id){const was=current;current=id;const full=id!=="home";document.body.classList.toggle("inroom",full);drawRoom(true);renderTabs();
+  if(full||was!=="home")window.scrollTo({top:0,behavior:"auto"})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("walk").hidden&&current!=="home"&&!/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||""))openRoom(current.startsWith("studio:")?"editing":"home")});
 function drawRoom(reset){const R=$("room");
   if(!reset){const ae=document.activeElement;if(micState!=="idle"||(ae&&R.contains(ae)&&/TEXTAREA|INPUT|SELECT/.test(ae.tagName))||[...R.querySelectorAll("textarea")].some(t=>t.value.trim())||R.querySelector(".confirm,.csvsum"))return}
-  const y=R.scrollTop;R.replaceChildren();if(current.startsWith("@"))roomAgent(R,current.slice(1));else(ROOMS[current]||ROOMS.home)(R);R.scrollTop=reset?0:y;renderPins()}
+  const y=R.scrollTop;R.replaceChildren();if(current.startsWith("@"))roomAgent(R,current.slice(1));else if(current.startsWith("studio:"))studio(R,current.slice(7));else(ROOMS[current]||ROOMS.home)(R);R.scrollTop=reset?0:y;renderPins()}
 
 /* ---------- the Ask Mara bar: an idea or a job goes to Mara, who picks ONE owner ---------- */
 $("ask").addEventListener("submit",async e=>{e.preventDefault();micStop();const i=$("ask-in");const v=i.value.trim();if(!v){i.focus();return}
@@ -1932,7 +2034,7 @@ function micBtn(ta,label){if(!dict)return null;const b=el("button","mic");b.type
   micBtns.add(b);return b}
 
 /* ---------- render everything (called after every Notion read or write) ---------- */
-function renderAll(){
+function renderAll(){renderTabs();
   const n=manilaNow();const h=n.date.getUTCHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Belle";
   $("when").textContent=new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   renderLeft();renderQuest();renderJourney();drawRoom(false);renderCall();
