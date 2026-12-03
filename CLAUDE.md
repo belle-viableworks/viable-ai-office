@@ -8,6 +8,9 @@ A scheduled task starts a session in this repo and says which agent's shift it i
 ## Mara on call
 Besides her weekday shift, Mara has an on-demand task, "Mara on call". The office screen starts it when Belle gives Mara a job, a note, a comment or an approval. That run does only Belle's own asks; see ON CALL in `.claude/agents/manager.md`.
 
+## On call (Dec 3, 2026)
+Every agent is on call: a job, approval, no, pick or comment from Belle on the office screen starts that agent's shift task right away. Scheduled shifts stay as the fallback.
+
 ## Office rules
 See `docs/office-rules.md`. They apply to every agent and every run: START (Roster status and budget), LIMITS, GATES (Outward and Costs money wait for Belle), HAND-OFFS (cap 3), FINISH (one Run Log row), and the Notion view-mode note.
 

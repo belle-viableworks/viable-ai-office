@@ -454,7 +454,14 @@ function videoBox(w){const src=videoSrc(w);if(!src)return null;const box=el("div
 const plannerRow=w=>{const m=txt(w.Feedback).match(/Planner row:\s*\[?[^\n]*?(?:notion\.(?:so|com)\/(?:p\/)?)?(?:[^\s\/\]()]*-)?([0-9a-f]{32})/i);return m?m[1]:null};
 async function goForReel(w){const id=plannerRow(w);if(!id)return false;const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
   await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_properties",properties:{"date:Go given:start":d,"date:Go given:is_datetime":0}});return true}
-async function kickOnCall(a){if(!onCallOnly(a))return false;try{await fireOnCall(a);return true}catch(e){return false}}
+/* Belle, Dec 3: every agent is on call. A job, approval, no, pick or comment from her starts that agent's shift right away;
+   the scheduled shift stays as the fallback. Taps within 2 minutes share one run. Mara has her own on-call task (callMara). */
+const rosterName=a=>a==="SEO/AEO"?"SEO/AEO specialist":a;const kicked={};
+function shiftCallable(a){const r=rosterName(a);if(!(mcp&&canShift)||r==="Manager"||!SHIFTS[r])return false;const row=roster.find(x=>x.Agent===r);return !/paused|planned|retired/i.test(String(row&&row.Status||""))}
+async function kickOnCall(a){if(onCallOnly(a)){try{await fireOnCall(a);return true}catch(e){return false}}
+  if(!shiftCallable(a))return false;const r=rosterName(a);let last=kicked[r]||0;try{last=Math.max(last,+(localStorage.getItem("kick:"+r)||0))}catch(e){}
+  if(Date.now()-last<12e4)return true;
+  try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r]});kicked[r]=Date.now();try{localStorage.setItem("kick:"+r,String(kicked[r]))}catch(e){}return true}catch(e){return false}}
 const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
@@ -701,7 +708,7 @@ function statusLine(pl){const a=pl.r.Agent,st=pl.st;
   if(st==="paused")return"Paused by you";
   if(st==="planned")return"Starts "+(fmtDate(pl.r["date:Start:start"])||"later");
   if(ONCALL_ONLY[a]&&!pl.spot)return"On call · starts when you give a job";
-  return pl.spot?pl.spot.e+" "+pl.spot.t:"Idle";
+  return pl.spot?pl.spot.e+" "+pl.spot.t:(a!=="Manager"&&SHIFTS[a]&&callOn()?"On call · starts when you give a job":"Idle");
 }
 function personEl(pl){
   const {r,st,pos,spot}=pl;const nick=NICK[r.Agent]||r.Agent;
@@ -898,7 +905,7 @@ function woActs(w){
   }else if(needsYou(w)||(w.Status==="Needs Belle"&&!yes(w.Approved)&&isNoted(w)))mk("\u2713 Approve","go",()=>{
     const c=el("div","confirm");c.append(el("div",null,isReel(w)&&plannerRow(w)?"Happy with the video? Approving gives your Go: the post is scheduled in Metricool on its date, same as Approve on the Marketing HQ dashboard. Want changes instead? Use Comment and Edie fixes it on her next shift.":w.Agent==="Meta ads"&&w.Gate==="Costs money"?"Nova never switches ads on. Open the link, turn the ad on in Ads Manager yourself, then approve here so Nova starts watching the results.":w.Gate==="Outward"?"Approving lets it go out (send, post or publish) on "+who+"'s next shift.":w.Gate==="Costs money"?"Approving lets it spend money.":isFind(w)?"Approve this report? Mara starts right away: each fix becomes a task on your dashboard, "+(findVincent(w)?"Vincent gets his part by email, ":"")+"and a check is set that it really got fixed.":"Approve this as it is? "+who+" picks it up next shift."));
     const y=el("button","btn primary","Yes, approve");y.type="button";const n=el("button","btn","Cancel");n.type="button";n.onclick=()=>zone.replaceChildren();
-    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();const ak=await kickOnCall(w.Agent);let rg=false;if(isReel(w)){try{rg=await goForReel(w)}catch(e){}}redraw();flash(rg?"Approved. The reel is set to Go: it gets scheduled in Metricool for its post date.":ak?"Approved. "+who+" is starting on it now.":isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
+    y.onclick=async()=>{y.disabled=true;y.textContent="Saving…";try{await setWO(w,{Approved:"__YES__"});const fk=isFind(w)&&await callMara();const ak=!isReel(w)&&await kickOnCall(w.Agent);let rg=false;if(isReel(w)){try{rg=await goForReel(w)}catch(e){}}redraw();flash(rg?"Approved. The reel is set to Go: it gets scheduled in Metricool for its post date.":ak?"Approved. "+who+" is starting on it now.":isFind(w)?(fk?"Approved. Mara is on it now: tasks"+(findVincent(w)?", Vincent's email":"")+" and the check. You get a ping when she's done.":"Approved. Mara makes the tasks and emails Vincent on her next shift."):"Approved. "+who+" takes it from here next shift.")}catch(e){fail(e,"approve it")}};
     const ar=el("div","actions");ar.append(y);
     ar.append(n);c.append(ar);zone.replaceChildren(c);y.focus()});
   if(isList(w)&&(w.Status==="New"||w.Status==="Working")&&canShift&&mcp)mk("\u25B6 Keep going","go",async(b,l)=>{if(Date.now()-ottoLast<6e4){flash("Otto was just started. Give him a minute.");return}b.disabled=true;b.textContent="Starting\u2026";try{await fireOtto();b.textContent="Started";flash("Otto is starting the next batch now.")}catch(e){zone.replaceChildren(el("div","err",errText(e,CCR,"start Otto")));b.disabled=false;b.textContent=l}});
@@ -1083,7 +1090,7 @@ function quickJob(d,r){
   f.addEventListener("submit",async e=>{e.preventDefault();if(!ta.value.trim())return;sb.disabled=true;sb.textContent="Adding…";
     const due=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":ta.value.trim().slice(0,1800),"Agent":woName(r.Agent),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":due,"date:Due:is_datetime":0}}]});
-      const qk=r.Agent==="Manager"&&await callMara();let ok2=false;if(onCallOnly(r.Agent)){try{await fireOnCall(r.Agent);ok2=true}catch(e){}}
+      const qk=r.Agent==="Manager"&&await callMara();const ok2=await kickOnCall(r.Agent);
       ta.value="";out.replaceChildren(el("p","note",qk?"Added. "+maraNow(true):ok2?"Added. "+(NICK[r.Agent]||r.Agent)+" is starting on it now. A new thread shows in your Claude project in a minute or two.":ONCALL_ONLY[r.Agent]?"Added. Couldn't start "+(NICK[r.Agent]||r.Agent)+" from here: tap Start "+(NICK[r.Agent]||r.Agent)+" now.":"Added. "+(NICK[r.Agent]||r.Agent)+" picks it up next shift."));sb.textContent="Give job";sb.disabled=false;refresh()}
     catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Give job"}});
   d.append(f);
@@ -1092,7 +1099,7 @@ function openAgent(name){
   const r=roster.find(x=>x.Agent===name)||{Agent:name};const st=stateOf(r);const nick=NICK[r.Agent]||r.Agent;const isM=r.Agent==="Manager";
   openDrawer(d=>{
     const ns=st==="planned"||st==="paused"?null:nextShift(r.Agent);
-    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,isM&&callOn()&&ns!=null?"On call: starts the moment you give her a job · daily report "+fmtIn(ns).replace(/^Next shift /,""):ONCALL_ONLY[r.Agent]&&st!=="paused"&&st!=="planned"?LABEL[st]+" · On call: starts the moment you give "+nick+" a job":LABEL[st]+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
+    head(d,(NICK[r.Agent]?NICK[r.Agent]+" · ":"")+r.Agent,isM&&callOn()&&ns!=null?"On call: starts the moment you give her a job · daily report "+fmtIn(ns).replace(/^Next shift /,""):ONCALL_ONLY[r.Agent]&&st!=="paused"&&st!=="planned"?LABEL[st]+" · On call: starts the moment you give "+nick+" a job":LABEL[st]+(!isM&&callOn()&&SHIFTS[r.Agent]&&st!=="paused"&&st!=="planned"?" · On call":"")+(ns!=null?" · "+fmtIn(ns):st==="planned"?" · starts "+(fmtDate(r["date:Start:start"])||"later"):""));
     const top=el("div","actions quickrow"),tz=el("div");
     if(isM){const tk=el("button","btn primary talk","\uD83D\uDCAC Talk to Mara");tk.type="button";tk.onclick=openChat;top.append(tk);
       const np=propsLoaded()?propsWaiting().length:0;const pb=el("button","btn","💡 Proposals"+(np?" ("+np+")":""));pb.type="button";pb.onclick=()=>openProposals();top.append(pb)}
@@ -1314,7 +1321,7 @@ function openNewJob(pre){
       const props={"Request":rq.value.trim().slice(0,1800),"Agent":woName(ag.value),"Status":"New","Gate":g.value,"Requested by":"Belle","Hand-offs":0};
       if(due.value){props["date:Due:start"]=due.value;props["date:Due:is_datetime"]=0}
       try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:props}]});
-        const nk=ag.value==="Manager"&&await callMara();let ok2=false;if(onCallOnly(ag.value)){try{await fireOnCall(ag.value);ok2=true}catch(e){}}
+        const nk=ag.value==="Manager"&&await callMara();const ok2=await kickOnCall(ag.value);
         out.replaceChildren(el("p","note",nk?"Added. "+maraNow(true):ok2?"Added. "+(NICK[ag.value]||ag.value)+" is starting on it now.":"Added. It shows on the floor in a moment."));sb.textContent="Added";refresh()}
       catch(err){out.replaceChildren(el("div","err",errText(err,NOTION,"add the job")));sb.disabled=false;sb.textContent="Add job"}});
     d.append(f);
