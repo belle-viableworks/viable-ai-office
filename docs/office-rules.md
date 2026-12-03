@@ -117,6 +117,8 @@ Belle's order: Mara is always available, does nothing unless Belle gave her a ta
 - Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.
 - Lead lists (Dec 2): Belle drops Vincent's CSV on Otto's desk; "Otto on call" fills in websites, owners and emails in batches of 25 (Apollo within plan credits, never invent an address), and keeps going until the list is done. Otto's weekly shift (Tue) does one batch of any unfinished list.
 - Friday (Dec 2): Sage ends the Friday review with "Open for Vincent"; the 4:13 PM Friday wrap emails Vincent his open items once.
+- CONTENT PLANNER DROPPED (Dec 3, 2026): when a post is dropped, set its Content Planner Status to Dropped (a note alone keeps it on the calendar). Never schedule a Dropped row, and remove any Metricool draft or scheduled copy of it. The dashboard's "Drop this post" and "Replace with a new post" buttons make a Manager Work Order ("Dropped post: ..." or "Replace post: ..."); for Replace, the right agent writes a new post for that date with Status Needs your OK, using Belle's steer if she gave one.
+- CLAIM FIRST (Dec 3, 2026): an on-call run that picks up a Work Order sets it to Working (and Mara adds "Mara on call <time>: working on it" on top of Feedback) before doing anything else, and skips rows another run already claimed in the last 20 minutes.
 
 ## The new office (Dec 3)
 
