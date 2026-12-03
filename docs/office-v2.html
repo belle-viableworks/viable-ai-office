@@ -1298,7 +1298,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+". Agents work in shifts, so this shows what they've written to Notion. Refreshes every minute.";}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["t","g","j","a"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["t","g","j","a","vo","vd","dv","db","lab"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -1320,6 +1320,15 @@ const ADS_URL="https://app.notion.com/p/42a39dee8f0681ef9e9cdf4e655c85c6";
 const TASKS_URL="https://app.notion.com/p/42939dee8f06812ca9aeee6cbd0ccd5b";
 const ADS_CAP=10000;
 let tasks=[],goals=[],leads=[],adsRows=[];
+/* Vincent's desk (Dec 3): shared desk built by the "Set up shared workflow with Vincent" thread */
+const V_VDONE="https://www.notion.so/42939dee8f06812ca9aeee6cbd0ccd5b?v=42b39dee8f068134a527000cb4ef0d7d";
+const V_VOPEN="https://www.notion.so/42939dee8f06812ca9aeee6cbd0ccd5b?v=42b39dee8f06814bbc3e000ccc475428";
+const V_DESKV="https://www.notion.so/42b39dee8f0681d5ae7dfabf6377f4e3?v=42b39dee8f0681af8f82000c9b0a3ee3";
+const V_DESKB="https://www.notion.so/42b39dee8f0681d5ae7dfabf6377f4e3?v=42b39dee8f0681ce8c96000c26627e2e";
+const V_LAB="https://www.notion.so/42b39dee8f06814081f0c5bad30fc785?v=42b39dee8f0681acaa11000c98879825";
+const DESK_URL="https://app.notion.com/p/42b39dee8f068159abbaf3e457b7e267";
+let vDone=[],vOpen=[],deskV=[],deskB=[],lab=[];
+const labReady=()=>lab.filter(x=>x.Status==="Ready for Belle");
 
 const IC={
   book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
@@ -1372,23 +1381,25 @@ const ZONES=[{id:"research",l:"Research room",x:17,y:58,ic:"book",bg:"var(--aqua
 const colorOf=a=>(AV[agentOfWO(a)]||{}).c||COLOR[agentOfWO(a)]||"#7A3FC9";
 function face(agent,size){const ag=agentOfWO(agent);const n=String(NICK[ag]||ag||"?");const s=el("span","ava",n[0]);s.style.background=colorOf(ag);if(size){s.style.width=s.style.height=size+"px";s.style.fontSize=Math.round(size*.42)+"px"}s.setAttribute("aria-hidden","true");return s}
 function mini(agent){return face(agent,28)}
+ROLE.Vincent="Tech partner";AV.Vincent={c:"#2F8FA3"};
 const pennyHired=()=>roster.some(x=>/money|penny|account/i.test(String(x.Agent||"")));
 
 /* ---------- decisions: everything waiting for Belle, one at a time ---------- */
 const answered=new Set();
-const decKey=d=>d.k==="wo"?"w"+(pg(d.w.url)||d.w.Request):"p"+(pg(d.p.x.url)||d.p.t);
+const decKey=d=>d.k==="wo"?"w"+(pg(d.w.url)||d.w.Request):d.k==="lab"?"l"+(pg(d.x.url)||d.x.Experiment):"p"+(pg(d.p.x.url)||d.p.t);
 function decisions(){
   const out=[];if(loaded.w)wos.filter(w=>needsYou(w)&&!/^research\s*:/i.test(w.Request||"")).forEach(w=>out.push({k:"wo",w,agent:agentOfWO(w.Agent)}));
   if(propsLoaded())propsWaiting().forEach(p=>out.push({k:"prop",p,agent:"Manager"}));
-  const rank=d=>{if(d.k==="prop")return 5;const w=d.w,y=yourMove(w);return isJunoProp(w)?0:y&&y.opts&&y.opts.length?1:w.Gate==="Costs money"?2:w.Gate==="Outward"?3:4};
+  if(loaded.lab)labReady().forEach(x=>out.push({k:"lab",x,agent:"Vincent"}));
+  const rank=d=>{if(d.k==="prop")return 5;if(d.k==="lab")return 4.5;const w=d.w,y=yourMove(w);return isJunoProp(w)?0:y&&y.opts&&y.opts.length?1:w.Gate==="Costs money"?2:w.Gate==="Outward"?3:4};
   out.forEach(d=>d.key=decKey(d));return out.filter(d=>!answered.has(d.key)).sort((a,b)=>rank(a)-rank(b));
 }
-function decKind(d){if(d.k==="prop")return[d.p.tag,"k-plan"];const w=d.w,y=yourMove(w);
+function decKind(d){if(d.k==="prop")return[d.p.tag,"k-plan"];if(d.k==="lab")return["Lab idea","k-pick"];const w=d.w,y=yourMove(w);
   if(isJunoProp(w))return["Plan change","k-plan"];if(y&&y.opts&&y.opts.length)return["Pick one","k-pick"];if(isReel(w))return["Watch, then decide","k-approve"];if(isFind(w))return["Report","k-pick"];
   if(w.Gate==="Costs money")return["Costs money","k-money"];if(w.Gate==="Outward")return["Goes out","k-approve"];return["Approve","k-approve"]}
 const stripJ=t=>String(t||"").replace(/^juno proposes\s*:?\s*/i,"");
-function decQ(d){if(d.k==="prop")return d.p.t;const y=yourMove(d.w);return y?y.t:stripJ(d.w.Request)||"(untitled)"}
-function decFrom(d){if(d.k==="prop")return d.p.by?"From "+cut(d.p.by,60):d.p.tag;const w=d.w,y=yourMove(w);
+function decQ(d){if(d.k==="prop")return d.p.t;if(d.k==="lab"){const q=plain(d.x["Needs from Belle"]).trim();return q?cut(q,160):"Pursue "+(d.x.Experiment||"this experiment")+"?"}const y=yourMove(d.w);return y?y.t:stripJ(d.w.Request)||"(untitled)"}
+function decFrom(d){if(d.k==="prop")return d.p.by?"From "+cut(d.p.by,60):d.p.tag;if(d.k==="lab")return"Lab · "+cut(d.x.Experiment||"",70);const w=d.w,y=yourMove(w);
   return y?cut(stripJ(w.Request),80):w["date:Due:start"]?"Due "+fmtDate(w["date:Due:start"]):"Waiting for your OK"}
 /* the 4 things Belle asked to see on every plan change (Dec 3): research, what to do, what it means, cost */
 const GL=[["research",/research|found|finding|remy|evidence|^why/i,"book","The research","var(--aqua-soft)","var(--aqua)"],
@@ -1405,7 +1416,12 @@ function pageText(id,cb){if(!mcp||!id)return;const c=pageCache[id];if(c&&c.text!
     .catch(()=>{pageCache[id]={text:"",at:Date.now()};cb("")})}
 
 async function afterYes(w){const ck=w.Agent==="Manager"&&await callMara();const kk=await kickOnCall(w.Agent);return kk||ck}
+async function labSet(x,status,line){const call=("Belle, "+stamp()+": "+line+"\n"+plain(x["Belle's call"])).trim().slice(0,1900);const props={"Belle's call":call};if(status)props.Status=status;
+  await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(x),command:"update_properties",properties:props});Object.assign(x,props);refresh()}
 async function decYes(d,choice){
+  if(d.k==="lab"){const x=d.x,n=x.Experiment||"experiment";await labSet(x,"Pursue","Pursue.");
+    const k=await mgrJob("Approved idea: Lab: "+n,{x},"Belle said Pursue on the office screen, "+stamp()+" (Manila time), for this Lab experiment: "+x.url+"\n\nMake Vincent's next-step Marketing Tasks row (one owner, a due date, a Done when line) and a Desk log row For Vincent, as in the \"Shared desk with Vincent\" rules. Then set this Work Order Done.");
+    return k?"Mara is lining up Vincent's next step now.":"Mara lines up Vincent's next step on her next shift."}
   if(d.k==="prop"){const pk=await approveProp(d.p,"");return pk?"Mara is putting it in place now. You get a ping when she's done.":"Mara puts it in place on her next shift."}
   const w=d.w,who=nickOf(w.Agent);
   if(choice)await setWO(w,{"New comment":"__YES__",Feedback:("Belle, "+stamp()+": DECISION: "+choice+".\n"+txt(w.Feedback)).trim().slice(0,1900)});
@@ -1417,12 +1433,16 @@ async function decYes(d,choice){
   const fast=await afterYes(w);return fast?who+" got your yes and starts now.":who+" got your yes and takes it from here next shift.";
 }
 async function decNo(d){
+  if(d.k==="lab"){await labSet(d.x,"Parked","Park.");return"Parked. Mara lets Vincent know on her next shift."}
   if(d.k==="prop"){const up={Status:d.p.k==="decision"?"Retired":"Parked"};await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(d.p.x),command:"update_properties",properties:up});dropProp(d.p);renderAll();refresh();return"Set aside. Nothing changes."}
   const w=d.w,who=nickOf(w.Agent);
   await setWO(w,{Approved:"__NO__",Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": NO to: "+decQ(d)+" Don't go ahead with it.\n"+txt(w.Feedback)).trim().slice(0,1900)});
   const fast=await afterYes(w);return fast?who+" got your no and is reading it now.":who+" sees your no on the next shift.";
 }
 async function decTweak(d,note){
+  if(d.k==="lab"){const x=d.x,n=x.Experiment||"experiment";await labSet(x,null,note);
+    const k=await mgrJob("Note from Belle: about Lab: "+n+": "+cut(note,300),{x},"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this Lab experiment: "+x.url+"\n\n"+note+"\n\nPass it to Vincent on the shared desk (a Desk log row For Vincent), answer her in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. The experiment stays Ready for Belle until she says Pursue or Park.");
+    return k?"Mara has your note and passes it to Vincent now.":"Mara passes your note to Vincent on her next shift."}
   if(d.k==="prop"){const ak=await mgrJob("Note from Belle: about the proposal: "+note+" (Proposal: "+cut(d.p.t,200)+")",d.p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+d.p.x.url+"\n\nRework the proposal row itself with her note, answer in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. Leave the proposal open for her yes. Brief nobody until she says yes.");refresh();return ak?"Mara has your note and reworks it now.":"Mara reworks it on her next shift."}
   const w=d.w,who=nickOf(w.Agent);
   await setWO(w,{Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": TWEAK: "+note+"\n"+txt(w.Feedback)).trim().slice(0,1900)});
@@ -1450,7 +1470,7 @@ function drawCard(){
   const area=el("div","opt-in");body.append(area);
   const recBox=el("div");body.append(recBox);
   const w=d.w,y=d.k==="wo"?yourMove(w):null,opts=y&&y.opts||[];
-  const note=d.k==="wo"?txt(w.Feedback):d.p.body;
+  const note=d.k==="wo"?txt(w.Feedback):d.k==="lab"?"":d.p.body;
   const paintRec=t=>{recBox.replaceChildren();const r=recOf(t);if(!r)return;const b=el("div","rec");const g=el("div","gic");g.append(icon("check"));const tx=el("div");tx.append(el("b",null,nick+" recommends"),el("p",null,r));b.append(g,tx);recBox.append(b)};
   const paintGist=t=>{const gs=gistOf(t);if(gs.length<2)return false;const box=el("div","gist");gs.forEach(({g,p})=>{const r=el("div","gi");const c=el("div","gic");c.style.background=g[4];c.style.color=g[5];c.append(icon(g[2]));const tx=el("div");tx.append(el("small",null,g[3]),el("p",null,cut(p.t,420)));r.append(c,tx);box.append(r)});area.replaceChildren(box);return true};
   const zone=el("div","zone2");
@@ -1464,7 +1484,12 @@ function drawCard(){
       const ar=el("div","actions");ar.append(B("Yes, go ahead","btn-main sm",null,()=>run(()=>decYes(d,choice),choice)),B("Cancel","sm",null,()=>zone.replaceChildren()));c.append(ar);zone.replaceChildren(c);return}
     run(()=>decYes(d,choice),choice)};
   /* what to look at */
-  if(d.k==="prop"){if(!paintGist(d.p.body)){const ps=propParts(d.p.body);const main=ps.find(x=>PP_MAIN.test(x.l))||ps[0];if(main)area.append(el("p","gistplain",cut(main.t,600)))}
+  if(d.k==="lab"){const x=d.x,box=el("div","gist");
+    [["What it is","bulb","var(--good-soft)","var(--good)"],["Who it's for","users","var(--aqua-soft)","var(--aqua)"],["Why it could matter","target","var(--violet-soft)","var(--violet)"],["Cost","wallet","var(--warn-soft)","var(--warn)"]].forEach(([f,ic,bg,fg])=>{const v=plain(x[f]).trim();if(!v)return;
+      const r=el("div","gi");const c=el("div","gic");c.style.background=bg;c.style.color=fg;c.append(icon(ic));const tx=el("div");tx.append(el("small",null,f),el("p",null,cut(v,420)));r.append(c,tx);box.append(r)});
+    if(box.childNodes.length)area.append(box);const lk=safeUrl(x.Link);if(lk){const a=A("See what Vincent built",lk,"sm","arrow");a.style.alignSelf="flex-start";area.append(a)}
+    const nb=el("p","small","Pursue: Mara lines up Vincent's next step. Park: it waits, nothing is built. Comment: Mara passes your note to Vincent.");area.append(nb)}
+  else if(d.k==="prop"){if(!paintGist(d.p.body)){const ps=propParts(d.p.body);const main=ps.find(x=>PP_MAIN.test(x.l))||ps[0];if(main)area.append(el("p","gistplain",cut(main.t,600)))}
     if(d.p.chips.length){const c=el("div","chips");d.p.chips.forEach(t=>c.append(el("span","chip",t)));area.append(c)}paintRec(note)}
   else{
     if(opts.length){const cs=el("div","choices");const rec=recOf(note).toLowerCase();opts.forEach((o,i)=>{const b=el("button","choice");b.type="button";const best=rec&&rec.includes(o.toLowerCase().slice(0,14));if(best)b.classList.add("best");
@@ -1480,13 +1505,13 @@ function drawCard(){
   }
   if(note&&d.k==="wo"){const dd=el("details","more");const sm=el("summary");sm.append(icon("chev","width:15px;height:15px"),document.createTextNode("Full note from "+nick));dd.append(sm,el("p",null,cut(note,1600)));body.append(dd)}
   /* the three buttons */
-  if(!opts.length){const yb=el("button","act yes");yb.type="button";yb.append(icon("up"),document.createTextNode("I like it"));yb.onclick=()=>yes(null);acts.append(yb)}
-  const nb=el("button","act no");nb.type="button";nb.append(icon("down"),document.createTextNode("Not this"));nb.onclick=()=>run(()=>decNo(d));acts.append(nb);
-  const tb=el("button","act tw");tb.type="button";tb.append(icon("pencil"),document.createTextNode("Tweak it"));acts.append(tb);
+  if(!opts.length){const yb=el("button","act yes");yb.type="button";yb.append(icon("up"),document.createTextNode(d.k==="lab"?"Pursue":"I like it"));yb.onclick=()=>yes(null);acts.append(yb)}
+  const nb=el("button","act no");nb.type="button";nb.append(icon("down"),document.createTextNode(d.k==="lab"?"Park":"Not this"));nb.onclick=()=>run(()=>decNo(d));acts.append(nb);
+  const tb=el("button","act tw");tb.type="button";tb.append(icon(d.k==="lab"?"chat":"pencil"),document.createTextNode(d.k==="lab"?"Comment":"Tweak it"));acts.append(tb);
   if(opts.length)acts.classList.add("two");
   body.append(acts);
-  const ta=el("textarea");ta.maxLength=600;ta.placeholder="What should "+nick+" change? Type it, or tap the mic and say it.";ta.setAttribute("aria-label","Your note for "+nick);
-  const row=el("div","row");const mb=micBtn(ta);if(mb){mb.style.height="44px";mb.style.padding="0 16px";row.append(mb)}const sb=el("button","btn btn-main");sb.type="submit";sb.style.flex="1";sb.append(icon("arrow"),document.createTextNode("Send to "+nick));row.append(sb);
+  const ta=el("textarea");ta.maxLength=600;ta.placeholder=d.k==="lab"?"Your note for Vincent. Type it, or tap the mic and say it.":"What should "+nick+" change? Type it, or tap the mic and say it.";ta.setAttribute("aria-label","Your note for "+nick);
+  const row=el("div","row");const mb=micBtn(ta);if(mb){mb.style.height="44px";mb.style.padding="0 16px";row.append(mb)}const sb=el("button","btn btn-main");sb.type="submit";sb.style.flex="1";sb.append(icon("arrow"),document.createTextNode(d.k==="lab"?"Send to Mara":"Send to "+nick));row.append(sb);
   tw.append(ta,row);body.append(tw,zone);
   tb.onclick=()=>{tw.hidden=!tw.hidden;tb.classList.toggle("on",!tw.hidden);if(!tw.hidden)ta.focus()};
   tw.addEventListener("submit",e=>{e.preventDefault();micStop();const t=ta.value.trim();if(!t){ta.focus();return}run(()=>decTweak(d,t),t)});
@@ -1578,6 +1603,7 @@ function renderPins(){
     const n=nNeeds(r.Agent)+(r.Agent==="Manager"&&propsLoaded()?propsWaiting().length:0);
     const fc=el("span","face",nick[0]);fc.style.background=av.c;if(n)fc.append(el("span","badge",String(n)));else if(st==="queued")fc.append(el("span","wait"));
     b.append(fc,el("span","nm",nick));b.setAttribute("aria-label",nick+", "+(ROLE[r.Agent]||r.Agent)+": "+PIN_T[st]+(n?", "+n+" waiting for you":""));b.title=nick+" · "+PIN_T[st];b.onclick=()=>openRoom("@"+r.Agent);f.append(b)});
+  {const n=labReady().length+deskB.length;const b=el("button","pin "+(n?"needs":"free")+(current==="vincent"?" sel":""));b.type="button";b.style.left="88%";b.style.top="47%";const fc=el("span","face","V");fc.style.background=AV.Vincent.c;if(n)fc.append(el("span","badge",String(n)));b.append(fc,el("span","nm","Vincent"));b.setAttribute("aria-label","Vincent's desk"+(n?", "+n+" waiting for you":""));b.title="Vincent · shared desk";b.onclick=()=>openRoom("vincent");f.append(b)}
   if(!pennyHired()){const b=el("button","pin new"+(current==="money"?" sel":""));b.type="button";b.style.left="75%";b.style.top="55%";const fc=el("span","face","P");fc.style.background="#A47EED";b.append(fc,el("span","nm","Penny"));b.setAttribute("aria-label","Penny, money agent: new hire, waiting for your OK");b.onclick=()=>openRoom("money");f.append(b)}
 }
 
@@ -1610,6 +1636,9 @@ function decButtons(body,filter){const ds=decisions().filter(filter);ds.slice(0,
 function belleIdeas(){return wos.filter(w=>w["Requested by"]==="Belle"&&w.Status!=="Dropped"&&/^idea from belle\s*:/i.test(w.Request||"")).slice(0,4)}
 function ownerOf(w){const m=txt(w.Feedback).match(/^\s*owner\s*:\s*([^\n.]+)/im);return m?m[1].trim():""}
 function researchSub(){const r=latestRes();return r?"Remy: "+cut(String(r.Request||"").replace(/^research\s*:\s*/i,""),60):"Next research Thursday"}
+function manilaISO(){return new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
+function vincentSub(){if(!(loaded.vo||loaded.db||loaded.lab))return"Shared desk with Vincent";const t=manilaISO();const late=vOpen.filter(x=>x["date:Due:start"]&&x["date:Due:start"]<t).length;const you=deskB.length+labReady().length;
+  return vOpen.length+" waiting on him"+(late?" ("+late+" late)":"")+" · "+(you?you+" on you":"nothing on you")}
 const ROOMS={
  home(R){const b=roomHead(R,"brief","var(--violet-soft)","var(--violet)","Marketing rooms","Tap a room or a person on the floor",false);
   const nx=el("div","next-box");const tag=el("span","nx");tag.append(icon("arrow","width:13px;height:13px"),document.createTextNode("Next up"));const tr=el("div","row");tr.style.cssText="gap:8px;margin-bottom:6px";tr.append(tag);nx.append(tr);
@@ -1622,7 +1651,8 @@ const ROOMS={
    ["ads","mega","var(--stop-soft)","var(--stop)","Meta ads",loaded.a?(adsW?adsW+" ad"+(adsW>1?"s":"")+" waiting for you":adsRows.length+" ads planned"):"Nova's desk"],
    ["content","pen","var(--good-soft)","var(--good)","Content desks",(()=>{const n=nd.filter(d=>["Copywriter","Figma designer","SEO/AEO specialist","Editor","Marketing manager"].includes(d.agent)).length;const j=wos.filter(w=>withJuno(w)&&!isNoted(w)).length;return(n?n+" need you":"Nothing needs you")+(j?" · "+j+" with Juno":"")})()],
    ["numbers","chart","var(--violet-soft)","var(--violet)","Numbers","This week at a glance"],
-   ["money","wallet","var(--warn-soft)","var(--warn)","Money desk",pennyHired()?"Penny's desk":"Penny waits for your OK"]]
+   ["money","wallet","var(--warn-soft)","var(--warn)","Money desk",pennyHired()?"Penny's desk":"Penny waits for your OK"],
+   ["vincent","users","var(--aqua-soft)","var(--aqua)","Vincent's desk",vincentSub()]]
    .forEach(r=>{const x=el("button","roomrow");x.type="button";const ri=el("div","ri");ri.style.background=r[2];ri.style.color=r[3];ri.append(icon(r[1]));const t=el("div");t.style.minWidth="0";t.append(el("b",null,r[4]),el("span",null,r[5]));x.append(ri,t,icon("chev","color:var(--muted)"));x.onclick=()=>openRoom(r[0]);rl.append(x)});
   b.append(rl);
   const hw=boxEl(null,"How work gets done");const how=el("div","how");how.style.cssText="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))";[["bulb","You tell Mara an idea"],["users","Mara picks one owner"],["arrow","The owner starts right away"]].forEach(([i,t])=>{const d=el("div");const h=el("span","hi");h.append(icon(i));d.append(h,document.createTextNode(t));how.append(d)});
@@ -1702,6 +1732,30 @@ const ROOMS={
   b.append(el("h3",null,"More dashboards"));const ch=el("div","chips");["Social","Email","Website","SEO","Ideas"].forEach(t=>ch.append(el("span","chip",t)));b.append(ch);
   b.append(el("p","small","These Marketing HQ tabs move in here as rooms next. Until then they open in Marketing HQ."),A("Open Marketing HQ",HQ_URL,"wide","chart"))},
 
+ vincent(R){const b=roomHead(R,"users","var(--aqua-soft)","var(--aqua)","Vincent's desk","Shared desk · what he did, what he owes, what he needs from you");
+  const anyLoaded=loaded.vo||loaded.vd||loaded.db||loaded.lab||loaded.dv;
+  if(!anyLoaded){b.append(el("p","skel",[errs.vo,errs.vd,errs.db,errs.lab].some(Boolean)?"Can't read the shared desk right now.":mcp?"Loading…":"Open this page in Claude to see Vincent's desk."));return}
+  const today=manilaISO();
+  /* 1. waiting on you */
+  const yb=boxEl(null);const yh=el("div","row");yh.style.cssText="gap:8px;margin-bottom:6px";yh.append(icon("flag","color:var(--violet)"),el("b",null,"Waiting on you"));yb.append(yh);
+  const nl=decButtons(yb,d=>d.k==="lab");const yl=el("div","list");
+  deskB.forEach(r=>{const go=safeUrl(r["Work Order"])||safeUrl(r.Link)||safeUrl(r.url);const dd=r["date:Due:start"];
+    yl.append(liRow(cut(r.Summary||"(ask)",100),[r.Type,r.From?"from "+r.From:""].filter(Boolean).join(" · "),dd?fmtDate(dd):"",go?()=>window.open(go,"_blank","noopener"):null))});
+  if(!nl&&!deskB.length)yl.append(el("p","small","Nothing from Vincent needs you."));yb.append(yl);
+  if(deskB.length)yb.append(el("p","small","Mara turns each ask into one of your decisions, so you answer it once in the walkthrough."));b.append(yb);
+  /* 2. waiting on Vincent */
+  const vb=boxEl(null);const vh=el("div","row");vh.style.cssText="gap:8px;margin-bottom:6px";vh.append(icon("clock","color:var(--aqua)"),el("b",null,"Waiting on Vincent"));vb.append(vh);const vl=el("div","list");
+  vOpen.slice().sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"))).slice(0,8).forEach(t=>{const dd=t["date:Due:start"];const late=dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
+    const right=late?kindChip("Overdue","k-money"):dd?el("span","small",fmtDate(dd)):null;
+    vl.append(liRow(cut(t.Task||"(task)",100),[t.Status,pushed>1?"pushed "+pushed+"x":"",t["Done when"]?"done when: "+cut(plain(t["Done when"]),70):""].filter(Boolean).join(" · "),right,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null))});
+  deskV.slice(0,5).forEach(r=>{const dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",safeUrl(r.url)?()=>window.open(r.url,"_blank","noopener"):null))});
+  if(!vOpen.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));
+  if(vOpen.length>8)vl.append(el("p","small","+ "+(vOpen.length-8)+" more in Notion"));vb.append(vl);b.append(vb);
+  /* 3. done this week */
+  const db_=boxEl("good");const dh=el("div","row");dh.style.cssText="gap:8px;margin-bottom:6px";dh.append(icon("check","color:var(--good)"),el("b",null,"Done this week"+(vDone.length?" · "+vDone.length:"")));db_.append(dh);const dl=el("div","list");
+  vDone.slice(0,8).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null)));
+  if(!vDone.length)dl.append(el("p","small",loaded.vd?"Nothing marked done yet this week.":"Loading…"));db_.append(dl);b.append(db_);
+  b.append(A("Open the shared desk in Notion",DESK_URL,"wide","arrow"))},
  money(R){const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money desk",pennyHired()?"Penny keeps track of the money":"Penny runs this once you say yes");
   const n=decButtons(b,d=>d.k==="wo"&&/penny|money agent/i.test(d.w.Request||""));
   if(!pennyHired()){const bx=boxEl(null,"What Penny would do");["Log every subscription and charge with its date and cost","Keep income and spending in one place","Flag tools nobody uses, price rises and renewals due in 7 days","Draft next month's budget. She only reads and reports; she never pays or cancels anything."].forEach(t=>{const r=el("div","row");r.style.cssText="gap:8px;align-items:flex-start;margin-top:6px;font-size:14px";r.append(icon("check","color:var(--good);margin-top:2px"),el("span",null,t));bx.append(r)});b.append(bx);
@@ -1788,6 +1842,7 @@ renderAll();setInterval(renderAll,60000);
   watch(V_ADS,"a",r=>{adsRows=r.slice().sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99))},300000);
   watch(V_RUNS,"l",r=>{runs=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_IDEAS,"i",r=>{ideas=r},120000);watch(V_DECS,"d",r=>{decs=r},300000);watch(V_HUDN,"h",r=>{hudn=r},300000);
+  watch(V_VOPEN,"vo",r=>{vOpen=r},300000);watch(V_VDONE,"vd",r=>{vDone=r},300000);watch(V_DESKV,"dv",r=>{deskV=r},300000);watch(V_DESKB,"db",r=>{deskB=r},120000);watch(V_LAB,"lab",r=>{lab=r},120000);
   watch(V_LESSONS,"s",r=>{lessons=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))},300000);
 })();
 
