@@ -19,7 +19,7 @@ Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, b
 AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
 
 ## Team changes, Dec 2
-- Meta ads live in the Notion database "📣 Meta Ads Tests" and show on the Ads tab of Viable Marketing HQ (added Dec 3). Test 1 plan: ₱5,000, two rounds of three ads.
+- Meta ads live in the Notion database "📣 Meta Ads Tests" and show on the Ads tab of Viable Marketing HQ (added Dec 3). Test 1 plan: up to ₱10,000, two rounds of single-image ads, time-first message.
 - Nova (meta-ads) joined, ON CALL only: a job on Nova's desk starts her right away. She proposes Meta ad concepts (Juno checks them), sets approved ones up switched OFF, and reports results. Belle turns ads on herself in Ads Manager; Nova never spends money.
 - Otto works once a week (Tue 2:47 PM) plus on call: Belle drops Vincent's lead CSV on Otto's desk on the office screen and the "Otto on call" task works the list in batches of 25.
 - Friday 4:13 PM: the Friday wrap (run as Mara) emails Vincent one reminder with his open items and Sage's "Open for Vincent" list.
