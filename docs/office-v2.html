@@ -741,9 +741,9 @@ const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
-const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee"};
+const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
 const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
 async function fireOnCall(a){await mcp.callTool(CCR,"fire_trigger",{trigger_id:ONCALL_ONLY[a]})}
 /* Edie's finished reels (Belle, Dec 2): Output = the video, Feedback line "Planner row: <link>".
@@ -793,7 +793,7 @@ async function kickOnCall(a){if(onCallOnly(a)){try{await fireOnCall(a);return tr
   if(!shiftCallable(a))return false;const r=rosterName(a);let last=kicked[r]||0;try{last=Math.max(last,+(localStorage.getItem("kick:"+r)||0))}catch(e){}
   if(Date.now()-last<12e4)return true;
   try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:SHIFTS[r]});kicked[r]=Date.now();try{localStorage.setItem("kick:"+r,String(kicked[r]))}catch(e){}return true}catch(e){return false}}
-const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova"};
+const NICK={Manager:"Mara","Marketing manager":"Juno",Inbox:"Ivy",Sales:"Rico",Copywriter:"Cleo",Researcher:"Remy",Outreach:"Otto","Figma designer":"Fig","SEO/AEO specialist":"Sage","Ad script writer":"Ace",Editor:"Edie","Meta ads":"Nova",Legal:"Lex"};
 /* static skeleton so the floor renders before Notion answers */
 const BASE=[
  {Agent:"Manager",Owns:"Daily updates, reminders, systems review",Status:"Live",Order:1},
@@ -806,7 +806,8 @@ const BASE=[
  {Agent:"Figma designer",Owns:"Posts, carousels, email images",Status:"Live",Order:6},
  {Agent:"SEO/AEO specialist",Owns:"Rankings, AI answers, weekly to-do",Status:"Live",Order:7},
  {Agent:"Editor",Owns:"Checks every draft before you see it",Status:"Live",Order:8},
- {Agent:"Meta ads",Owns:"Meta ad concepts, paused set-ups, results, less waste",Status:"Live",Order:7.5}
+ {Agent:"Meta ads",Owns:"Meta ad concepts, paused set-ups, results, less waste",Status:"Live",Order:7.5},
+ {Agent:"Legal",Owns:"Checks Terms, Privacy, offers, proposals and contracts. Suggests safer wording, never sends",Status:"Live",Order:8.5}
 ];
 const woName=a=>a==="SEO/AEO specialist"?"SEO/AEO":a;
 /* Mara on call (Belle, Dec 2): her own jobs, notes, comments and approvals start one small run right away */
@@ -963,7 +964,7 @@ const SCHED={Manager:[{days:[1,2,3,4,5],h:12,m:17}],"Marketing manager":[{days:[
  Researcher:[{days:[4],h:13,m:19}],Outreach:[{days:[2],h:14,m:47}],"Figma designer":[{days:[3,5],h:14,m:23}],"SEO/AEO specialist":[{days:[1,5],h:15,m:17}],
  Editor:[{days:[2,4],h:15,m:7}]};
 const SCHED_X=[{who:"Manager",days:[5],h:16,m:13,label:"Friday wrap + Vincent"}];
-const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56","Meta ads":"#1877f2"};
+const COLOR={Manager:"#0f7b6c","Marketing manager":"#7a3fb0",Inbox:"#2f7fbf",Sales:"#8a6a0b",Copywriter:"#c2471f",Researcher:"#3b5fc0",Outreach:"#2f7a42","Figma designer":"#6a45c0","SEO/AEO specialist":"#1f6f80","Ad script writer":"#b3346f",Editor:"#4a5a56","Meta ads":"#1877f2",Legal:"#3f4a8a"};
 function manilaNow(){const n=new Date(Date.now()+8*36e5);return{dow:n.getUTCDay(),mins:n.getUTCHours()*60+n.getUTCMinutes(),date:n}}
 function nextShift(agent){const ss=SCHED[agent];if(!ss)return null;const {dow,mins}=manilaNow();let best=null;
   ss.forEach(s=>{const at=s.h*60+s.m;for(let k=0;k<8;k++){const d=(dow+k)%7;if(s.days.includes(d)&&(k>0||at>mins)){const diff=k*1440+at-mins;if(best==null||diff<best)best=diff;break}}});return best}
@@ -1607,8 +1608,8 @@ function A(label,href,cls,ic){const a=el("a","btn "+(cls||"btn-ghost"));if(ic)a.
 function kindChip(t,cls){return el("span","kind "+(cls||"k-approve"),t)}
 
 /* the team on the floor: colour and seat (% of the floor picture) */
-const AV={Manager:{c:"#7A3FC9",x:20,y:30},"Marketing manager":{c:"#B5568E",x:41,y:38},Copywriter:{c:"#D9773B",x:49,y:44},"Figma designer":{c:"#3E9E8F",x:36,y:47},Researcher:{c:"#4C8BF5",x:19,y:49},Outreach:{c:"#2BA9BA",x:62,y:33},Sales:{c:"#5B6BD6",x:71,y:39},"Meta ads":{c:"#E0567A",x:48,y:61},Editor:{c:"#8C6BD8",x:56,y:67},"SEO/AEO specialist":{c:"#4E9F5D",x:42,y:67},Inbox:{c:"#C9832E",x:31,y:76}};
-const ROLE={Manager:"Manager","Marketing manager":"Marketing manager",Inbox:"Inbox",Sales:"Sales",Copywriter:"Copywriter",Researcher:"Researcher",Outreach:"Outreach","Figma designer":"Designer","SEO/AEO specialist":"SEO and AI search",Editor:"Editor","Meta ads":"Meta ads"};
+const AV={Manager:{c:"#7A3FC9",x:20,y:30},"Marketing manager":{c:"#B5568E",x:41,y:38},Copywriter:{c:"#D9773B",x:49,y:44},"Figma designer":{c:"#3E9E8F",x:36,y:47},Researcher:{c:"#4C8BF5",x:19,y:49},Outreach:{c:"#2BA9BA",x:62,y:33},Sales:{c:"#5B6BD6",x:71,y:39},"Meta ads":{c:"#E0567A",x:48,y:61},Editor:{c:"#8C6BD8",x:56,y:67},"SEO/AEO specialist":{c:"#4E9F5D",x:42,y:67},Inbox:{c:"#C9832E",x:31,y:76},Legal:{c:"#3F4A8A",x:66,y:77}};
+const ROLE={Manager:"Manager","Marketing manager":"Marketing manager",Inbox:"Inbox",Sales:"Sales",Copywriter:"Copywriter",Researcher:"Researcher",Outreach:"Outreach","Figma designer":"Designer","SEO/AEO specialist":"SEO and AI search",Editor:"Editor","Meta ads":"Meta ads",Legal:"Legal reviewer"};
 const ZONES=[{id:"research",l:"Research room",x:17,y:58,ic:"book",bg:"var(--aqua-soft)",fg:"var(--aqua)"},{id:"outreach",l:"Outreach & sales",x:82,y:30,ic:"mail",bg:"var(--violet-soft)",fg:"var(--violet)"},{id:"content",l:"Content desks",x:58,y:52,ic:"pen",bg:"var(--good-soft)",fg:"var(--good)"},{id:"ads",l:"Meta ads",x:50,y:74,ic:"mega",bg:"var(--stop-soft)",fg:"var(--stop)"},{id:"money",l:"Money desk",x:76,y:65,ic:"wallet",bg:"var(--warn-soft)",fg:"var(--warn)"}];
 const colorOf=a=>(AV[agentOfWO(a)]||{}).c||COLOR[agentOfWO(a)]||"#7A3FC9";
 function face(agent,size){const ag=agentOfWO(agent);const n=String(NICK[ag]||ag||"?");const s=el("span","ava",n[0]);s.style.background=colorOf(ag);if(size){s.style.width=s.style.height=size+"px";s.style.fontSize=Math.round(size*.42)+"px"}s.setAttribute("aria-hidden","true");return s}

@@ -19,7 +19,10 @@ Edit its file here and commit. The next shift picks it up. No need to touch the 
 
 ## Team
 Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, builds leads), Sammy (Apollo manual emails).
-AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2), Penny money (Money keeper, weekly Mon 11:13 AM from Dec 7 plus on call; read-only, never pays or cancels). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
+AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2), Penny money (Money keeper, weekly Mon 11:13 AM from Dec 7 plus on call; read-only, never pays or cancels), Lex legal (Legal reviewer, on call only, from Dec 5; reviews and suggests, never edits, sends or signs). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
+
+## Team changes, Dec 5
+- Lex (legal) joined, ON CALL only: reviews Terms, Privacy, offers and price wording, proposals, contracts and health or results claims, and suggests safer wording. Those items get an automatic "Legal check:" Work Order before they reach Belle. Lex never edits the item, publishes, sends, signs or emails anyone. Rules: docs/office-rules.md "Legal check (Dec 5)".
 
 ## Team changes, Dec 3
 - Penny (money) joined: read-only Money keeper. Logs tools and subscriptions from receipts, flags renewals, price rises and unused tools, drafts next month's budget. Weekly Monday 11:13 AM from Dec 7, on call before that for Belle's own jobs. Never pays, cancels, signs up or changes billing.
