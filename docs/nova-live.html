@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm prompter beside a live call, readable at a glance
+   IDEA the cue card a host keeps under the desk: the newest answer big, the rest stacked
+   PICTURE the live answer card, large, with what to say, what to ask back and what to avoid
+   COLOUR the office's night violet and aqua (its own design system), light twin by day
+   TYPE Manrope throughout, as on the office screen
+   LAYOUT laptop: answers left (wide), transcript right; phone: title, answers, transcript */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0A0A13);--panel:light-dark(#f4f1fc,#14142B);--line:light-dark(#ddd6f2,#2A2A4A);
+--ink:light-dark(#14142B,#F3F2FA);--muted:light-dark(#5b5878,#8F8DAD);
+--violet:light-dark(#5b2fc9,#B994F5);--vsoft:light-dark(#ece4ff,#2A2050);
+--aqua:light-dark(#0b6f7d,#6FD6E4);--asoft:light-dark(#dff5f8,#12323A);
+--warn:light-dark(#8a5300,#E8B45A);--wsoft:light-dark(#fff3dc,#33270F);
+--stop:light-dark(#b0202d,#F08A93);--ssoft:light-dark(#ffe6e8,#3A1A20);--good:light-dark(#127a4c,#5DD39E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(16px,2.4vw,28px) max(4vw,16px)}
+header{border-bottom:1px solid var(--line);display:grid;gap:14px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 span{color:var(--violet)}
+.sub{margin:4px 0 0;color:var(--muted)}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--violet)}
+.btn.main{background:var(--violet);color:var(--bg);border-color:var(--violet)}
+.btn.main.on{background:var(--stop);border-color:var(--stop)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block;margin-right:6px}
+.dot.on{background:var(--stop);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+.state{color:var(--muted);font-size:14px}
+.tip{margin:0;font-size:14px;color:var(--muted)}
+.tip b{color:var(--ink)}
+.note{border-radius:10px;padding:10px 14px;background:var(--wsoft);color:var(--ink);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;align-content:start;gap:12px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--panel);display:grid;gap:8px}
+.card .q{font-weight:700;color:var(--muted);font-size:14px}
+.card .say{font-size:17px;line-height:1.45}
+.card.now{border-color:var(--violet);background:var(--vsoft);padding:clamp(16px,2.4vw,26px)}
+.card.now .say{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:15px}
+.row b{font-size:13px;color:var(--muted);padding-top:2px}
+.row.ask span{color:var(--aqua);font-weight:600}
+.row.care span{color:var(--warn)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.meta button{background:none;border:0;color:var(--violet);font-weight:700;cursor:pointer;padding:4px 0;min-height:32px}
+.thinking{font-size:14px;color:var(--muted);min-height:20px}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:22px}
+#lines{max-height:min(62vh,640px);overflow-y:auto;display:grid;gap:2px;padding-right:4px}
+.ln{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;border:0;background:none;text-align:left;font-size:15px}
+.ln:hover{background:var(--panel)}
+.ln time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;padding-top:2px}
+.partial{color:var(--muted);font-style:italic;padding:4px 6px 0 calc(3.2em + 14px);min-height:24px}
+.askf{display:flex;gap:8px}
+.askf input{flex:1}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+#wrap{border-top:1px solid var(--line);display:grid;gap:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;list-style:none;margin:0;padding:0}
+.steps li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);flex:none}
+.steps li.doing::before{border-color:var(--violet);background:var(--vsoft)}
+.steps li.done::before{border-color:var(--good);background:var(--good)}
+.steps li.fail::before{border-color:var(--stop);background:var(--stop)}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.out{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.box p{margin:0 0 8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 "Manrope",sans-serif;margin:0;max-height:420px;overflow:auto}
+a{color:var(--violet);font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="head">
+    <div><h1>Nova <span>Live</span></h1><p class="sub">Answers while you talk. After the call Mia cleans it up, files it in Notion and does the follow-up.</p></div>
+    <div class="bar">
+      <span class="clock" id="clock"><span class="dot" id="dot"></span>00:00</span>
+      <button class="btn main" id="listen" type="button">Start listening</button>
+      <button class="btn" id="end" type="button">End call and save</button>
+    </div>
+  </div>
+  <div class="setup">
+    <label>Client<select id="client"><option value="">Loading clients…</option></select></label>
+    <label id="nameBox" hidden>New client or practice<input id="newName" autocomplete="off" placeholder="e.g. Brightside Hearing"></label>
+    <label id="nicheBox" hidden>Niche<select id="newNiche"><option>Audiology</option><option>Eye care</option><option>ENT</option><option>Physical therapy</option><option>Pelvic health</option><option>Mental health</option><option>Dental</option><option>Other</option></select></label>
+    <label>Call type<select id="ctype"><option>Sales or discovery</option><option>Strategy session</option><option>Reporting</option><option>Check-in</option><option>Onboarding</option><option>Other</option></select></label>
+    <label>Your goal for this call<input id="goal" autocomplete="off" placeholder="e.g. find their budget and book a strategy session"></label>
+  </div>
+  <p class="tip"><b>Before you start:</b> ask "Mind if I run a live transcript so I don't miss anything?" Keep your speakers on (no headphones for now) and keep this window open beside the call, not in a hidden tab.</p>
+  <p class="note" id="banner" hidden></p>
+</header>
+
+<main class="band">
+  <section class="col" aria-labelledby="h-ans">
+    <h2 id="h-ans">Nova's answers</h2>
+    <div class="thinking" id="thinking"></div>
+    <div id="cards" class="col"></div>
+    <form class="askf" id="askForm"><input id="ask" autocomplete="off" placeholder="Type a question to get an answer now"><button class="btn" type="submit">Answer</button></form>
+  </section>
+  <section class="col" aria-labelledby="h-tr">
+    <h2 id="h-tr">Live transcript</h2>
+    <div id="lines" aria-live="polite"></div>
+    <div class="partial" id="partial"></div>
+    <details id="pasteBox"><summary>Type or paste text instead</summary>
+      <p class="tip">Live listening works in Chrome or the Claude desktop app. Anywhere else, paste captions or notes here.</p>
+      <textarea id="paste" placeholder="One line per sentence"></textarea>
+      <div class="bar"><button class="btn" id="addPaste" type="button">Add to transcript</button></div>
+    </details>
+  </section>
+</main>
+
+<section class="band" id="wrap" hidden aria-labelledby="h-wrap">
+  <h2 id="h-wrap">After the call</h2>
+  <ol class="steps" id="steps">
+    <li data-k="clean">Clean up the transcript</li>
+    <li data-k="note">Write the meeting note</li>
+    <li data-k="save">Save to Notion</li>
+    <li data-k="mia">Start Mia</li>
+  </ol>
+  <p class="note" id="wrapMsg" hidden></p>
+  <div class="bar"><button class="btn main" id="retry" type="button" hidden>Try again</button><button class="btn" id="saveL" type="button" disabled>Save a copy to laptop</button><button class="btn" id="copyN" type="button" disabled>Copy note</button><button class="btn" id="newCall" type="button">New call</button></div>
+  <div class="links" id="links"></div>
+  <div class="out">
+    <div class="box"><h2>Meeting note</h2><pre id="noteOut">The note appears here.</pre></div>
+    <div class="box"><h2>Cleaned transcript</h2><pre id="cleanOut">The cleaned transcript appears here.</pre></div>
+  </div>
+</section>
+
+<footer class="band">Nova Live writes to Notion: Nova client files and Nova call notes (04 Delivery &amp; Ops). It keeps the transcript, not the audio. Guide: docs/nova-live.md.</footer>
+
+<script>
+{
+const NOTION="Notion", CCR="Claude Code Remote";
+const CLIENTS_DS="42d39dee-8f06-8130-b638-000bad295432", CALLS_DS="42d39dee-8f06-81e3-add0-000b9c1485f6", WO_DS="42939dee-8f06-819d-87b7-000b2acd6b77";
+const CLIENTS_VIEW="https://www.notion.so/42d39dee8f06812ebefac33c1222659e?v=42d39dee8f0681438d17000c4231a98f";
+const CALLS_VIEW="https://www.notion.so/42d39dee8f0681938f4ceb9605adcdac?v=42d39dee8f0681a39dfd000cef37f6d7";
+const MIA_TRIGGER="trig_01DFkRmF1AtTecwv4bo9AkXu";
+const STAGES=["Discovery call","Prospect","Proposal","Onboarding","Active client","Not a fit"];
+const NICHES=["Eye care","Audiology","ENT","Physical therapy","Pelvic health","Mental health","Dental","Other"];
+const TYPES=["Sales or discovery","Strategy session","Reporting","Check-in","Onboarding","Other"];
+const KEY="novalive.v1";
+const $=id=>document.getElementById(id);
+
+const CONTEXT=`Viable Works: a small web, marketing and AI-setup studio run from the Philippines by Belle and Vincent for US healthcare practices (eye care, audiology, ENT, physical therapy, pelvic health, mental health and more). Services: websites, the Online Front Desk (AI replies and booking), AI workflows, and social media plus Meta (Facebook and Instagram) ads run for clients by Mia, who works under Nova.
+How we run Meta ads: start small and learn before scaling; a learning budget with a total cap and a set number of days; one deciding number (for example cost per booked appointment); a kill rule. Advantage+ placements unless the creative needs one placement. Highest volume bidding until there is steady data (about 50 results a week), then a cost per result goal; bid cap or ROAS goal only with steady data and tracking. Local radius audiences, broad with Advantage+ audience, retargeting once the pixel has data. 3 to 5 ads per ad set, test one thing at a time. Lead forms or click-to-call for local practices.
+Rules for what Belle says: never promise results, leads, patients or ROI; never quote a price, discount or timeline (say she will confirm it in the proposal); never claim HIPAA compliance; Meta health ad rules (no "Do you suffer from..." wording, no before and after, no guaranteed outcomes); no patient data in ads. If unsure, Belle says she will check and follow up.`;
+const WORDS="Meta, Facebook, Instagram, Reels, Ads Manager, Business Manager, Meta pixel, Conversions API (CAPI), lead form, Advantage+, lookalike, retargeting, CPM, CPC, CTR, CPL (cost per lead), cost per result, ROAS, frequency, learning phase, bid cap, Viable Works, Online Front Desk, audiology, audiologist, hearing aids, tinnitus, optometry, optometrist, ENT, pelvic floor, pelvic health, physical therapy, Belle, Vincent, Mia, Nova";
+const LIVE_HELP={
+"Sales or discovery":"Answer the client's questions and objections so Belle sounds expert and honest, and suggest qualifying questions (goal, budget, what they tried, timing, who decides).",
+"Strategy session":"When the client states a goal or asks what to do, recommend the strategy: objective, campaign structure, audience, placements, bid strategy, budget and a learning test with a kill rule, plus creative angles. Be specific and practical for a small budget.",
+"Reporting":"Help Belle explain results in plain words: what worked, what to keep, fix or kill, and the next cheapest test. Never invent numbers.",
+"Check-in":"Spot what is still missing or blocked and suggest the next step and who owns it.",
+"Onboarding":"Make sure nothing is missed: Business Manager and ad account access, Page and Instagram, pixel and lead form, brand assets, offer, who approves. Suggest the next missing item to ask for.",
+"Other":"Answer questions and suggest the most useful next thing to say or ask."};
+
+const SAMPLE={sample:true,clientKey:"",newName:"Brightside Hearing (sample)",niche:"Audiology",ctype:"Strategy session",goal:"Agree the first ad test",startedAt:Date.now()-754000,
+lines:[{t:512,x:"So we did boost a few posts last year but honestly it didn't bring anyone in."},{t:538,x:"We're a two audiologist clinic, mostly hearing aid fittings, some tinnitus."},{t:571,x:"What would you actually run first if we gave you like 600 a month?"},{t:602,x:"And do we need to do anything with the pixel thing on our website?"}],
+cards:[{q:"Do we need to do anything with the Meta pixel on our website?",say:"Yes, it's the first step. The pixel tells Meta who booked, so the ads learn to find more people like them. We set it up with your web person before anything goes live.",ask:"Who looks after your website today?",care:"Don't promise a number of bookings from it.",t:602},
+{q:"What would you run first with about $600 a month?",say:"One lead campaign for hearing aid consultations within 10 to 15 miles, Advantage+ placements, highest-volume bidding. Two weeks of learning with a firm cap, then we keep what books and cut the rest.",ask:"What does one new hearing aid patient bring in for you, roughly?",care:"Confirm budget and pricing in the proposal, not on the call.",t:571}]};
+
+let S=load()||structuredClone(SAMPLE);
+let clients=[], calls=[], dict=null, sample=null, mcp=null, downloads=null;
+let listening=false, inFlight=false, lastAskedLen=0, askTimer=null, backoffUntil=0, sampleOff=false, wrapBusy=false;
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return v&&Array.isArray(v.lines)?v:null}catch(e){return null}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,"0");
+const mmss=s=>pad(Math.floor(s/60))+":"+pad(Math.floor(s%60));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const idOf=u=>{const m=String(u||"").replace(/-/g,"").match(/[0-9a-f]{32}/i);return m?m[0].toLowerCase():""};
+const clip=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s};
+const safeMd=s=>String(s||"").replace(/[<>]/g,m=>m==="<"?"(":")");
+const elapsed=()=>S.startedAt?((S.endedAt||Date.now())-S.startedAt)/1000:0;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function banner(msg){const b=$("banner");b.hidden=!msg;b.textContent=msg||""}
+
+/* ---------- client picker ---------- */
+function currentClient(){return clients.find(c=>c.key===S.clientKey)||null}
+function clientName(){const c=currentClient();return c?c.name:(S.newName||"").trim()}
+function renderClients(){
+  const sel=$("client");sel.textContent="";
+  sel.append(new Option("Choose a client…",""));
+  for(const c of clients)sel.append(new Option(c.name+(c.stage?" · "+c.stage:""),c.key));
+  sel.append(new Option("+ New client","__new"));
+  sel.value=S.clientKey&&currentClient()?S.clientKey:(S.newName?"__new":"");
+  const isNew=sel.value==="__new";$("nameBox").hidden=!isNew;$("nicheBox").hidden=!isNew;
+  $("newName").value=S.newName||"";$("newNiche").value=NICHES.includes(S.niche)?S.niche:"Audiology";
+  $("ctype").value=TYPES.includes(S.ctype)?S.ctype:TYPES[0];$("goal").value=S.goal||"";
+}
+function rowsOf(p){if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){return[]}}return(p&&p.results)||[]}
+function rel(v){if(Array.isArray(v))return v;if(typeof v==="string"){try{const a=JSON.parse(v);return Array.isArray(a)?a:[v]}catch(e){return v?[v]:[]}}return[]}
+async function loadNotion(){
+  if(!mcp){clients=[];renderClients();return}
+  try{
+    const r=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:CLIENTS_VIEW,page_size:100}});
+    clients=rowsOf(r.payload).map(x=>({key:idOf(x.url),url:x.url,name:x.Client||"Untitled",niche:x.Niche||"",stage:x.Stage||"",know:x["What we know"]||"",next:x["Next step"]||"",contact:x.Contact||""})).sort((a,b)=>a.name.localeCompare(b.name));
+    renderClients();
+    const c=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:CALLS_VIEW,page_size:100}});
+    calls=rowsOf(c.payload).map(x=>({client:rel(x["Client file"]).map(idOf),date:x["date:Date:start"]||"",type:x["Call type"]||"",summary:x.Summary||"",next:x["Next steps"]||""})).sort((a,b)=>b.date.localeCompare(a.date));
+  }catch(e){renderClients();banner(notionMsg(e,"Couldn't load client files from Notion"))}
+}
+function notionMsg(e,lead){const c=e&&e.code;
+  if(c==="needs_reauth")return lead+": reconnect Notion in claude.ai Settings, Connectors.";
+  if(c==="server_not_connected")return lead+": add the Notion connector in claude.ai Settings, Connectors.";
+  if(c==="not_in_manifest"||c==="approval_required")return lead+": allow Notion for this page when Claude asks.";
+  return lead+(e&&e.message?": "+clip(e.message,160):".")}
+function clientBrief(){
+  const c=currentClient();const k=c?c.key:"";
+  const past=k?calls.filter(x=>x.client.includes(k)).slice(0,3):[];
+  return [`Client: ${clientName()||"not named yet"}`,`Niche: ${c?c.niche:S.niche||"unknown"}`,`Stage: ${c?c.stage:"Discovery call (new)"}`,
+    c&&c.know?`What we know: ${c.know}`:"What we know: nothing yet, this is the first call.",c&&c.next?`Agreed next step: ${c.next}`:"",
+    past.length?"Recent calls:\n"+past.map(p=>`- ${p.date} ${p.type}: ${p.summary} Next: ${p.next}`).join("\n"):"",
+    S.goal?`Belle's goal for this call: ${S.goal}`:""].filter(Boolean).join("\n")}
+
+/* ---------- transcript and cards ---------- */
+function renderLines(){
+  const box=$("lines");box.textContent="";
+  if(!S.lines.length){box.append(el("p","empty","Press Start listening when the call begins. Click any line to get an answer about it."));return}
+  for(const l of S.lines){const b=el("button","ln");b.type="button";b.append(el("time",null,mmss(l.t)),el("span",null,l.x));b.title="Answer this line";b.onclick=()=>ask(l.x);box.append(b)}
+  box.scrollTop=box.scrollHeight;
+}
+function cardEl(c,now){
+  const d=el("article","card"+(now?" now":""));
+  if(c.q)d.append(el("div","q",c.q));
+  d.append(el("div","say",c.say||"…"));
+  if(c.ask){const r=el("div","row ask");r.append(el("b",null,"Ask back"),el("span",null,c.ask));d.append(r)}
+  if(c.care&&c.care!=="-"){const r=el("div","row care");r.append(el("b",null,"Careful"),el("span",null,c.care));d.append(r)}
+  const m=el("div","meta");m.append(el("span",null,c.t!=null?"at "+mmss(c.t):""));
+  const cp=el("button",null,"Copy");cp.type="button";cp.onclick=()=>{navigator.clipboard.writeText([c.say,c.ask?"Ask: "+c.ask:""].filter(Boolean).join("\n")).then(()=>{cp.textContent="Copied"},()=>{cp.textContent="Copy blocked"})};
+  m.append(cp);d.append(m);return d}
+function renderCards(live){
+  const box=$("cards");box.textContent="";
+  const all=live?[live,...S.cards]:S.cards;
+  if(!all.length){box.append(el("p","empty","Answers appear here on their own when the client asks something. Big card = say this now."));return}
+  all.slice(0,12).forEach((c,i)=>box.append(cardEl(c,i===0)));
+}
+function render(){
+  renderLines();renderCards();renderClients();
+  banner(S.sample?"This is a sample call so you can see how it looks. Pick a client, then press Start listening to begin a real one.":"");
+  $("end").disabled=!S.lines.length;
+  if(S.result)showWrap();
+}
+function tick(){const t=elapsed();$("clock").lastChild.textContent=mmss(t);$("dot").className="dot"+(listening?" on":"")}
+setInterval(tick,1000);
+
+function addLine(x){
+  x=String(x||"").trim();if(!x)return;
+  if(S.sample)startFresh();
+  if(!S.startedAt)S.startedAt=Date.now();
+  S.lines.push({t:Math.round(elapsed()),x});persist();renderLines();$("end").disabled=false;banner("");
+  clearTimeout(askTimer);askTimer=setTimeout(()=>autoAsk(),/\?\s*$/.test(x)||/\b(how|what|why|can|could|should|do|does|is|are|will|would)\b/i.test(x.split(" ").slice(0,3).join(" "))?900:4500);
+}
+function startFresh(){
+  const keep={clientKey:S.clientKey,newName:S.newName===SAMPLE.newName?"":S.newName,niche:S.niche,ctype:S.ctype,goal:S.goal===SAMPLE.goal?"":S.goal};
+  S={sample:false,...keep,startedAt:Date.now(),lines:[],cards:[],result:null};lastAskedLen=0;persist();banner("");renderCards();renderLines();renderClients();
+}
+function transcriptText(lines){return lines.map(l=>`[${mmss(l.t)}] ${l.x}`).join("\n")}
+function parseCard(t){const c={};let k=null;
+  for(const raw of String(t).split("\n")){const m=raw.match(/^\s*(Q|SAY|ASK|CAREFUL)\s*:\s*(.*)$/i);
+    if(m){k={q:"q",say:"say",ask:"ask",careful:"care"}[m[1].toLowerCase()];c[k]=m[2].trim()}else if(k&&raw.trim())c[k]+=" "+raw.trim()}
+  return c}
+async function autoAsk(){
+  if(S.sample||!sample||sampleOff||inFlight||Date.now()<backoffUntil)return;
+  const txt=transcriptText(S.lines);if(txt.length-lastAskedLen<25)return;
+  await answer(null);
+}
+function ask(q){if(sample&&!sampleOff)answer(q);else banner("Answers need Claude: open this page in claude.ai and allow it when asked.")}
+async function answer(forced){
+  if(inFlight&&!forced)return;inFlight=true;
+  const txtAll=transcriptText(S.lines);lastAskedLen=txtAll.length;
+  const recent=transcriptText(S.lines.slice(-40));
+  const done=S.cards.slice(0,10).map(c=>"- "+c.q).join("\n")||"none";
+  const prompt=`You are Nova Live, whispering answers to Belle of Viable Works during a live ${S.ctype} call with a client. The client cannot see you.
+${CONTEXT}
+
+CLIENT FILE
+${clientBrief()}
+
+YOUR JOB ON THIS CALL: ${LIVE_HELP[S.ctype]||LIVE_HELP.Other}
+
+THE TRANSCRIPT comes from one laptop microphone: no speaker names, and words are often misheard. Read for meaning from the context, not word by word. Likely words: ${WORDS}, plus the client's name and services. If something important is too garbled to understand, say so in CAREFUL instead of guessing.
+
+ALREADY ANSWERED (do not repeat):
+${done}
+
+TRANSCRIPT, newest at the bottom:
+${recent}
+
+${forced?`Belle wants an answer to this now: "${forced}"`:`Look at the newest lines. If the client just asked a question, raised an objection, or said something Belle should respond to with a recommendation, and it is not already answered, write a card. Otherwise reply with exactly: NONE`}
+
+A card is exactly four lines:
+Q: the client's point or question, short, in plain words
+SAY: what Belle can say, 1 to 3 short spoken sentences, confident, warm and specific
+ASK: one follow-up question for Belle to ask back
+CAREFUL: one short caution, or - if none`;
+  const live={q:forced||"",say:"",ask:"",care:"",t:Math.round(elapsed())};
+  $("thinking").textContent="Nova is thinking…";
+  try{
+    const r=await sample(prompt,{modelTier:"quick",cache:false,onText:({text})=>{if(/^\s*Q\s*:/i.test(text)){Object.assign(live,parseCard(text));renderCards(live)}}});
+    const out=String(r.text||"").trim();
+    if(out&&!/^NONE\b/i.test(out)){const c={...live,...parseCard(out)};if(c.say&&!S.cards.some(x=>x.q&&c.q&&x.q.toLowerCase()===c.q.toLowerCase())){S.cards.unshift(c);persist()}}
+  }catch(e){
+    if(e&&e.code==="not_granted"){sampleOff=true;banner("Live answers are off: Claude was not allowed for this page. The transcript still works.")}
+    else if(e&&e.code==="rate_limited"){backoffUntil=Date.now()+20000}
+  }finally{inFlight=false;$("thinking").textContent="";renderCards()}
+}
+
+/* ---------- listening ---------- */
+function setListenBtn(){const b=$("listen");b.textContent=listening?"Pause listening":(S.lines.length&&!S.sample?"Resume listening":"Start listening");b.classList.toggle("on",listening)}
+$("listen").onclick=()=>{
+  if(!dict){$("pasteBox").open=true;banner("Live listening needs Chrome or the Claude desktop app. You can type or paste below.");return}
+  if(listening){dict.stop().catch(()=>{});return}
+  const p=dict.start();
+  if(S.sample)startFresh();
+  p.catch(e=>{const c=e&&e.code||e&&e.message;listening=false;setListenBtn();
+    banner(c==="not_granted"?"The microphone was not allowed, so live listening is off. You can still type or paste.":"Listening didn't start. Click Start listening again.")});
+};
+function wireDictation(d){
+  dict=d;
+  d.onPartial(({text})=>{$("partial").textContent=text||""});
+  d.onFinal(({text})=>{$("partial").textContent="";addLine(text)});
+  d.onState(({state,reason})=>{listening=state==="listening";
+    if(listening&&!S.startedAt){S.startedAt=Date.now();persist()}
+    if(!listening&&reason==="hidden")banner("Listening paused because this page was hidden. Keep it open beside the call and press Resume listening.");
+    setListenBtn();tick()});
+}
+
+$("askForm").onsubmit=e=>{e.preventDefault();const q=$("ask").value.trim();if(!q)return;$("ask").value="";if(S.sample)addLine(q);ask(q)};
+$("addPaste").onclick=()=>{const v=$("paste").value;$("paste").value="";v.split(/\n+/).forEach(addLine)};
+$("client").onchange=e=>{const v=e.target.value;S.clientKey=v==="__new"?"":v;if(v!=="__new")S.newName="";persist();renderClients()};
+$("newName").oninput=e=>{S.newName=e.target.value;persist()};
+$("newNiche").onchange=e=>{S.niche=e.target.value;persist()};
+$("ctype").onchange=e=>{S.ctype=e.target.value;persist()};
+$("goal").oninput=e=>{S.goal=e.target.value;persist()};
+
+/* ---------- after the call ---------- */
+function step(k,st){const li=document.querySelector(`#steps li[data-k="${k}"]`);if(li)li.className=st||""}
+function wrapMsg(m){$("wrapMsg").hidden=!m;$("wrapMsg").textContent=m||""}
+function showWrap(){
+  $("wrap").hidden=false;const R=S.result||{};
+  ["clean","note","save","mia"].forEach(k=>step(k,R[k]?"done":""));
+  $("cleanOut").textContent=R.clean||"The cleaned transcript appears here.";
+  $("noteOut").textContent=R.note?R.note.note_md:"The note appears here.";
+  $("saveL").disabled=!R.note;$("copyN").disabled=!R.note;$("retry").hidden=!!R.mia||wrapBusy;
+  const L=$("links");L.textContent="";
+  [["Call note",R.callUrl],["Client file",R.clientUrl],["Mia's job",R.woUrl]].forEach(([t,u])=>{if(u&&/^https:\/\//.test(u)){const a=el("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";L.append(a)}});
+}
+$("end").onclick=async()=>{
+  if(S.sample){banner("This is the sample call, so nothing is saved. Start a real call first.");return}
+  if(!clientName()){banner("Pick the client or type a new client's name first, so the note lands in the right file.");$("client").focus();return}
+  if(dict&&listening)try{await dict.stop()}catch(e){}
+  if(!S.endedAt)S.endedAt=Date.now();S.result=S.result||{};persist();showWrap();$("wrap").scrollIntoView({behavior:"smooth"});runWrap();
+};
+$("retry").onclick=()=>runWrap();
+
+async function clean(){
+  const chunks=[];let cur=[],words=0;
+  for(const l of S.lines){cur.push(l);words+=l.x.split(/\s+/).length;if(words>1100){chunks.push(cur);cur=[];words=0}}
+  if(cur.length)chunks.push(cur);
+  const out=[];let prev="";
+  for(const ch of chunks){
+    const r=await sample(`Clean up part of a call transcript for Viable Works' records. It came from one laptop microphone during a ${S.ctype} call between Belle (Viable Works) and a client, so there are no speaker names and some words are misheard.
+${clientBrief()}
+Likely words: ${WORDS}.
+
+Rules:
+- Fix misheard words only where the meaning is clear from context (e.g. "metal pickle" -> "Meta pixel").
+- Label each line "Belle:" or "Client:" by who is most likely speaking (Belle runs the call and explains ads; the client talks about their practice). If you can't tell, use "Speaker:".
+- Keep the [mm:ss] time at the start of each line. Keep their words; remove only filler like "um".
+- Never invent anything. Anything you can't make out becomes [unclear]. Numbers, money, dates and names you are not sure of: keep your best reading and add [check], e.g. "$600 [check]".
+- Output only the cleaned lines, nothing else.
+${prev?`\nThe previous part ended with:\n${prev}\n`:""}
+PART TO CLEAN:
+${transcriptText(ch)}`,{modelTier:"default",cache:false});
+    const t=String(r.text||"").trim();out.push(t);prev=t.split("\n").slice(-4).join("\n");
+  }
+  return out.join("\n");
+}
+async function writeNote(cleaned){
+  const c=currentClient();
+  const prompt=`Write the meeting note for this ${S.ctype} call at Viable Works, like a great note taker would.
+${CONTEXT}
+
+CLIENT FILE BEFORE THE CALL
+${clientBrief()}
+
+CLEANED TRANSCRIPT (lines marked [check] or [unclear] are uncertain):
+${cleaned}
+
+Reply with JSON only, no other text, with these keys:
+"title": short title, e.g. "Strategy session: first lead campaign"
+"call_type": one of ${JSON.stringify(TYPES)}
+"stage_after": one of ${JSON.stringify(STAGES)}, where this client stands after the call (current: ${c?c.stage||"none":"new client"})
+"niche": one of ${JSON.stringify(NICHES)}
+"contact": the client contact's name and role if said, else ""
+"website": their website if said, else ""
+"summary": 2 or 3 sentences, under 500 characters
+"next_steps": the agreed next steps, one per line as "- who: what (when)", under 900 characters
+"what_we_know": the client's updated living profile, merging the old "What we know" with what was learned today (who they are, services, goals, budget, what they tried, what they care about, open questions); under 1400 characters; never drop an old fact unless the call corrected it
+"note_md": the full meeting note in Markdown with these ## headings in order: Summary; What they want; Their numbers (budget, current ads, leads, costs, exactly as said, "[check]" where unsure); Pain points and objections; What Belle said or promised; Decisions; Next steps; Mia's first take (recommendations for Mia to build on, labelled as ideas, fitting a ${S.ctype}); To confirm (everything marked [check] or [unclear]). Facts only from the transcript.`;
+  let note;
+  try{note=sample.json?await sample.json(prompt,{modelTier:"complex",cache:false}):null}catch(e){note=null}
+  if(!note){const r=await sample(prompt,{modelTier:"complex",cache:false});const m=String(r.text||"").match(/\{[\s\S]*\}/);note=JSON.parse(m?m[0]:r.text)}
+  if(!TYPES.includes(note.call_type))note.call_type=S.ctype;
+  if(!STAGES.includes(note.stage_after))note.stage_after=c&&c.stage||"Discovery call";
+  if(!NICHES.includes(note.niche))note.niche=c&&c.niche||S.niche||"Other";
+  note.note_md=String(note.note_md||note.summary||"");
+  return note;
+}
+function firstUrl(p){
+  try{if(typeof p==="string")p=JSON.parse(p)}catch(e){}
+  const pg=p&&p.pages&&p.pages[0];if(pg&&pg.url)return String(pg.url).split("?")[0];
+  const m=JSON.stringify(p||"").match(/https:\/\/(?:app\.notion\.com|www\.notion\.so)\/[^"\\\s)]+/);return m?m[0].split("?")[0]:"";
+}
+async function saveNotion(){
+  const R=S.result,N=R.note,d=today(),c=currentClient(),name=clientName();
+  if(!R.clientUrl){
+    if(c){
+      await mcp.callTool(NOTION,"notion-update-page",{page_id:c.url,command:"update_properties",properties:{"Stage":N.stage_after,"Niche":N.niche,"What we know":clip(N.what_we_know,1900),"Next step":clip(N.next_steps,1900),"date:Last call:start":d,"date:Last call:is_datetime":0}});
+      R.clientUrl=String(c.url).split("?")[0];
+    }else{
+      const props={"Client":name,"Niche":N.niche,"Stage":N.stage_after,"What we know":clip(N.what_we_know,1900),"Next step":clip(N.next_steps,1900),"date:Last call:start":d,"date:Last call:is_datetime":0};
+      if(N.contact)props.Contact=clip(N.contact,300);if(/^https?:\/\//.test(N.website||""))props.Website=N.website;
+      const body="## Goals\n\n## Offer and budget\n\n## Audiences\n\n## Strategy\n\n## Decisions\n\n## Reports\n\n## Open questions\n";
+      const r=await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:CLIENTS_DS},pages:[{properties:props,content:body}]});
+      R.clientUrl=firstUrl(r.payload);
+    }
+    persist();
+  }
+  if(!R.callUrl){
+    const content=safeMd(N.note_md)+"\n\n## Transcript (cleaned)\n\n"+safeMd(R.clean).split("\n").filter(Boolean).join("\n\n")+"\n\n## Transcript (as heard)\n\n"+safeMd(transcriptText(S.lines)).split("\n").join("\n\n");
+    const props={"Call":clip(`${name}: ${N.title||S.ctype}`,180),"date:Date:start":d,"date:Date:is_datetime":0,"Call type":N.call_type,"Summary":clip(N.summary,1900),"Next steps":clip(N.next_steps,1900),"Stage after call":N.stage_after,"Minutes":Math.max(1,Math.round(elapsed()/60))};
+    if(R.clientUrl)props["Client file"]=[R.clientUrl];
+    const r=await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:CALLS_DS},pages:[{properties:props,content}]});
+    R.callUrl=firstUrl(r.payload);persist();
+  }
+  if(!R.woUrl){
+    const body=[`Nova Live saved this call. Mia: follow the "After a call" steps in .claude/agents/client-ads.md.`,"",`Call note: ${R.callUrl}`,`Client file: ${R.clientUrl}`,`Call type: ${N.call_type} · Stage after call: ${N.stage_after}`,"",`Summary: ${N.summary}`,"","Next steps:",N.next_steps].join("\n");
+    const r=await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":clip(`Call follow-up: ${name} (${N.call_type})`,180),"Agent":"Client ads","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"Output":R.callUrl,"date:Due:start":d,"date:Due:is_datetime":0},content:safeMd(body)}]});
+    R.woUrl=firstUrl(r.payload);persist();
+    if(R.woUrl&&R.callUrl)try{await mcp.callTool(NOTION,"notion-update-page",{page_id:R.callUrl,command:"update_properties",properties:{"Mia follow-up":R.woUrl}})}catch(e){}
+  }
+}
+async function runWrap(){
+  if(wrapBusy)return;wrapBusy=true;$("retry").hidden=true;wrapMsg("");
+  const R=S.result;let at="clean";
+  try{
+    if(!sample)throw{message:"Claude isn't available on this view, so the clean-up can't run. Open the page in claude.ai."};
+    if(!R.clean){step("clean","doing");R.clean=await clean();persist()}
+    step("clean","done");$("cleanOut").textContent=R.clean;
+    at="note";if(!R.note){step("note","doing");R.note=await writeNote(R.clean);persist()}
+    step("note","done");$("noteOut").textContent=R.note.note_md;$("saveL").disabled=false;$("copyN").disabled=false;
+    at="save";if(!mcp)throw{message:"Notion isn't available on this view. Use Save a copy to laptop, then open the page in claude.ai and press Try again."};
+    step("save","doing");await saveNotion();step("save","done");showWrap();
+    at="mia";if(!R.mia){step("mia","doing");
+      try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:MIA_TRIGGER});R.mia="started"}catch(e){R.mia="queued";wrapMsg("Saved. Mia couldn't be started from here, so her job waits in Work Orders for her next run (or Mara's).")}
+      persist()}
+    step("mia","done");showWrap();if(R.mia==="started")wrapMsg("Saved to Notion and Mia is on it. You can close this or start a new call.");
+  }catch(e){step(at,"fail");wrapMsg(at==="save"?notionMsg(e,"Saving to Notion failed"):(e&&e.message)||"Something went wrong. Press Try again.");$("retry").hidden=false}
+  finally{wrapBusy=false}
+}
+function fileText(){const R=S.result||{};return `# ${clientName()}: ${R.note?R.note.title:S.ctype}\n\nDate: ${today()} · ${S.ctype}\n\n${R.note?R.note.note_md:""}\n\n## Transcript (cleaned)\n\n${R.clean||""}\n\n## Transcript (as heard)\n\n${transcriptText(S.lines)}\n`}
+$("saveL").onclick=async()=>{
+  const name=`${today()} ${clientName().replace(/[\\/:*?"<>|]/g,"")} - ${S.ctype}.md`;
+  if(!downloads){wrapMsg("Saving files isn't available here. Use Copy note instead.");return}
+  try{await downloads.save({filename:name,data:fileText()});wrapMsg("Saved a copy to your laptop: "+name)}
+  catch(e){try{await downloads.save({filename:name,data:new Blob([fileText()],{type:"text/markdown"})});wrapMsg("Saved a copy to your laptop: "+name)}catch(e2){wrapMsg("The copy wasn't saved. Use Copy note instead.")}}
+};
+$("copyN").onclick=()=>{navigator.clipboard.writeText(fileText()).then(()=>wrapMsg("Note and transcript copied."),()=>wrapMsg("Copy was blocked by the browser."))};
+let sure=false;
+$("newCall").onclick=()=>{
+  const saved=S.result&&S.result.callUrl;
+  if(!saved&&S.lines.length&&!S.sample&&!sure){sure=true;$("newCall").textContent="Not saved yet. Click again to clear";setTimeout(()=>{sure=false;$("newCall").textContent="New call"},5000);return}
+  sure=false;$("newCall").textContent="New call";
+  S={sample:false,clientKey:"",newName:"",niche:"Audiology",ctype:TYPES[0],goal:"",startedAt:0,lines:[],cards:[],result:null};lastAskedLen=0;
+  persist();$("wrap").hidden=true;listening=false;setListenBtn();render();loadNotion();window.scrollTo({top:0,behavior:"smooth"});
+};
+
+/* ---------- boot ---------- */
+render();setListenBtn();tick();
+if(window.claude&&window.claude.use){
+  claude.use("dictation").then(d=>{if(d)wireDictation(d);else $("pasteBox").open=true}).catch(()=>{$("pasteBox").open=true});
+  claude.use("sample").then(s=>{sample=s}).catch(()=>{});
+  claude.use("downloads").then(x=>{downloads=x}).catch(()=>{});
+  claude.use("mcp").then(m=>{mcp=m;loadNotion()}).catch(()=>{loadNotion()});
+}else{$("pasteBox").open=true;loadNotion();banner("Open this page in claude.ai (Chrome or the Claude desktop app) to listen, get answers and save to Notion.")}
+}
+</script>
+</body>
+</html>
