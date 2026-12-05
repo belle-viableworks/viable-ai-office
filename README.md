@@ -15,7 +15,9 @@ Eleven AI agents that run Viable Works' marketing in scheduled shifts and hand w
 | Sage, SEO/AEO | .claude/agents/seo-aeo.md | Mon/Fri 3:17 PM |
 | Ace, Ad script writer | .claude/agents/ad-script-writer.md | Tue 1:37 PM (from Dec 8) |
 | Edie, Editor | .claude/agents/editor.md | Tue/Thu 3:07 PM (from Dec 8) |
+| Mia, Client social and Meta ads (under Nova) | .claude/agents/client-ads.md | On call: starts after every Nova Live call |
 
 - Notion AI Office: https://app.notion.com/p/42939dee8f068127a84ada1203e6e136
 - Office screen: docs/office-screen.html (published as a Claude artifact)
+- Nova Live, the call app: docs/nova-live.html (guide: docs/nova-live.md)
 - Kill switch: set an agent's Roster Status to Paused in Notion.
