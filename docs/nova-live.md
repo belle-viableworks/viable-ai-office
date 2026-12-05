@@ -71,5 +71,5 @@ Group or filter by Niche, Stage or Call type in Notion to see clients from disco
 
 ## Changing it
 
-- The app: edit `docs/nova-live.html`, commit, and republish the artifact (slug `221e1c55-dc5e-421d-95ea-95d9ac763863`).
+- The app: edit `docs/nova-live.html`, commit, and republish the artifact (slug `221e1c55-dc5e-421d-95ea-95d9ac763863`). Its look follows the website V10.1 app screens in Figma (page "Free resources (V10.1)": Front Desk Simulator v2 and Demo v1): dark navy with a violet glow, rounded panels, a white pill for the main action.
 - Mia: edit `.claude/agents/client-ads.md` and commit; the stored task prompt is the summary that wins if the repo can't be read, so change it too when her job changes.
