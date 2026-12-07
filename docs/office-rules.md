@@ -165,3 +165,13 @@ Belle's order, Dec 5, 2026 (Manila): "we need a legal agent who will just review
 - Belle can also give Lex any job from Lex's desk on the office screen; it starts Lex right away.
 - Lex is a risk check, not legal advice. "Ask a lawyer: yes" items are listed for Belle; nobody contacts a lawyer for her.
 - Gates hold: a legal check never lets anyone send, post, publish or spend.
+
+## Offers (Dec 7)
+Belle changed the offer on Dec 3 to 7. Every agent, every run:
+- Prices: the Notion price list https://app.notion.com/p/42b39dee8f0681a89501f3af3076d6ae is the only source. It wins over the Blueprint, viable-quote and any older page. No prices in anything public; every price is quoted after a short call.
+- What we sell: Websites, the Online Front Desk, the Front Desk Rebuild, Meta Ads, Social + Ads and Growth Partner (3-month minimum). Brand and fixes on request only. Founding spots, launch discounts, Social Starter, Growth Team, Site Ops and the Free Growth Audit are retired: never offer or mention them.
+- Who: US healthcare practices broadly (eye care, audiology, ENT, PT, mental health and more). Pelvic health only on its own niche page, the pelvic guide and the current Tier A batch. AI Workflows = bigger clinics (8+ staff), never agencies.
+- Message: win back your time. Never pitch saving money.
+- CTA ladder: the free Front Desk Map first (skill front-desk-map), then the 60-second front desk check, then a quiet "Book a 15-minute call". Other free resources: the front desk demo (replaced the reply kit), the free homepage preview, "The AI-ready pelvic clinic" guide. Until V10 is live, social CTAs follow Belle's interim pick in the Content Planner.
+- Outreach closes are a soft sell: build interest and point to a proper channel, never push for a reply.
+- Leads: Stage "Map requested" / "Map sent" replace "Audit sent" (kept for old leads); fields Map link, Map date, Front Desk Score.
