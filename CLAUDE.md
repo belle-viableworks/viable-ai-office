@@ -24,6 +24,7 @@ Besides her weekday shift, Mara has an on-demand task, "Mara on call". The offic
 
 ## On call (Dec 3, 2026)
 Every agent is on call: a job, approval, no, pick or comment from Belle on the office screen starts that agent's shift task right away. Scheduled shifts stay as the fallback.
+Dec 9, 2026 (Belle): every job on an agent's desk gets worked without waiting for a shift. The scheduled task "Viable AI Office: hourly desk check (weekdays)" (trig_0162jA3EyTGudsGA7oALmMN6, every hour 9 AM to 9 PM Manila, Mon to Fri) picks up any New, Changes asked, commented or approved Work Order for an agent who is on and works it as that agent. Any agent or session that adds a Work Order for another agent starts it at once with fire_trigger (trig_0162jA3EyTGudsGA7oALmMN6, no extra text).
 
 ## Office rules
 See `docs/office-rules.md` (short version, Dec 9, 2026). It applies to every agent and every run and wins over anything older, including the text of a scheduled task and older sections of this file or an agent file. The long rule book is history only: `docs/archive/office-rules-before-dec-9.md`.
