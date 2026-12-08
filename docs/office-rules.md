@@ -40,7 +40,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - YES FIRST: a proposal waits for Belle's yes before anyone briefs, hands off or builds anything.
 - HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
 - CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.
-- Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him.
+- Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
 - FINISH: write ONE Run Log row on every run, even an empty one. Never delete a row: set it to Dropped instead. End with 2 lines: what you did and what is waiting on Belle.
 
 ## Belle hears from the office once a day

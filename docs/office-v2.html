@@ -679,6 +679,8 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 .main{grid-template-columns:360px minmax(0,1fr)}
 body:not(.inroom) .room{display:none}
 .oncall:not(.busy):not(.fail){display:none!important}
+.vrow{display:flex;align-items:center;gap:10px}.vrow .vmain{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.vrow .vmain span{display:block;font-size:12.5px;color:var(--muted)}
+.vdone{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);color:var(--good);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}.vdone:hover{border-color:var(--good)}.vdone svg{width:15px;height:15px}
 .rtab .tpause{font-size:11px;font-weight:700;color:var(--muted);background:var(--panel-2);border-radius:999px;padding:1px 7px}
 .rtab.on .tpause{background:rgba(255,255,255,.25);color:inherit}
 .today{padding:18px 20px}
@@ -2014,7 +2016,7 @@ function socialPreview(w,onNone){const hold=el("div","igwrap");const vid=isReel(
 const edieNote=w=>{const l=txt(w.Feedback).split("\n").map(x=>x.trim()).find(x=>/^edie\b/i.test(x));return l?plain(l).replace(/^edie,?\s*[^:]{0,20}:\s*/i,""):""};
 function editState(w){return needsYou(w)?["Needs you","k-approve"]:isDone(w)||w.Status==="Approved"?["Done","k-plan"]:w.Status==="Changes asked"?["Edie is changing it","k-pick"]:["Edie is editing","k-pick"]}
 function manilaISO(){return new Date(Date.now()+8*36e5).toISOString().slice(0,10)}
-function vincentSub(){if(!(loaded.vo||loaded.db||loaded.lab))return"Shared desk with Vincent";const t=manilaISO();const late=vOpen.filter(x=>x["date:Due:start"]&&x["date:Due:start"]<t).length;const you=deskB.length+labReady().length;
+function vincentSub(){if(!(loaded.vo||loaded.db||loaded.lab))return"Shared desk with Vincent";const t=manilaISO();const late=vOpen.filter(x=>x.Status!=="Waiting"&&!vGone.has(x.url)&&x["date:Due:start"]&&x["date:Due:start"]<t).length;const you=deskB.length+labReady().length;
   return vOpen.length+" waiting on him"+(late?" ("+late+" late)":"")+" · "+(you?you+" on you":"nothing on you")}
 /* Edit studio (Belle, Dec 3): one place per edit to drop files, talk it through with Edie, and approve. */
 const NEW_OFFICE="https://claude.ai/artifact/RfCdacCbW7xTWLDXsoGbv5";const REPO="belle-viableworks/viable-ai-office";
@@ -2187,19 +2189,20 @@ const ROOMS={
   deskB.forEach(r=>{const go=safeUrl(r["Work Order"])||safeUrl(r.Link)||safeUrl(r.url);const dd=r["date:Due:start"];
     yl.append(liRow(cut(r.Summary||"(ask)",100),[r.Type,r.From?"from "+r.From:""].filter(Boolean).join(" · "),dd?fmtDate(dd):"",go?()=>window.open(go,"_blank","noopener"):null))});
   if(!nl&&!deskB.length)yl.append(el("p","small","Nothing from Vincent needs you."));yb.append(yl);
-  if(deskB.length)yb.append(el("p","small","Mara turns each ask into one of your decisions, so you answer it once in the walkthrough."));b.append(yb);
+  b.append(yb);
   /* 2. waiting on Vincent */
   const vb=boxEl(null);const vh=el("div","row");vh.style.cssText="gap:8px;margin-bottom:6px";vh.append(icon("clock","color:var(--aqua)"),el("b",null,"Waiting on Vincent"));vb.append(vh);const vl=el("div","list");
-  vOpen.slice().sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"))).slice(0,8).forEach(t=>{const dd=t["date:Due:start"];const late=dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
-    const right=late?kindChip("Overdue","k-money"):dd?el("span","small",fmtDate(dd)):null;
-    vl.append(liRow(cut(t.Task||"(task)",100),[t.Status,pushed>1?"pushed "+pushed+"x":"",t["Done when"]?"done when: "+cut(plain(t["Done when"]),70):""].filter(Boolean).join(" · "),right,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null))});
+  /* Belle, Dec 9: most urgent first, a Done tick that hides the row, parked work folded away. Mara cleans this list every weekday. */
+  const vPr=t=>{const dd=t["date:Due:start"];if(dd&&dd<today)return 0;return({"Doing":1,"This week":2,"Backlog":3}[t.Status]||4)};
+  const live=vOpen.filter(t=>!vGone.has(t.url)&&t.Status!=="Waiting"),parked=vOpen.filter(t=>!vGone.has(t.url)&&t.Status==="Waiting");
+  live.slice().sort((a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"))).forEach(t=>vl.append(vRow(t,today)));
   deskV.slice(0,5).forEach(r=>{const dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",safeUrl(r.url)?()=>window.open(r.url,"_blank","noopener"):null))});
-  if(!vOpen.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));
-  if(vOpen.length>8)vl.append(el("p","small","+ "+(vOpen.length-8)+" more in Notion"));vb.append(vl);b.append(vb);
-  /* 3. done this week */
-  const db_=boxEl("good");const dh=el("div","row");dh.style.cssText="gap:8px;margin-bottom:6px";dh.append(icon("check","color:var(--good)"),el("b",null,"Done this week"+(vDone.length?" · "+vDone.length:"")));db_.append(dh);const dl=el("div","list");
-  vDone.slice(0,8).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null)));
-  if(!vDone.length)dl.append(el("p","small",loaded.vd?"Nothing marked done yet this week.":"Loading…"));db_.append(dl);b.append(db_);
+  if(!live.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));vb.append(vl);
+  if(parked.length){const pk=el("details","about");pk.append(el("summary",null,"Parked for later ("+parked.length+")"));const pl=el("div","list");parked.forEach(t=>pl.append(vRow(t,today,true)));pk.append(pl);vb.append(pk)}
+  b.append(vb);
+  /* 3. done this week: folded away so finished work doesn't crowd the screen */
+  if(vDone.length){const dn=el("details","about");dn.append(el("summary",null,"Done this week ("+vDone.length+")"));const dl=el("div","list");
+    vDone.slice(0,10).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null)));dn.append(dl);b.append(dn)}
   b.append(A("Open the shared desk in Notion",DESK_URL,"wide","arrow"))},
  money(R){const hired=pennyHired();const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money desk",hired?"Penny keeps track of the money. She only reads and reports.":"Penny runs this once you say yes");
   const n=decButtons(b,d=>d.agent==="Money"||(d.k==="wo"&&/penny|money agent/i.test(d.w.Request||"")));
@@ -2593,7 +2596,16 @@ ROOMS.money=function(R){const hired=pennyHired();const b=roomHead(R,"wallet","va
   if(mine.length)b.append(jobRows(mine,5));else b.append(el("p","small",loaded.w?"Nothing yet. Her Monday check lands here as “Money check: <date>” with the one thing to decide first.":"Loading…"))};
 
 /* ---------------- Vincent: copy, email and his to-do list in one tap ---------------- */
-function vincentText(){const today=manilaISO();const open=vOpen.slice().sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9")));
+/* a row on Vincent's list: tap to open it in Notion, tick Done to close it (it disappears here) */
+const vGone=new Set();
+function vRow(t,today,quiet){const dd=t["date:Due:start"];const late=!quiet&&dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
+  const r=el("div","li vrow");const a=el(safeUrl(t.url)?"button":"div","vmain");if(safeUrl(t.url)){a.type="button";a.onclick=()=>window.open(t.url,"_blank","noopener")}
+  a.append(el("b",null,cut(plain(t.Task)||"(task)",100)),el("span",null,[t.Status==="Doing"?"Started":quiet?"Parked":"",dd?"due "+fmtDate(dd):"",pushed>1?"pushed "+pushed+"x":""].filter(Boolean).join(" · ")));r.append(a);
+  if(late)r.append(kindChip("Overdue","k-money"));
+  if(mcp&&!quiet){const ok=el("button","vdone");ok.type="button";ok.title="Mark done";ok.setAttribute("aria-label","Mark done: "+plain(t.Task||"task"));ok.append(icon("check"),document.createTextNode("Done"));
+    ok.onclick=async()=>{ok.disabled=true;try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(t),command:"update_properties",properties:{Status:"Done"}});vGone.add(t.url);flash("Done. It's off Vincent's list.");drawRoom(false);refresh()}catch(e){ok.disabled=false;showMsg(errText(e,NOTION,"mark it done"))}};r.append(ok)}
+  return r}
+function vincentText(){const today=manilaISO();const open=vOpen.filter(t=>!vGone.has(t.url)&&t.Status!=="Waiting").sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9")));
   const late=open.filter(t=>t["date:Due:start"]&&t["date:Due:start"]<today),rest=open.filter(t=>!late.includes(t));
   const line=t=>"- "+plain(t.Task||"(task)")+(t["date:Due:start"]?" (due "+fdShort(t["date:Due:start"])+")":"")+(num(t["Times pushed"])>1?", pushed "+num(t["Times pushed"])+"x":"")+(t["Done when"]?". Done when: "+cut(plain(t["Done when"]),90):"");
   const L=["Hi Vincent,","","Here's your list from the shared desk ("+fdShort(today)+"):"];
