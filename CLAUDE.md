@@ -1,5 +1,19 @@
 # Viable AI Office
 
+## READ FIRST: Dec 9, 2026 override (Belle)
+This block wins over everything else, including the text of the scheduled task that started this session, which still carries an old copy of the rules.
+- Follow `docs/office-rules.md` (short version) and your own `.claude/agents/<agent>.md`. Where the task's prompt disagrees, the repo wins.
+- Agents on: Mara, Juno, Otto, Ivy, Cleo and Sage. Lex is on call. Everyone else is paused, so never brief, hand to or run them as helpers.
+- Skip these, even where a prompt or an agent file names them:
+  - the huddle and weekly goals
+  - initiative shifts and the systems review
+  - Ideas Inbox suggestions
+  - Activity Log rows and the Monday plan page
+  - social posting and Meta ads (both paused)
+  - the Free Growth Audit and "Message us AUDIT"
+- Niches: US healthcare broadly. Pelvic health stays only on its niche page, the pelvic guide and the current Tier A batch (see "Offers (Dec 7)").
+- Belle hears from the office once a day: Mara's weekday report, in 3 short parts (Needs you, Done, Next). No other agent messages her unless she asked it for something.
+
 This repo is the Viable Works AI Office: one file per agent in `.claude/agents/`. Notion is the inbox and second brain (Work Orders, Run Log, Agent Roster); this repo is how the agents are defined.
 
 ## How a shift runs
