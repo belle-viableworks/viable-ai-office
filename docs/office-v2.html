@@ -739,6 +739,17 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .cl-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;font:inherit;color:inherit;cursor:pointer;width:100%}
 .cl-row:hover{background:var(--panel-2)}.cl-date{font-size:12px;font-weight:700;color:var(--ink-3)}
 .cl-t b{display:block;font-size:14px;font-weight:600}.cl-t span{font-size:12.5px;color:var(--muted)}
+.cl-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cq{background:var(--panel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cq-k{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}.cq-k svg{width:14px;height:14px}
+.cq b{font-size:20px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.cq-s{font-size:12.5px;color:var(--ink-3);line-height:1.35}
+.cq.ok b{color:var(--good)}.cq.bad b,.cq.bad .cq-s{color:var(--stop)}
+.cl-links{display:flex;flex-wrap:wrap;gap:8px}
+.cl-ppl{font-size:13px;color:var(--ink-3)}
+.cl-new{grid-template-columns:minmax(0,1fr) auto;cursor:default;padding:6px 2px}
+.cl-open{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;min-width:0}
+@media (max-width:600px){.cl-quick{grid-template-columns:minmax(0,1fr)}.cq{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cq-k{width:100%}.cq b{font-size:17px}}
 /* Belle, Dec 9: tick a goal off and it goes away */
 .tg.tickable{grid-template-columns:38px minmax(0,1fr) auto auto}
 @media (max-width:600px){.tg.tickable{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}.tg.tickable .ck{display:none}}
@@ -2856,6 +2867,18 @@ const V_CLIENTS="view://42239dee-8f06-8127-9d9b-000ccd1245c6",V_CLOG="view://422
 let clients=[],clog=[];
 const CL_TYPE={Sales:"k-plan",Payment:"k-approve",Files:"k-pick",Access:"k-pick",Design:"k-plan",Decision:"k-approve",Followup:"k-pick","Follow-up":"k-pick",Issue:"k-money"};
 const logOf=c=>{const id=idOf(c.url);return clog.filter(x=>String(x.Client||"").replace(/-/g,"").toLowerCase().includes(id)).sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))};
+const CL_FRESH_DAYS=10,clHandled=new Set();
+const isYes=v=>v===true||v==="__YES__"||v==="Yes";
+const daysSince=d=>{const t=Date.parse(d||"");return t?(Date.now()-t)/864e5:1e9};
+const todayISO=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+const usd=n=>{const v=Number(n);return isFinite(v)&&v?"$"+v.toLocaleString("en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}):"–"};
+/* Payments: each client row links its Payments pages; read them with notion-fetch (no SQL) */
+const pays={},payAsk=new Set();
+const relIds=v=>{let a=v;if(typeof a==="string"){try{a=JSON.parse(a)}catch(e){a=a.split(",")}}return(Array.isArray(a)?a:[]).map(u=>String(u).replace(/-/g,"").match(/[0-9a-f]{32}/i)).filter(Boolean).map(m=>m[0].toLowerCase())};
+const paysOf=c=>relIds(c.Payments).map(id=>pays[id]).filter(Boolean);
+function loadPays(c){if(!mcp)return;const ids=relIds(c.Payments).filter(id=>!payAsk.has(id));if(!ids.length)return;ids.forEach(id=>payAsk.add(id));
+  Promise.all(ids.map(async id=>{try{const r=await mcp.callTool(NOTION,"notion-fetch",{id});const p=r&&r.payload;const t=typeof p==="string"?p:p&&typeof p.text==="string"?p.text:"";
+    const m=t.match(/<properties>\s*(\{[\s\S]*?\})\s*<\/properties>/);if(m){pays[id]=JSON.parse(m[1]);pays[id].url="https://app.notion.com/p/"+id}}catch(e){}})).then(()=>{loaded.pay=true;if(current==="clients")drawRoom(false)})}
 const ago=d=>{if(!d)return"";const t=Date.parse(d);if(!t)return"";const n=Math.round((Date.now()-t)/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"};
 function clogCard(x,c){openDrawer(d=>{cardTop(d,x.Type||"Update",CL_TYPE[x.Type]||"k-pick",cut(plain(x["What happened"])||"(update)",160),[c&&c.Client,x.From?"from "+x.From:"",x["date:Date:start"]?fmtDate(String(x["date:Date:start"]).slice(0,10)):""].filter(Boolean).join(" · "));
   if(plain(x.Details))d.append(el("p",null,cut(plain(x.Details),1500)));
@@ -2863,24 +2886,44 @@ function clogCard(x,c){openDrawer(d=>{cardTop(d,x.Type||"Update",CL_TYPE[x.Type]
   cardFoot(d,x.url)})}
 async function clientNote(c,txtv){await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:CLOG_DS},pages:[{properties:{"What happened":cut(txtv,180),"Client":[c.url],"date:Date:start":new Date().toISOString(),"date:Date:is_datetime":1,"From":"Belle","Type":"Decision","Details":txtv.slice(0,1900)}}]});
   clog.unshift({"What happened":cut(txtv,180),Client:JSON.stringify([c.url]),"date:Date:start":new Date().toISOString(),From:"Belle",Type:"Decision",Details:txtv,url:""});refresh()}
-ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--good)","Clients","Every update on each client, from your email");
+ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--good)","Clients","Package, payments, links and fresh updates from your email");
   if(!loaded.cl&&!loaded.clog){b.append(el("p","skel",errs.cl?"Can't read Clients right now.":mcp?"Loading…":"Open this page in Claude to see your clients."));return}
   const act=clients.filter(c=>c.Status!=="Paused"),rest=clients.filter(c=>c.Status==="Paused");
   if(!clients.length)b.append(el("p","small","No clients yet."));
-  [...act,...rest].forEach(c=>{const box=boxEl("client");const L=logOf(c),last=L[0];
-    const hd=el("div","cl-head");const nm=el("div");nm.style.minWidth="0";nm.append(el("h3",null,c.Client||"(client)"),el("div","small",[c.Package,c["date:Target launch:start"]?"launch "+fmtDate(c["date:Target launch:start"]):"",last?"last update "+ago(last["date:Date:start"]):"no updates logged yet"].filter(Boolean).join(" · ")));
+  [...act,...rest].forEach(c=>{const box=boxEl("client");const L=logOf(c),last=L[0];loadPays(c);
+    const hd=el("div","cl-head");const nm=el("div");nm.style.minWidth="0";nm.append(el("h3",null,c.Client||"(client)"),el("div","small",[c.Platform?c.Platform+" site":"",c["date:Target launch:start"]?"launch "+fmtDate(c["date:Target launch:start"]):"",last?"last update "+ago(last["date:Date:start"]):"no updates logged yet"].filter(Boolean).join(" · ")));
     hd.append(nm,kindChip(c.Status||"Onboarding",c.Status==="Launched"||c.Status==="Care plan"?"k-approve":c.Status==="Paused"?"k-money":"k-plan"));box.append(hd);
+    /* Belle, Dec 9: "their package, when did they last pay, when is the next payment due, in a quick view" */
+    const P=paysOf(c),paid=P.filter(x=>x.Status==="Paid").sort((a,b)=>String(b["date:Paid on:start"]||"").localeCompare(String(a["date:Paid on:start"]||""))),open=P.filter(x=>x.Status!=="Paid").sort((a,b)=>String(a["date:Due:start"]||"9").localeCompare(String(b["date:Due:start"]||"9")));
+    const tot=Number(c["Project total (US$)"])||0,lp=paid[0],np=open[0];
+    const lastPaid=lp?{v:usd(lp["Amount received (US$)"]||lp["Amount (US$)"]),s:fmtDate(lp["date:Paid on:start"])+" · "+(lp.Type||"payment")}:c["date:Deposit paid:start"]?{v:"Deposit",s:fmtDate(c["date:Deposit paid:start"])}:{v:"Nothing yet",s:""};
+    const od=np&&np["date:Due:start"]&&String(np["date:Due:start"]).slice(0,10)<todayISO();
+    const nextPay=np?{v:usd(np["Amount (US$)"]),s:(np["date:Due:start"]?(od?"overdue since ":"due ")+fmtDate(np["date:Due:start"]):np.Status==="Not issued"?"before launch · invoice not sent yet":"no due date")+(np.Type?" · "+np.Type:"")}:P.length?{v:"All paid",s:""}:{v:loaded.pay?"–":"…",s:""};
+    const q=el("div","cl-quick");
+    [["Package",c.Package||"–",tot?usd(tot)+" in all"+(c["Monthly plan"]&&c["Monthly plan"]!=="None"?" · "+c["Monthly plan"]+" plan":""):"","brief",""],["Last paid",lastPaid.v,lastPaid.s,"wallet","ok"],["Next payment",nextPay.v,nextPay.s,"cal",od?"bad":""]].forEach(([k,v,sub,ic,tone])=>{const t=el("div","cq"+(tone?" "+tone:""));const top=el("span","cq-k");top.append(icon(ic),document.createTextNode(k));t.append(top,el("b",null,v));if(sub)t.append(el("span","cq-s",sub));q.append(t)});
+    box.append(q);
+    /* Belle, Dec 9: "the most important information about the client, like the link to their WordPress or the Figma link" */
+    const web=safeUrl(c.Website),lk=[["Staging site",c["Staging site"],"screen"],["Live site",web,"screen"],[c.Platform==="WordPress"?"WordPress admin":"",web&&c.Platform==="WordPress"?web.replace(/\/+$/,"")+"/wp-admin":null,"lock"],["Figma",c.Figma,"pen"],["Design",c["Design link"],"star"],["Assets",c["Assets folder"],"brief"],["Drive folder",c["Drive folder"],"brief"]].filter(([l,u])=>l&&safeUrl(u));
+    if(lk.length){const lr=el("div","cl-links");lk.forEach(([l,u,ic])=>lr.append(A(l,u,"sm",ic)));box.append(lr)}
+    const ppl=[c["Signs and pays"]?c["Signs and pays"]+(c.Email?" · "+c.Email:""):"",c.Approver?"Reviews: "+plain(c.Approver).replace(/\s*\(.*$/,""):""].filter(Boolean);
+    if(ppl.length)box.append(el("div","cl-ppl",ppl.join("   ·   ")));
     /* where it stands: Onboarding > In build > In review > Launched */
     const ST=["Onboarding","In build","In review","Launched"];const si=Math.max(0,ST.indexOf(c.Status==="Care plan"?"Launched":c.Status));
     const pr=el("div","cl-steps");ST.forEach((s,i)=>{const st=el("div","cs"+(i<si?" done":i===si?" now":""));const dt=el("span","dot");if(i<si)dt.append(icon("check"));st.append(dt,el("span",null,s));pr.append(st)});box.append(pr);
     const w=plain(c["Waiting on"]).split(/;\s*|\n/).map(s=>s.trim()).filter(Boolean);
     if(w.length){const wb=el("div","cl-wait");wb.append(el("b",null,"Waiting on"));const ul=el("ul");w.forEach(s=>ul.append(el("li",null,s)));wb.append(ul);box.append(wb)}
-    const tl=el("div","cl-tl");tl.append(el("b",null,"Latest updates"));
+    /* Belle, Dec 9: "a lot of these we've already covered": only fresh, not-handled updates show; a tick marks one handled; the rest fold into History */
+    const fresh=L.filter(x=>!isYes(x.Handled)&&!clHandled.has(x.url)&&daysSince(x["date:Date:start"])<=CL_FRESH_DAYS).slice(0,3),hist=L.filter(x=>!fresh.includes(x));
+    const tl=el("div","cl-tl");tl.append(el("b",null,"New updates"));
     if(!L.length)tl.append(el("p","small","Nothing logged yet. Ivy adds every client email here."));
-    L.slice(0,6).forEach(x=>{const r=el("button","cl-row");r.type="button";const dd=x["date:Date:start"];
-      const dte=el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):"");const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));
-      r.append(dte,t,icon("chev","width:15px;height:15px;color:var(--muted)"));r.onclick=()=>clogCard(x,c);tl.append(r)});
-    if(L.length>6){const more=el("details","about");more.append(el("summary",null,"Older updates ("+(L.length-6)+")"));L.slice(6).forEach(x=>{const r=el("button","cl-row");r.type="button";const dd=x["date:Date:start"];const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));r.append(el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):""),t);r.onclick=()=>clogCard(x,c);more.append(r)});tl.append(more)}
+    else if(!fresh.length){const ok=el("div","tgdone");const dk=el("span","dk");dk.append(icon("check"));ok.append(dk,document.createTextNode("All caught up. Nothing new from "+(c.Client||"this client").split(" ")[0]+"."));tl.append(ok)}
+    fresh.forEach(x=>{const r=el("div","cl-row cl-new");const dd=x["date:Date:start"];const main=el("button","cl-open");main.type="button";
+      const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));
+      main.append(el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):""),t);main.onclick=()=>clogCard(x,c);r.append(main);
+      if(mcp&&x.url){const tk=el("button","tick");tk.type="button";tk.title="Handled";tk.setAttribute("aria-label","Mark handled: "+cut(plain(x["What happened"]),60));tk.append(icon("check"));
+        tk.onclick=async()=>{tk.disabled=true;clHandled.add(x.url);x.Handled="__YES__";drawRoom(true);try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(x),command:"update_properties",properties:{Handled:"__YES__"}});flash("Handled. Moved to history.")}catch(e){clHandled.delete(x.url);x.Handled="__NO__";drawRoom(true);showMsg(errText(e,NOTION,"mark it handled"))}};r.append(tk)}
+      tl.append(r)});
+    if(hist.length){const more=el("details","about");more.append(el("summary",null,"History ("+hist.length+")"));hist.forEach(x=>{const r=el("button","cl-row");r.type="button";const dd=x["date:Date:start"];const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));r.append(el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):""),t);r.onclick=()=>clogCard(x,c);more.append(r)});tl.append(more)}
     box.append(tl);
     if(mcp){const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px;margin-top:10px";
       const f=el("form","tweak");f.hidden=true;f.style.cssText="display:flex;flex-direction:column;gap:8px;margin-top:8px";const ta=el("textarea");ta.rows=3;ta.maxLength=1500;ta.placeholder="A note or decision about "+(c.Client||"this client");ta.setAttribute("aria-label","Note about "+(c.Client||"client"));
@@ -2888,7 +2931,7 @@ ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--g
       f.onsubmit=async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v)return;sv.disabled=true;try{await clientNote(c,v);ta.value="";flash("Saved to "+(c.Client||"the client")+"'s log.");drawRoom(true)}catch(err){sv.disabled=false;showMsg(errText(err,NOTION,"save the note"))}};
       row.append(B("Catch up from email","btn-main sm","mail",async e=>{const bt=e.currentTarget;bt.disabled=true;try{const k=await mgrJob("Client log: catch up "+(c.Client||"client")+" from email",{x:c},"Belle pressed “Catch up from email” on the Clients tab, "+stamp()+" (Manila time), for this client: "+c.url+"\n\nRun Ivy (the inbox helper). Read every email with this client and their people since the newest Client log row, and add one Client log row per real update (What happened, Date, From, Type, Details, Source = the Gmail thread link, Client = this client). Never copy passwords or logins into Notion. Update the client's Waiting on line if it changed. Then set this Work Order Done with “Logged N updates” in Feedback.");flash(k?"Mara and Ivy are reading the email now.":"Saved. Mara and Ivy catch it up on the next shift.")}catch(err){bt.disabled=false;showMsg(errText(err,NOTION,"send it to Mara"))}}),
         B("Add a note","sm","pencil",()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()}));
-      const s=safeUrl(c.Website);if(s)row.append(A("Their website",s,"sm","screen"));row.append(A("Open in Notion",c.url,"sm"));
+      row.append(A("Open in Notion",c.url,"sm"));
       box.append(row,f)}
     b.append(box)})};
 /* ---------------- Research dashboard (Belle, Dec 3: "create a dashboard for research as well. make it easy to visualize") ---------------- */
