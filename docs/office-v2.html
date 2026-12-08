@@ -679,6 +679,8 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 .main{grid-template-columns:360px minmax(0,1fr)}
 body:not(.inroom) .room{display:none}
 .oncall:not(.busy):not(.fail){display:none!important}
+.rtab .tpause{font-size:11px;font-weight:700;color:var(--muted);background:var(--panel-2);border-radius:999px;padding:1px 7px}
+.rtab.on .tpause{background:rgba(255,255,255,.25);color:inherit}
 .today{padding:18px 20px}
 .today .tg-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .tg{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font:inherit;color:inherit;text-align:left;width:100%}
@@ -1664,7 +1666,7 @@ const answered=new Set();
 const decKey=d=>d.k==="wo"?"w"+(pg(d.w.url)||d.w.Request):d.k==="lab"?"l"+(pg(d.x.url)||d.x.Experiment):"p"+(pg(d.p.x.url)||d.p.t);
 function decisions(){
   const out=[];if(loaded.w)wos.filter(w=>needsYou(w)&&!/^research\s*:/i.test(w.Request||"")).forEach(w=>out.push({k:"wo",w,agent:agentOfWO(w.Agent)}));
-  if(propsLoaded())propsWaiting().forEach(p=>out.push({k:"prop",p,agent:"Manager"}));
+  /* Dec 9: Ideas Inbox, huddle and decision-log proposals are off (CLAUDE.md), so they no longer count as decisions */
   if(loaded.lab)labReady().forEach(x=>out.push({k:"lab",x,agent:"Vincent"}));
   const rank=d=>{if(d.k==="prop")return 5;if(d.k==="lab")return 4.5;const w=d.w,y=yourMove(w);return isJunoProp(w)?0:y&&y.opts&&y.opts.length?1:w.Gate==="Costs money"?2:w.Gate==="Outward"?3:4};
   out.forEach(d=>d.key=decKey(d));return out.filter(d=>!answered.has(d.key)).sort((a,b)=>rank(a)-rank(b));
@@ -1924,7 +1926,7 @@ function renderPins(){
   {const on=roster.filter(r=>AV[r.Agent]&&r.Status!=="Paused"&&r.Status!=="Planned");const ts=$("team-s");if(ts){const wk=on.filter(r=>stateOf(r)==="working").length,nd=on.filter(r=>stateOf(r)==="needs").length;ts.textContent=loaded.w?[on.length+" on",wk?wk+" working now":"",nd?nd+" need"+(nd>1?"":"s")+" you":""].filter(Boolean).join(" · "):""}}
   roster.forEach(r=>{const av=AV[r.Agent];if(!av||r.Status==="Paused"||r.Status==="Planned")return;const st=PIN[stateOf(r)]||"free";const nick=NICK[r.Agent]||r.Agent;
     const b=el("button","pin "+st+(sel===r.Agent?" sel":""));b.type="button";b.style.left=av.x+"%";b.style.top=av.y+"%";
-    const n=nNeeds(r.Agent)+(r.Agent==="Manager"&&propsLoaded()?propsWaiting().length:0);
+    const n=nNeeds(r.Agent)+0;
     const fc=el("span","face",nick[0]);fc.style.background=av.c;if(n)fc.append(el("span","badge",String(n)));else if(st==="queued")fc.append(el("span","wait"));
     b.append(fc,el("span","nm",nick));b.setAttribute("aria-label",nick+", "+(ROLE[r.Agent]||r.Agent)+": "+PIN_T[st]+(n?", "+n+" waiting for you":""));b.title=nick+" · "+PIN_T[st];b.onclick=()=>openRoom("@"+r.Agent);f.append(b)});
   {const n=labReady().length+deskB.length;const b=el("button","pin "+(n?"needs":"free")+(current==="vincent"?" sel":""));b.type="button";b.style.left="88%";b.style.top="47%";const fc=el("span","face","V");fc.style.background=AV.Vincent.c;if(n)fc.append(el("span","badge",String(n)));b.append(fc,el("span","nm","Vincent"));b.setAttribute("aria-label","Vincent's desk"+(n?", "+n+" waiting for you":""));b.title="Vincent · shared desk";b.onclick=()=>openRoom("vincent");f.append(b)}
@@ -2241,12 +2243,13 @@ function roomAgent(R,name){
   b.append(B("See all of "+nick+"'s jobs, lessons and shifts","wide",null,()=>openAgent(name)));
 }
 /* Rooms are tabs (Belle, Dec 3): opening one takes over the whole screen, like the Marketing HQ tabs. */
-const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["ads","mega","Meta ads"],["content","pen","Content"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["vincent","users","Vincent"]];
-/* Dec 9: social, Meta ads, research, editing and money are paused, so their tabs are hidden (code kept for the restart) */
-const ROOMS_ON=["home","outreach","vincent"];
+const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["content","pen","Social"],["ads","mega","Meta ads"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["vincent","users","Vincent"]];
+/* Dec 9: research, editing, numbers and money tabs are hidden (code kept for the restart). Social and Meta ads stay, marked paused. */
+const ROOMS_ON=["home","outreach","content","ads","vincent"];
+const ROOMS_PAUSED=["content","ads"];/* Belle, Dec 9: keep Social and Meta ads in view while they're paused */
 function tabOf(id){if(id.startsWith("studio:"))return"editing";return TABS.some(t=>t[0]===id)?id:"home"}
 function renderTabs(){const n=$("tabs");if(!n)return;const on=tabOf(current);n.replaceChildren();
-  TABS.filter(t=>ROOMS_ON.includes(t[0])||t[0]===on).forEach(([id,ic,l])=>{const b=el("button","rtab"+(id===on?" on":""));b.type="button";b.append(icon(ic),document.createTextNode(l));if(id===on)b.setAttribute("aria-current","page");
+  TABS.filter(t=>ROOMS_ON.includes(t[0])||t[0]===on).forEach(([id,ic,l])=>{const b=el("button","rtab"+(id===on?" on":""));b.type="button";b.append(icon(ic),document.createTextNode(l));if(ROOMS_PAUSED.includes(id))b.append(el("span","tpause","paused"));if(id===on)b.setAttribute("aria-current","page");
     const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:0;if(k)b.append(el("span","tcount",String(k)));
     b.onclick=()=>openRoom(id);n.append(b)});
   const a=n.querySelector(".rtab.on");if(a&&a.scrollIntoView&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-24)}
