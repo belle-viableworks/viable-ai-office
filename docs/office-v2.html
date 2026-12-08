@@ -1848,7 +1848,7 @@ function renderPins(){
 const OUT=["Not a fit","Lost","Do not contact"];
 const has=v=>!!String(v==null?"":v).trim();
 function journeyData(){const live=leads.filter(x=>!OUT.includes(x.Stage));const A=live.filter(x=>x.Tier==="A");const inS=(x,a)=>a.includes(x.Stage);
-  const sent=A.filter(x=>has(x["date:Email 1 sent:start"])||inS(x,["Emailed","Followed up","Replied","Preview sent","Audit sent","Call booked","Proposal sent","Won"]));
+  const sent=A.filter(x=>has(x["date:Email 1 sent:start"])||inS(x,["Emailed","Followed up","Replied","Preview sent","Map sent","Audit sent","Call booked","Proposal sent","Won"]));
   const rep=A.filter(x=>has(x["Reply type"])||inS(x,["Replied","Call booked","Proposal sent","Won"]));
   return{A,B:live.filter(x=>x.Tier==="B"),email:A.filter(x=>has(x.Email)),prev:A.filter(x=>has(x["Preview link"])||has(x["date:Preview built:start"])),sent,rep,call:A.filter(x=>inS(x,["Call booked","Proposal sent","Won"])),fix:A.filter(x=>!has(x.Email)),ready:A.filter(x=>has(x.Email)&&!sent.includes(x))}}
 function renderJourney(){
