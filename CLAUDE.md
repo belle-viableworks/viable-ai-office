@@ -12,12 +12,13 @@ Besides her weekday shift, Mara has an on-demand task, "Mara on call". The offic
 Every agent is on call: a job, approval, no, pick or comment from Belle on the office screen starts that agent's shift task right away. Scheduled shifts stay as the fallback.
 
 ## Office rules
-See `docs/office-rules.md`. They apply to every agent and every run: START (Roster status and budget), LIMITS, GATES (Outward and Costs money wait for Belle), HAND-OFFS (cap 3), FINISH (one Run Log row), and the Notion view-mode note.
+See `docs/office-rules.md` (short version, Dec 9, 2026). It applies to every agent and every run and wins over anything older, including the text of a scheduled task and older sections of this file or an agent file. The long rule book is history only: `docs/archive/office-rules-before-dec-9.md`.
 
 ## Changing an agent
-Edit its file here and commit. The next shift picks it up. No need to touch the scheduled tasks.
+Edit its file here and commit. The next shift picks it up. A scheduled task's prompt only starts the shift; if it disagrees with the repo, the repo wins.
 
-## Team
+## Team (Dec 9, 2026: Core 6 on)
+On: Mara, Juno, Otto, Ivy, Cleo, Sage. On call: Lex. Paused (shift tasks off, Roster Paused): Edie, Fig, Remy, Rico, Nova, Penny, Mia, Ace. Social and Meta ads are paused. The history below is kept for reference.
 Belle (boss, approves), Vincent = Beans = Amiel (technical, website on Vercel, builds leads), Sammy (Apollo manual emails).
 AI: Mara manager, Juno marketing-manager (leads Cleo, Sage, Fig), Ivy inbox, Rico sales, Cleo copywriter, Remy researcher, Otto outreach, Fig figma-designer, Sage seo-aeo, Edie editor (Live from Dec 2), Nova meta-ads (Meta ads specialist, on call only, from Dec 2), Penny money (Money keeper, weekly Mon 11:13 AM from Dec 7 plus on call; read-only, never pays or cancels), Lex legal (Legal reviewer, on call only, from Dec 5; reviews and suggests, never edits, sends or signs). Ace ad-script-writer was let go on Dec 2 (shift off; reel and ad scripts go to Juno, Cleo or the reel script writer task).
 
