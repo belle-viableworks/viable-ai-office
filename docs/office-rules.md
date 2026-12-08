@@ -14,6 +14,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - Work Orders: collection://42939dee-8f06-819d-87b7-000b2acd6b77
 - Run Log: collection://42939dee-8f06-81f8-92ab-000b2cadf1ae
 - Marketing Tasks: collection://42939dee-8f06-8191-809f-000b010808b3
+- Clients: collection://42239dee-8f06-811a-beaa-000b7fbee523 and Client log: collection://42239dee-8f06-818b-9940-000bcae69809. Ivy logs every client email there each sweep (inbox.md "CLIENT LOG"); the office's Clients tab shows it.
 - Notion has a small query allowance. Read the saved views and filter the results yourself. When a query hits the limit, switch to a view and never loop.
 - The rules live in this repo only. A scheduled task's own text is just the trigger. When it says anything that disagrees with this file, this file wins.
 

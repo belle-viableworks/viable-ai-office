@@ -726,6 +726,19 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .tg .bar{height:6px;border-radius:99px;background:var(--panel-2);margin-top:8px;overflow:hidden}
 .tg .bar i{display:block;height:100%;background:var(--violet);border-radius:99px}
 .tg.ok .bar i{background:var(--good)}
+/* Clients tab (Dec 9) */
+.box.client{display:flex;flex-direction:column;gap:12px}
+.cl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cl-head h3{margin:0;font-size:18px}
+.cl-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cl-steps .cs{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted);text-align:center;position:relative}
+.cl-steps .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.cl-steps .done .dot{background:var(--good);border-color:var(--good);color:#fff}.cl-steps .done .dot svg{width:12px;height:12px;stroke-width:3}
+.cl-steps .now .dot{border-color:var(--violet);background:var(--violet-soft)}.cl-steps .now{color:var(--violet)}.cl-steps .done{color:var(--good)}
+.cl-wait{background:var(--warn-soft);border-radius:12px;padding:10px 14px}.cl-wait b{font-size:13px}.cl-wait ul{margin:4px 0 0;padding-left:18px;font-size:14px}.cl-wait li{margin:2px 0}
+.cl-tl{display:flex;flex-direction:column;gap:2px}.cl-tl>b{font-size:13px;margin-bottom:4px}
+.cl-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;font:inherit;color:inherit;cursor:pointer;width:100%}
+.cl-row:hover{background:var(--panel-2)}.cl-date{font-size:12px;font-weight:700;color:var(--ink-3)}
+.cl-t b{display:block;font-size:14px;font-weight:600}.cl-t span{font-size:12.5px;color:var(--muted)}
 /* Belle, Dec 9: tick a goal off and it goes away */
 .tg.tickable{grid-template-columns:38px minmax(0,1fr) auto auto}
 @media (max-width:600px){.tg.tickable{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}.tg.tickable .ck{display:none}}
@@ -1617,7 +1630,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["ol","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["ol","cl","clog","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -2337,9 +2350,9 @@ function roomAgent(R,name){
   b.append(B("See all of "+nick+"'s jobs, lessons and shifts","wide",null,()=>openAgent(name)));
 }
 /* Rooms are tabs (Belle, Dec 3): opening one takes over the whole screen, like the Marketing HQ tabs. */
-const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["content","pen","Social"],["ads","mega","Meta ads"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["vincent","users","Vincent"]];
+const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["content","pen","Social"],["ads","mega","Meta ads"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["clients","brief","Clients"],["vincent","users","Vincent"]];
 /* Dec 9: research, editing, numbers and money tabs are hidden (code kept for the restart). Social and Meta ads stay, marked paused. */
-const ROOMS_ON=["home","outreach","content","ads","vincent"];
+const ROOMS_ON=["home","outreach","content","ads","clients","vincent"];
 const ROOMS_PAUSED=["content","ads"];/* Belle, Dec 9: keep Social and Meta ads in view while they're paused */
 function tabOf(id){if(id.startsWith("studio:"))return"editing";return TABS.some(t=>t[0]===id)?id:"home"}
 function renderTabs(){const n=$("tabs");if(!n)return;const on=tabOf(current);n.replaceChildren();
@@ -2412,6 +2425,7 @@ renderAll();setInterval(renderAll,60000);
   watch(V_ROSTER,"r",r=>{if(r.length)roster=r.filter(x=>!GONE.has(x.Agent))});
   watch(V_WO,"w",r=>{wos=r.slice().sort((a,b)=>String(b.Created||b.createdTime||"").localeCompare(String(a.Created||a.createdTime||"")))});
   watch(V_OLOG,"ol",r=>{olog=r},120000);
+  watch(V_CLIENTS,"cl",r=>{clients=r},600000);watch(V_CLOG,"clog",r=>{clog=r},300000);
   watch(V_TASKS,"t",r=>{tasks=r.slice().sort((a,b)=>String(a["date:Due:start"]||"9").localeCompare(String(b["date:Due:start"]||"9")))},300000);
   watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_LEADS,"j",r=>{leads=r},300000);
@@ -2800,6 +2814,47 @@ ROOMS.vincent=function(R){vincentBase(R);const b=R.querySelector(".room-body");i
     r.append(send,gm);mb.append(r);parts.push(mb)}
   parts.forEach(p=>b.insertBefore(p,anchor))};
 
+/* ---------------- Clients (Belle, Dec 9: "log all of the updates on each client... this information is in our email") ----------------
+   Reads Notion Clients and Client log. Ivy logs every client email there each shift (inbox.md "CLIENT LOG"). */
+const V_CLIENTS="view://42239dee-8f06-8127-9d9b-000ccd1245c6",V_CLOG="view://42239dee-8f06-8175-81fd-000cb9ac6131",CLOG_DS="42239dee-8f06-818b-9940-000bcae69809";
+let clients=[],clog=[];
+const CL_TYPE={Sales:"k-plan",Payment:"k-approve",Files:"k-pick",Access:"k-pick",Design:"k-plan",Decision:"k-approve",Followup:"k-pick","Follow-up":"k-pick",Issue:"k-money"};
+const logOf=c=>{const id=idOf(c.url);return clog.filter(x=>String(x.Client||"").replace(/-/g,"").toLowerCase().includes(id)).sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))};
+const ago=d=>{if(!d)return"";const t=Date.parse(d);if(!t)return"";const n=Math.round((Date.now()-t)/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"};
+function clogCard(x,c){openDrawer(d=>{cardTop(d,x.Type||"Update",CL_TYPE[x.Type]||"k-pick",cut(plain(x["What happened"])||"(update)",160),[c&&c.Client,x.From?"from "+x.From:"",x["date:Date:start"]?fmtDate(String(x["date:Date:start"]).slice(0,10)):""].filter(Boolean).join(" · "));
+  if(plain(x.Details))d.append(el("p",null,cut(plain(x.Details),1500)));
+  const s=safeUrl(x.Source);if(s){const a=A(/mail\.google/.test(s)?"Open the email":"Open the source",s,"sm","mail");a.style.alignSelf="flex-start";d.append(a)}
+  cardFoot(d,x.url)})}
+async function clientNote(c,txtv){await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:CLOG_DS},pages:[{properties:{"What happened":cut(txtv,180),"Client":[c.url],"date:Date:start":new Date().toISOString(),"date:Date:is_datetime":1,"From":"Belle","Type":"Decision","Details":txtv.slice(0,1900)}}]});
+  clog.unshift({"What happened":cut(txtv,180),Client:JSON.stringify([c.url]),"date:Date:start":new Date().toISOString(),From:"Belle",Type:"Decision",Details:txtv,url:""});refresh()}
+ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--good)","Clients","Every update on each client, from your email");
+  if(!loaded.cl&&!loaded.clog){b.append(el("p","skel",errs.cl?"Can't read Clients right now.":mcp?"Loading…":"Open this page in Claude to see your clients."));return}
+  const act=clients.filter(c=>c.Status!=="Paused"),rest=clients.filter(c=>c.Status==="Paused");
+  if(!clients.length)b.append(el("p","small","No clients yet."));
+  [...act,...rest].forEach(c=>{const box=boxEl("client");const L=logOf(c),last=L[0];
+    const hd=el("div","cl-head");const nm=el("div");nm.style.minWidth="0";nm.append(el("h3",null,c.Client||"(client)"),el("div","small",[c.Package,c["date:Target launch:start"]?"launch "+fmtDate(c["date:Target launch:start"]):"",last?"last update "+ago(last["date:Date:start"]):"no updates logged yet"].filter(Boolean).join(" · ")));
+    hd.append(nm,kindChip(c.Status||"Onboarding",c.Status==="Launched"||c.Status==="Care plan"?"k-approve":c.Status==="Paused"?"k-money":"k-plan"));box.append(hd);
+    /* where it stands: Onboarding > In build > In review > Launched */
+    const ST=["Onboarding","In build","In review","Launched"];const si=Math.max(0,ST.indexOf(c.Status==="Care plan"?"Launched":c.Status));
+    const pr=el("div","cl-steps");ST.forEach((s,i)=>{const st=el("div","cs"+(i<si?" done":i===si?" now":""));const dt=el("span","dot");if(i<si)dt.append(icon("check"));st.append(dt,el("span",null,s));pr.append(st)});box.append(pr);
+    const w=plain(c["Waiting on"]).split(/;\s*|\n/).map(s=>s.trim()).filter(Boolean);
+    if(w.length){const wb=el("div","cl-wait");wb.append(el("b",null,"Waiting on"));const ul=el("ul");w.forEach(s=>ul.append(el("li",null,s)));wb.append(ul);box.append(wb)}
+    const tl=el("div","cl-tl");tl.append(el("b",null,"Latest updates"));
+    if(!L.length)tl.append(el("p","small","Nothing logged yet. Ivy adds every client email here."));
+    L.slice(0,6).forEach(x=>{const r=el("button","cl-row");r.type="button";const dd=x["date:Date:start"];
+      const dte=el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):"");const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));
+      r.append(dte,t,icon("chev","width:15px;height:15px;color:var(--muted)"));r.onclick=()=>clogCard(x,c);tl.append(r)});
+    if(L.length>6){const more=el("details","about");more.append(el("summary",null,"Older updates ("+(L.length-6)+")"));L.slice(6).forEach(x=>{const r=el("button","cl-row");r.type="button";const dd=x["date:Date:start"];const t=el("span","cl-t");t.append(el("b",null,cut(plain(x["What happened"])||"(update)",110)),el("span",null,[x.From,x.Type].filter(Boolean).join(" · ")));r.append(el("span","cl-date",dd?fmtDate(String(dd).slice(0,10)):""),t);r.onclick=()=>clogCard(x,c);more.append(r)});tl.append(more)}
+    box.append(tl);
+    if(mcp){const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px;margin-top:10px";
+      const f=el("form","tweak");f.hidden=true;f.style.cssText="display:flex;flex-direction:column;gap:8px;margin-top:8px";const ta=el("textarea");ta.rows=3;ta.maxLength=1500;ta.placeholder="A note or decision about "+(c.Client||"this client");ta.setAttribute("aria-label","Note about "+(c.Client||"client"));
+      const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const m2=micBtn(ta);if(m2)fr.append(m2);const sv=B("Save to the log","btn-main sm","save");sv.type="submit";fr.append(sv);f.append(ta,fr);
+      f.onsubmit=async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v)return;sv.disabled=true;try{await clientNote(c,v);ta.value="";flash("Saved to "+(c.Client||"the client")+"'s log.");drawRoom(true)}catch(err){sv.disabled=false;showMsg(errText(err,NOTION,"save the note"))}};
+      row.append(B("Catch up from email","btn-main sm","mail",async e=>{const bt=e.currentTarget;bt.disabled=true;try{const k=await mgrJob("Client log: catch up "+(c.Client||"client")+" from email",{x:c},"Belle pressed “Catch up from email” on the Clients tab, "+stamp()+" (Manila time), for this client: "+c.url+"\n\nRun Ivy (the inbox helper). Read every email with this client and their people since the newest Client log row, and add one Client log row per real update (What happened, Date, From, Type, Details, Source = the Gmail thread link, Client = this client). Never copy passwords or logins into Notion. Update the client's Waiting on line if it changed. Then set this Work Order Done with “Logged N updates” in Feedback.");flash(k?"Mara and Ivy are reading the email now.":"Saved. Mara and Ivy catch it up on the next shift.")}catch(err){bt.disabled=false;showMsg(errText(err,NOTION,"send it to Mara"))}}),
+        B("Add a note","sm","pencil",()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()}));
+      const s=safeUrl(c.Website);if(s)row.append(A("Their website",s,"sm","screen"));row.append(A("Open in Notion",c.url,"sm"));
+      box.append(row,f)}
+    b.append(box)})};
 /* ---------------- Research dashboard (Belle, Dec 3: "create a dashboard for research as well. make it easy to visualize") ---------------- */
 let resPick=null;
 function researchDash(){const d=el("div","rdash");const all=wos.filter(isRes);const r=(resPick&&all.find(w=>w.url===resPick))||all[0]||null;
