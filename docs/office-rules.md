@@ -5,6 +5,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - On (the Core 6): Mara (Manager), Juno (Marketing manager), Otto (Outreach), Ivy (Inbox), Cleo (Copywriter), Sage (SEO/AEO).
 - On call only: Lex (Legal).
 - Paused since Dec 9: Edie, Fig, Remy, Rico, Nova, Penny, Mia and Ace. Their shift tasks are off. Never hand work to a paused agent. Give it to Mara instead, and she tells Belle if it really needs them.
+- Research (market, competitors) is Juno's while Remy is paused (Belle, Dec 9): a research job goes to Juno, who proposes from it.
 - Humans: Belle (the boss, who decides and approves), Vincent (also called Beans or Amiel; handles the website and builds leads), Sammy (Apollo emails). Times are in Manila.
 - Focus: marketing only. Social posting and Meta ads are paused until Belle restarts them.
 
