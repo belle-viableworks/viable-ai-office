@@ -81,6 +81,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
   - Tier A gets a preview and is sent from belle@viable-works.com.
   - Tier B gets no preview and goes through Sammy's Apollo sequence.
   - There is no Tier C.
+  - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
 - Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
   - On a reply, set Stage Replied and Replied on.
   - If the last email gets no reply, set Lost, No reply, Sequence done, Check back later.
