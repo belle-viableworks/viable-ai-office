@@ -249,6 +249,8 @@ h3{font-size:15px;font-weight:700}
 .choice.best{border-color:var(--violet)}
 .choice .tag{font-size:12px;color:var(--violet);background:var(--violet-soft);border-radius:999px;padding:2px 9px}
 .acts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.later{align-self:center;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink-3);font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer}
+.later:hover{color:var(--ink);background:var(--panel-2)}
 .act{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:14px 10px;font-weight:800;font-size:15px;border:1.5px solid var(--line);background:var(--panel)}
 .act svg{width:20px;height:20px}
 .act.yes{background:var(--violet);border-color:var(--violet);color:#fff}
@@ -780,7 +782,8 @@ const V_DECS="https://www.notion.so/42239dee8f06814c9ed7d8cfca70cb34?v=42a39dee8
 const V_HUDN="https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42a39dee8f06819aa7b2000ce450724e";
 const IDEAS_URL="https://app.notion.com/p/42939dee8f0681f1ac26caccc5f4d595";
 const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
-const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n");
+/* Notion escapes [ ] | $ ~ in text ("\\[Pick: ...\\]"), which made Your move lines read oddly and hid the pick buttons (Belle, Dec 9) */
+const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n").replace(/\\([\[\]|$*_~#>()])/g,"$1");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
 const SHIFTS={"Manager":"trig_011CaF6oSULZTLaRg2wpUfQN","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01EqbwhBzDdpTMW3krCgpC5B","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
@@ -1666,18 +1669,24 @@ const pennyHired=()=>roster.some(x=>/money|penny|account/i.test(String(x.Agent||
 /* ---------- decisions: everything waiting for Belle, one at a time ---------- */
 const answered=new Set();
 const decKey=d=>d.k==="wo"?"w"+(pg(d.w.url)||d.w.Request):d.k==="lab"?"l"+(pg(d.x.url)||d.x.Experiment):"p"+(pg(d.p.x.url)||d.p.t);
+/* Belle, Dec 9: "there should be an option for me to skip review for now or deprioritize it". Skip for now hides a decision on this screen until tomorrow. Nothing changes in Notion. */
+let snoozed={},snzN=0;try{snoozed=JSON.parse(localStorage.getItem("vw-snooze")||"{}")||{}}catch(e){}
+const isSnoozed=k=>!!snoozed[k]&&snoozed[k]>manilaISO();
+function snooze(k){const t=new Date(Date.parse(manilaISO()+"T00:00:00Z")+864e5).toISOString().slice(0,10);snoozed[k]=t;Object.keys(snoozed).forEach(x=>{if(snoozed[x]<=manilaISO())delete snoozed[x]});try{localStorage.setItem("vw-snooze",JSON.stringify(snoozed))}catch(e){}}
+function unsnoozeAll(){snoozed={};try{localStorage.removeItem("vw-snooze")}catch(e){}renderAll()}
 function decisions(){
   const out=[];if(loaded.w)wos.filter(w=>needsYou(w)&&!/^research\s*:/i.test(w.Request||"")).forEach(w=>out.push({k:"wo",w,agent:agentOfWO(w.Agent)}));
   /* Dec 9: Ideas Inbox, huddle and decision-log proposals are off (CLAUDE.md), so they no longer count as decisions */
   if(loaded.lab)labReady().forEach(x=>out.push({k:"lab",x,agent:"Vincent"}));
   const rank=d=>{if(d.k==="prop")return 5;if(d.k==="lab")return 4.5;const w=d.w,y=yourMove(w);return isJunoProp(w)?0:y&&y.opts&&y.opts.length?1:w.Gate==="Costs money"?2:w.Gate==="Outward"?3:4};
-  out.forEach(d=>d.key=decKey(d));return out.filter(d=>!answered.has(d.key)).sort((a,b)=>rank(a)-rank(b));
+  out.forEach(d=>d.key=decKey(d));const open=out.filter(d=>!answered.has(d.key));snzN=open.filter(d=>isSnoozed(d.key)).length;return open.filter(d=>!isSnoozed(d.key)).sort((a,b)=>rank(a)-rank(b));
 }
 function decKind(d){if(d.k==="prop")return[d.p.tag,"k-plan"];if(d.k==="lab")return["Lab idea","k-pick"];const w=d.w,y=yourMove(w);
   if(isJunoProp(w))return["Plan change","k-plan"];if(y&&y.opts&&y.opts.length)return["Pick one","k-pick"];if(isReel(w))return["Watch it","k-approve"];if(isFind(w))return["Report","k-pick"];
   if(w.Gate==="Costs money")return["Costs money","k-money"];if(w.Gate==="Outward")return["Goes out","k-approve"];return["Approve","k-approve"]}
 const stripJ=t=>String(t||"").replace(/^juno proposes\s*:?\s*/i,"");
-function decQ(d){if(d.k==="prop")return d.p.t;if(d.k==="lab"){const q=plain(d.x["Needs from Belle"]).trim();return q?cut(q,160):"Pursue "+(d.x.Experiment||"this experiment")+"?"}const y=yourMove(d.w);return y?y.t:stripJ(d.w.Request)||"(untitled)"}
+const cap1=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function decQ(d){if(d.k==="prop")return d.p.t;if(d.k==="lab"){const q=plain(d.x["Needs from Belle"]).trim();return q?cut(q,160):"Pursue "+(d.x.Experiment||"this experiment")+"?"}const y=yourMove(d.w);return cap1(y?y.t:stripJ(d.w.Request))||"(untitled)"}
 function decFrom(d){if(d.k==="prop")return d.p.by?"From "+cut(d.p.by,60):d.p.tag;if(d.k==="lab")return"Lab · "+cut(d.x.Experiment||"",70);const w=d.w,y=yourMove(w);
   return y?cut(stripJ(w.Request),80):w["date:Due:start"]?"Due "+fmtDate(w["date:Due:start"]):"Waiting for your OK"}
 /* the 4 things Belle asked to see on every plan change (Dec 3): research, what to do, what it means, cost */
@@ -1791,6 +1800,8 @@ function drawCard(){
   const tb=el("button","act tw");tb.type="button";tb.append(icon(d.k==="lab"?"chat":"pencil"),document.createTextNode(d.k==="lab"?"Comment":"Tweak it"));acts.append(tb);
   if(opts.length)acts.classList.add("two");
   body.append(acts);
+  const later=el("button","later");later.type="button";later.append(icon("clock","width:15px;height:15px"),document.createTextNode("Skip for now · ask me tomorrow"));
+  later.onclick=()=>{snooze(d.key);queue.splice(qi,1);flash("Skipped. It comes back tomorrow.");renderAll();drawCard()};body.append(later);
   const ta=el("textarea");ta.maxLength=600;ta.placeholder=d.k==="lab"?"Your note for Vincent. Type it, or tap the mic and say it.":"What should "+nick+" change? Type it, or tap the mic and say it.";ta.setAttribute("aria-label","Your note for "+nick);
   const row=el("div","row");const mb=micBtn(ta);if(mb){mb.style.height="44px";mb.style.padding="0 16px";row.append(mb)}const sb=el("button","btn btn-main");sb.type="submit";sb.style.flex="1";sb.append(icon("arrow"),document.createTextNode(d.k==="lab"?"Send to Mara":"Send to "+nick));row.append(sb);
   tw.append(ta,row);body.append(tw,zone);
@@ -1810,6 +1821,7 @@ function renderLeft(){
   const m=$("moves");m.replaceChildren();
   ds.slice(0,3).forEach(d=>{const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,kindChip(kl,kc));b.onclick=()=>startWalk(d);m.append(b)});
   if(n>3)m.append(el("p","moremoves","+ "+(n-3)+" more in the walkthrough"));
+  if(snzN){const sb=el("button","later");sb.type="button";sb.append(icon("clock","width:14px;height:14px"),document.createTextNode(snzN+" skipped till tomorrow · show "+(snzN>1?"them":"it")+" now"));sb.onclick=unsnoozeAll;m.append(sb)}
   renderRepCard();
 }
 /* Remy's research: the newest "Research:" Work Order (Output = his page). Older research rows count too. */
