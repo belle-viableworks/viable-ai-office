@@ -42,3 +42,7 @@ One app: the office is home and Marketing HQ lives inside it as rooms. Belle ans
 
 ## Shared desk with Vincent (Dec 3, 2026)
 Belle, Vincent and both their agents share one Notion desk (Desk log, Lab, shared Drive folder) instead of email. Mara runs it: Vincent's asks become one YOUR MOVE each for Belle, her answers go back on the row, and his product experiments reach her as Pursue / Park. Rules: docs/office-rules.md "Shared desk with Vincent" and manager.md "SHARED DESK WITH VINCENT".
+
+## Preview follow-ups, Dec 7
+- Tier A preview emails run Day 1, Day 7 (GIF) and Day 14 (final note), 7 days apart, in one Gmail thread. Belle checks and schedules each one herself.
+- Every weekday, Mara's shift runs the PREVIEW FOLLOW-UPS block in `.claude/agents/outreach.md`: it drafts the follow-ups due that day as Gmail drafts, logs them in the Outreach Log, and puts a reminder first in Belle's "Needs you". Nobody sends or schedules for her.
