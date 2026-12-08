@@ -77,6 +77,13 @@ h3{font-size:15px;font-weight:700}
 .hello{display:flex;flex-direction:column;gap:14px}
 .due{display:flex;align-items:center;gap:12px;background:var(--violet-soft);border-radius:14px;padding:12px 14px}
 .due .num{font-size:28px;font-weight:800;color:var(--violet);font-variant-numeric:tabular-nums;min-width:28px;text-align:center}
+/* Belle, Dec 9: "add a checkmark if there's nothing for me just so I feel more accomplished" */
+.due.clear{background:var(--good-soft)}
+.due.clear .num{width:40px;height:40px;min-width:40px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.due.clear .num svg{width:22px;height:22px;stroke-width:3}
+.due.clear b{color:var(--good)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.due.clear .num{animation:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:10px 16px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;transition:background .15s,transform .15s}
 .btn:active{transform:scale(.98)}
 .btn-main,.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
@@ -1816,8 +1823,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("walk").hidden)e
 /* ---------- left column ---------- */
 function renderLeft(){
   const ds=decisions(),n=ds.length,nj=wos.filter(w=>withJuno(w)&&!isNoted(w)).length;
-  $("due-n").textContent=loaded.w?String(n):"–";
-  $("due-t").textContent=!loaded.w?(errs.w?"Can't read Work Orders right now.":mcp?"Loading the office…":"Open this page in Claude to see your office."):n===1?"decision needs you":n?"decisions need you":"Nothing needs you";
+  const clear=loaded.w&&!n,dn=$("due-n");dn.parentElement.classList.toggle("clear",clear);
+  if(clear){if(!dn.querySelector("svg")){dn.replaceChildren(icon("check"));dn.setAttribute("aria-label","All done")}}else{dn.removeAttribute("aria-label");dn.textContent=loaded.w?String(n):"–"}
+  $("start").hidden=clear;
+  $("due-t").textContent=!loaded.w?(errs.w?"Can't read Work Orders right now.":mcp?"Loading the office…":"Open this page in Claude to see your office."):n===1?"decision needs you":n?"decisions need you":"All clear. Nothing needs you";
   $("due-s").textContent=!loaded.w?"":n?"About "+Math.max(1,Math.ceil(n*.8))+" minute"+(n>1?"s":"")+"."+(nj?" Juno is checking "+nj+" more first.":""):nj?"Juno is checking "+nj+" draft"+(nj>1?"s":"")+" before they reach you.":"The team is on it.";
   $("start").disabled=!n;
   const m=$("moves");m.replaceChildren();
