@@ -41,7 +41,8 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - YES FIRST: a proposal waits for Belle's yes before anyone briefs, hands off or builds anything.
 - HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
 - CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.
-- Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
+- Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him.
+- VINCENT'S DESK FIRST (approved change, Belle, Dec 9): the agent who writes a "Task for Vincent" Work Order also adds, in the same run, one Desk log row on the shared desk (collection://42b39dee-8f06-8153-93a5-000b8e2175d7): Summary = the task in one line, Type Ask, From = you (Ivy, or Other agent), For Vincent, Status New, Due, Link = the Work Order, Details = the fix and its Done when line. His agent reads it within hours, so he does not wait for Mara's next email. Mara still makes the Marketing Tasks row, links it on that desk row (she adds no second row), sends the email, and lists for Belle any task emailed 3 times and still open. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
 - FINISH: write ONE Run Log row on every run, even an empty one. Never delete a row: set it to Dropped instead. End with 2 lines: what you did and what is waiting on Belle.
 
 ## Belle hears from the office once a day
