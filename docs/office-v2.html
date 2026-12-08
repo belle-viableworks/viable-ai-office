@@ -796,7 +796,9 @@ const videoSrc=w=>{const f=txt(w.Feedback);const n=f.match(/Video asset \(new of
 const isReel=w=>w.Agent==="Editor"&&/reel|video/i.test(w.Request||"")&&!!(safeUrl(w.Output)||videoSrc(w));
 /* "YOUR MOVE" (Belle, Dec 3): every ask to Belle starts with one short line, so she can say okay without reading the whole note. */
 const cutTo=(t,n)=>t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"\u2026":t;
-const yourMove=w=>{const f=txt(w.Feedback);let m=f.match(/^\s*YOUR MOVE:\s*(.+)$/im);if(m){let t=m[1].trim(),opts=[];const pk=t.match(/\[\s*(?:pick|options?|choose)\s*:\s*([^\]]+)\]/i);if(pk){opts=pk[1].split("|").map(x=>x.trim()).filter(Boolean).slice(0,4).map(x=>cutTo(x,40));t=t.replace(pk[0],"").trim()}return {t:cutTo(t,170),own:true,opts}}
+/* Notion stores [ ] * _ etc. escaped with a backslash; show them plain (Belle, Dec 8: "Why are there slashes at the end?") */
+const unesc=t=>String(t).replace(/\\([\[\]()*_`#~>|\\-])/g,"$1");
+const yourMove=w=>{const f=unesc(txt(w.Feedback));let m=f.match(/^\s*YOUR MOVE:\s*(.+)$/im);if(m){let t=m[1].trim(),opts=[];const pk=t.match(/\[\s*(?:pick|options?|choose)\s*:\s*([^\]]+)\]/i);if(pk){opts=pk[1].split("|").map(x=>x.trim()).filter(Boolean).slice(0,4).map(x=>cutTo(x,40));t=t.replace(pk[0],"").trim()}return {t:cutTo(t,170),own:true,opts}}
   m=f.match(/Waiting on you:\s*([^\n]+?)(?:\.(?:\s|$)|$)/i);if(m)return {t:cutTo(m[1].trim(),170),own:false};return null};
 const moveFallback=w=>isReel(w)?"Watch the video. Happy? Approve. Not yet? Comment what to change.":w.Gate==="Costs money"?"Okay to spend on this? Approve, or comment what to change.":w.Gate==="Outward"?"Okay to send or post this? Approve, or comment what to change.":isFind(w)?"Read the report and approve the fixes you want.":"Have a look. Approve if it's good, or comment what to change.";
 /* Belle, Dec 3: "If you ask me to decide, give me a quick decision option. If you ask me to approve, an approve option. Also a reject option." */
