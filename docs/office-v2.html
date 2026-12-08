@@ -2186,8 +2186,8 @@ const ROOMS={
   /* 1. waiting on you */
   const yb=boxEl(null);const yh=el("div","row");yh.style.cssText="gap:8px;margin-bottom:6px";yh.append(icon("flag","color:var(--violet)"),el("b",null,"Waiting on you"));yb.append(yh);
   const nl=decButtons(yb,d=>d.k==="lab");const yl=el("div","list");
-  deskB.forEach(r=>{const go=safeUrl(r["Work Order"])||safeUrl(r.Link)||safeUrl(r.url);const dd=r["date:Due:start"];
-    yl.append(liRow(cut(r.Summary||"(ask)",100),[r.Type,r.From?"from "+r.From:""].filter(Boolean).join(" · "),dd?fmtDate(dd):"",go?()=>window.open(go,"_blank","noopener"):null))});
+  deskB.forEach(r=>{const dd=r["date:Due:start"];
+    yl.append(liRow(cut(r.Summary||"(ask)",100),[r.Type,r.From?"from "+r.From:""].filter(Boolean).join(" · "),dd?fmtDate(dd):kindChip("Answer","k-pick"),()=>askCard(r)))});
   if(!nl&&!deskB.length)yl.append(el("p","small","Nothing from Vincent needs you."));yb.append(yl);
   b.append(yb);
   /* 2. waiting on Vincent */
@@ -2196,13 +2196,13 @@ const ROOMS={
   const vPr=t=>{const dd=t["date:Due:start"];if(dd&&dd<today)return 0;return({"Doing":1,"This week":2,"Backlog":3}[t.Status]||4)};
   const live=vOpen.filter(t=>!vGone.has(t.url)&&t.Status!=="Waiting"),parked=vOpen.filter(t=>!vGone.has(t.url)&&t.Status==="Waiting");
   live.slice().sort((a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"))).forEach(t=>vl.append(vRow(t,today)));
-  deskV.slice(0,5).forEach(r=>{const dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",safeUrl(r.url)?()=>window.open(r.url,"_blank","noopener"):null))});
+  deskV.slice(0,5).forEach(r=>{const dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",()=>owedCard(r,"desk")))});
   if(!live.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));vb.append(vl);
   if(parked.length){const pk=el("details","about");pk.append(el("summary",null,"Parked for later ("+parked.length+")"));const pl=el("div","list");parked.forEach(t=>pl.append(vRow(t,today,true)));pk.append(pl);vb.append(pk)}
   b.append(vb);
   /* 3. done this week: folded away so finished work doesn't crowd the screen */
   if(vDone.length){const dn=el("details","about");dn.append(el("summary",null,"Done this week ("+vDone.length+")"));const dl=el("div","list");
-    vDone.slice(0,10).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,safeUrl(t.url)?()=>window.open(t.url,"_blank","noopener"):null)));dn.append(dl);b.append(dn)}
+    vDone.slice(0,10).forEach(t=>dl.append(liRow(cut(t.Task||"(task)",100),t.Notes?cut(plain(t.Notes),90):"",null,()=>doneCard(t))));dn.append(dl);b.append(dn)}
   b.append(A("Open the shared desk in Notion",DESK_URL,"wide","arrow"))},
  money(R){const hired=pennyHired();const b=roomHead(R,"wallet","var(--warn-soft)","var(--warn)","Money desk",hired?"Penny keeps track of the money. She only reads and reports.":"Penny runs this once you say yes");
   const n=decButtons(b,d=>d.agent==="Money"||(d.k==="wo"&&/penny|money agent/i.test(d.w.Request||"")));
@@ -2598,8 +2598,63 @@ ROOMS.money=function(R){const hired=pennyHired();const b=roomHead(R,"wallet","va
 /* ---------------- Vincent: copy, email and his to-do list in one tap ---------------- */
 /* a row on Vincent's list: tap to open it in Notion, tick Done to close it (it disappears here) */
 const vGone=new Set();
+/* Belle, Dec 9 (comment on Vincent's desk): "Instead of redirecting me to Notion, it should pop up like decisions for me to make, just like cards."
+   Every row on Vincent's desk opens as a card here. Notion stays one small link at the bottom. */
+const idOf=u=>{const m=String(u||"").replace(/-/g,"").match(/[0-9a-f]{32}/i);return m?m[0].toLowerCase():""};
+function deskQs(text){const t=plain(text||"");const parts=t.split(/\s*\((\d)\)\s+/);if(parts.length<5)return{intro:t,qs:[]};
+  const intro=parts[0].replace(/\s*(Two|Three|Four|\d)\s+questions? for you:?\s*$/i,"").trim();const qs=[];
+  for(let i=1;i<parts.length;i+=2){const q=parts[i+1].trim();const m=q.match(/\bRecommend(?:s|ed|ation)?:?\s+([^.]+)\.?\s*$/i);qs.push({n:parts[i],q:m?q.slice(0,m.index).trim():q,rec:m?m[1].trim():""})}
+  return{intro,qs}}
+function cardTop(d,chip,chipCls,title,sub){const r=el("div","row");r.style.cssText="justify-content:space-between;align-items:flex-start;gap:10px";const t=el("div");t.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0";
+  const c=kindChip(chip,chipCls);c.style.alignSelf="flex-start";const h=el("div","q",title);h.id="d-title";h.style.fontSize="21px";t.append(c,h);if(sub)t.append(el("div","small",sub));
+  const x=el("button","x","✕");x.type="button";x.setAttribute("aria-label","Close");x.onclick=closeDrawer;r.append(t,x);d.append(r)}
+function cardFoot(d,url){const u=safeUrl(url);if(!u)return;const a=el("a","small",null);a.href=u;a.target="_blank";a.rel="noopener";a.textContent="Open in Notion";a.style.cssText="align-self:flex-start;color:var(--ink-3);margin-top:4px";d.append(a)}
+function recBoxEl(who,t){const b=el("div","rec");const g=el("div","gic");g.append(icon("check"));const tx=el("div");tx.append(el("b",null,who+" recommends"),el("p",null,t));b.append(g,tx);return b}
+function doneMsg(d,msg){[...d.children].slice(1).forEach(n=>n.remove());const s=el("div","sent fade");const big=el("div","big");big.append(icon("check"));s.append(big,el("h2",null,msg));const bk=B("Back to Vincent's desk","btn-main",null,closeDrawer);s.append(bk);d.append(s);bk.focus()}
+/* an ask from Vincent (or his agent) that waits for Belle */
+async function answerAsk(r,answer){const line="Belle, "+stamp()+": "+answer;
+  await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(r),command:"update_properties",properties:{Answer:(line+"\n"+plain(r.Answer)).trim().slice(0,1900),Status:"Done"}});
+  deskB=deskB.filter(x=>x!==r);
+  const w=wos.find(x=>x.url&&idOf(x.url)===idOf(r["Work Order"]));
+  if(w){await setWO(w,{Approved:"__YES__","New comment":"__YES__",Feedback:("Belle, "+stamp()+": DECISION on Vincent's ask: "+answer+"\n"+txt(w.Feedback)).trim().slice(0,1900)});const k=await callMara();refresh();return k}
+  const k=await mgrJob("Belle answered Vincent: "+cut(plain(r.Summary),200),{x:r},"Belle answered this ask from Vincent's desk on the office screen, "+stamp()+" (Manila time): "+r.url+"\n\nHer answer: "+answer+"\n\nPut her answer into action (tell Otto or whoever it affects), add one Desk log row For Vincent, Type Answer, From Mara, with her answer, then set this Work Order Done.");refresh();return k}
+function askCard(r){openDrawer(d=>{const who=r.From||"Vincent";const dd=r["date:Due:start"];
+  cardTop(d,"Vincent asks","k-pick",cut(plain(r.Summary)||"(ask)",160),[who,r.Created?"sent "+fmtDate(String(r.Created).slice(0,10)):"",dd?"needed by "+fmtDate(dd):""].filter(Boolean).join(" · "));
+  const {intro,qs}=deskQs(r.Details);
+  if(qs.length){if(intro){const bg=el("details","about");bg.append(el("summary",null,"What he did"),el("p","small",intro));d.append(bg)}
+    qs.forEach(x=>{const b=boxEl(null);b.style.cssText="display:flex;flex-direction:column;gap:8px";b.append(el("b",null,"Question "+x.n),el("p",null,x.q));if(x.rec){const rc=el("div","small");rc.style.color="var(--violet)";rc.append(el("b",null,"Recommended: "),document.createTextNode(x.rec));b.append(rc)}d.append(b)})}
+  else{if(intro)d.append(el("p",null,cut(intro,1200)));const m=intro.match(/\bRecommend(?:s|ed|ation)?:?\s+([^.]+)\./i);if(m)d.append(recBoxEl(who,m[1]))}
+  const allRec=qs.length?qs.every(x=>x.rec):/\brecommend/i.test(plain(r.Details));
+  if(!mcp){cardFoot(d,r.url);return}
+  const acts=el("div","acts");const tw=el("form","tweak");tw.hidden=true;tw.style.cssText="display:flex;flex-direction:column;gap:8px";
+  const ta=el("textarea");ta.rows=4;ta.maxLength=1500;ta.placeholder=qs.length?"e.g. 1 yes, 2 use Katie's":"Your answer";ta.setAttribute("aria-label","Your answer");
+  const lock=on=>d.querySelectorAll("button").forEach(b=>{if(!b.classList.contains("x"))b.disabled=on});
+  const go=async ans=>{lock(true);try{const k=await answerAsk(r,ans);flash("Answer saved.");doneMsg(d,k?"Mara has your answer and passes it on now.":"Saved. Mara passes it on next shift.");renderAll()}catch(e){lock(false);showMsg(errText(e,NOTION,"save your answer"))}};
+  const yes=B(allRec?(qs.length>1?"Yes to all recommendations":"Yes, go with the recommendation"):"Yes, go ahead","btn-main","check",()=>go(allRec?(qs.length?"Yes to all recommendations ("+qs.map(x=>x.n+": "+x.rec).join("; ")+").":"Yes, go with the recommendation."):"Yes, go ahead."));
+  const mine=B("Answer my way","","pencil",()=>{tw.hidden=!tw.hidden;if(!tw.hidden)ta.focus()});
+  const seen=B("Seen, nothing to add","",null,async()=>{lock(true);try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(r),command:"update_properties",properties:{Status:"Seen"}});deskB=deskB.filter(x=>x!==r);doneMsg(d,"Marked as seen.");renderAll();refresh()}catch(e){lock(false);showMsg(errText(e,NOTION,"save it"))}});
+  acts.append(yes,mine,seen);d.append(acts);
+  const rr=el("div","row");rr.style.cssText="gap:8px;flex-wrap:wrap";const m2=micBtn(ta);if(m2)rr.append(m2);const snd=B("Send my answer","btn-main sm","send");snd.type="submit";rr.append(snd);tw.append(ta,rr);
+  tw.onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(v)go(v)};d.append(tw);cardFoot(d,r.url)})}
+/* something Vincent owes: a Marketing Tasks row (kind "task") or a Desk log ask For Vincent (kind "desk") */
+function owedCard(t,kind,quiet){openDrawer(d=>{const today=manilaISO();const dd=t["date:Due:start"];const late=!quiet&&dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
+  const title=kind==="task"?plain(t.Task)||"(task)":plain(t.Summary)||"(note)";
+  cardTop(d,late?"Overdue":quiet?"Parked":"Waiting on Vincent",late?"k-money":"k-approve",cut(title,160),[kind==="task"?(t.Status==="Doing"?"Started":t.Status):"On the desk"+(t.From?" · from "+t.From:""),dd?"due "+fmtDate(dd):"",pushed>1?"pushed "+pushed+"x":""].filter(Boolean).join(" · "));
+  const body=kind==="task"?plain(t.Notes):plain(t.Details);if(body)d.append(el("p",null,cut(body,1200)));
+  if(t["Done when"]){const b=boxEl(null,"Done when");b.append(el("p",null,plain(t["Done when"])));d.append(b)}
+  if(kind==="desk"&&plain(t.Answer)){const b=boxEl(null,"Answer so far");b.append(el("p",null,cut(plain(t.Answer),600)));d.append(b)}
+  if(late)d.append(recBoxEl("Mara","It's overdue, so Mara checks in with Vincent in today's email. Tick it done if he already finished."));
+  if(!mcp){cardFoot(d,t.url);return}
+  const set=async(props,msg,b)=>{d.querySelectorAll(".acts button").forEach(x=>x.disabled=true);try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(t),command:"update_properties",properties:props});vGone.add(t.url);if(kind==="desk")deskV=deskV.filter(x=>x!==t);flash(msg);doneMsg(d,msg);drawRoom(false);refresh()}catch(e){d.querySelectorAll(".acts button").forEach(x=>x.disabled=false);showMsg(errText(e,NOTION,"save it"))}};
+  const acts=el("div","acts");
+  acts.append(B("It's done","btn-main","check",()=>set({Status:"Done"},"Done. It's off Vincent's list.")));
+  if(kind==="task"&&!quiet)acts.append(B("Park it for later","","clock",()=>set({Status:"Waiting"},"Parked. It's folded away under Parked.")));
+  if(kind==="task"&&quiet)acts.append(B("Back on his list","","arrow",()=>set({Status:"This week"},"Back on Vincent's list for this week.")));
+  if(kind==="desk")acts.append(B("Not needed any more","","x",()=>set({Status:"Dropped"},"Dropped. It's off Vincent's desk.")));
+  d.append(acts);cardFoot(d,t.url)})}
+function doneCard(t){openDrawer(d=>{cardTop(d,"Done","k-approve",cut(plain(t.Task)||"(task)",160),"Vincent finished this");const n=plain(t.Notes);if(n)d.append(el("p",null,cut(n,1200)));if(t["Done when"]){const b=boxEl(null,"Done when");b.append(el("p",null,plain(t["Done when"])));d.append(b)}cardFoot(d,t.url)})}
 function vRow(t,today,quiet){const dd=t["date:Due:start"];const late=!quiet&&dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
-  const r=el("div","li vrow");const a=el(safeUrl(t.url)?"button":"div","vmain");if(safeUrl(t.url)){a.type="button";a.onclick=()=>window.open(t.url,"_blank","noopener")}
+  const r=el("div","li vrow");const a=el("button","vmain");a.type="button";a.onclick=()=>owedCard(t,"task",quiet);
   a.append(el("b",null,cut(plain(t.Task)||"(task)",100)),el("span",null,[t.Status==="Doing"?"Started":quiet?"Parked":"",dd?"due "+fmtDate(dd):"",pushed>1?"pushed "+pushed+"x":""].filter(Boolean).join(" · ")));r.append(a);
   if(late)r.append(kindChip("Overdue","k-money"));
   if(mcp&&!quiet){const ok=el("button","vdone");ok.type="button";ok.title="Mark done";ok.setAttribute("aria-label","Mark done: "+plain(t.Task||"task"));ok.append(icon("check"),document.createTextNode("Done"));
