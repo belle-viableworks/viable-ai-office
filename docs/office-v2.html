@@ -1015,9 +1015,34 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .sr-t{flex:1;min-width:0;display:flex;flex-direction:column}.sr-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-kind{flex:none;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .sr-none{margin:0;padding:14px;color:var(--muted);font-size:14px}
-.ideabank{display:flex;flex-direction:column;gap:12px}
-.ideabank .ask{box-shadow:none;background:var(--panel-2);border-color:transparent;flex:none}
-.ideabank .jobs{margin-top:0}
+.ideabank{display:flex;flex-direction:column;gap:14px}
+.ib-head{display:flex;align-items:center;gap:10px}.ib-head h2{margin:0}
+.ib-clear{margin-left:auto;border:0;background:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 4px;min-height:32px}
+.ib-clear:hover{color:var(--ink)}
+.ib-log{display:flex;flex-direction:column;gap:10px}
+.ib-log .cm{display:flex;gap:8px;align-items:flex-end;align-self:stretch;width:100%}
+.ib-log .cm.me{justify-content:flex-end;height:auto;border-radius:0;background:none;color:inherit;font-weight:inherit;place-items:normal}
+.ib-log .cb{max-width:88%;font-size:14.5px;line-height:1.45;border-radius:18px;padding:10px 14px;background:var(--panel-2);border:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ib-log .cm.mara .cb{border-bottom-left-radius:6px}
+.ib-log .cm.me .cb{background:var(--violet-soft);border-bottom-right-radius:6px}
+.ib-log .cb.wait{color:var(--muted)}
+.ib-more{align-self:center;border:0;background:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 8px;min-height:32px}
+.ib-job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-left:36px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font:inherit;color:inherit;text-align:left;cursor:pointer;width:calc(100% - 36px)}
+.ib-job b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13.5px;line-height:1.3;overflow:hidden}
+.ib-job span.s{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.ib-job .st{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--panel-2);color:var(--ink-2)}
+.ib-job .st.working{background:var(--violet-soft);color:var(--violet)}.ib-job .st.done{background:var(--good-soft);color:var(--good)}.ib-job .st.fail{background:var(--stop-soft);color:var(--stop)}
+.ib-sug{display:flex;flex-wrap:wrap;gap:8px}
+.ib-sug button{border:1px solid var(--line);background:var(--panel);border-radius:99px;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;min-height:36px;color:var(--ink-2)}
+.ib-sug button:hover{border-color:var(--violet);color:var(--violet)}
+.ib-note{font-size:13px;color:var(--muted)}.ib-note.err{color:var(--stop)}
+.ib-form{display:flex;flex-direction:column;gap:8px;background:var(--panel-2);border-radius:18px;padding:12px 12px 10px 16px}
+.ib-form textarea{border:0;background:transparent;outline:0;font:inherit;font-size:15px;line-height:1.45;color:inherit;resize:none;min-height:66px;max-height:280px;overflow-y:hidden;padding:2px 0;width:100%;display:block}
+.ib-form textarea::placeholder{color:var(--muted)}
+.ib-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.ib-bar #ask-mic{margin-right:auto}
+.ib-send{min-height:40px;padding:0 20px}
+@media (max-width:600px){.ib-log .cb{max-width:92%}.ib-job{margin-left:0;width:100%}}
 /* ---- Q4 + Q1 goals card (Dec 9, replaces "Where outreach stands") ---- */
 .card.goals{padding:28px 30px;display:flex;flex-direction:column}
 .gq-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1115,15 +1140,13 @@ details.au-row>summary::-webkit-details-marker{display:none}
         <button class="btn btn-main wide" id="start" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Walk me through them</button>
         <div class="moves" id="moves"></div>
       </section>
-      <section class="card pad ideabank" id="ideabank">
-        <div class="sec-title"><h2>Idea bank</h2></div>
-        <form class="ask" id="ask">
-          <svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <textarea id="ask-in" rows="1" maxlength="8000" autocomplete="off" placeholder="Give Mara an idea or a job" aria-label="Give Mara an idea or a job"></textarea>
-          <span id="ask-mic"></span>
-          <button class="send" type="submit" aria-label="Send to Mara"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      <section class="card pad ideabank" id="ideabank" aria-label="Chat with Mara">
+        <div class="ib-head"><span id="ib-face"></span><h2>Chat with Mara</h2><button class="ib-clear" id="ib-clear" type="button" hidden>Clear</button></div>
+        <div class="ib-log" id="ib-log" aria-live="polite"></div>
+        <form class="ib-form" id="ask">
+          <textarea id="ask-in" rows="3" maxlength="2000" autocomplete="off" placeholder="Give Mara a job or an idea, or ask how things are going" aria-label="Message for Mara"></textarea>
+          <div class="ib-bar"><span id="ask-mic"></span><button class="btn btn-main ib-send send" type="submit">Send</button></div>
         </form>
-        <div class="jobs" id="jobs" hidden></div>
       </section>
       <section class="card pad repcard" id="repcard"></section>
     </aside>
@@ -1427,8 +1450,8 @@ function showMsg(text){const m=$("msg");if(!text){m.hidden=true;return}m.classNa
 
 /* drawer */
 let lastFocus=null,curBuild=null,chatCtl=null;
-function openDrawer(build){micStop();if(chatCtl){chatCtl.abort();chatCtl=null}if($("drawer").hidden)lastFocus=document.activeElement;curBuild=build;const d=$("drawer");d.classList.remove("chat");d.replaceChildren();build(d);d.hidden=false;$("scrim").hidden=false;d.scrollTop=0;const f=d.querySelector("button,input,select,textarea,a");f&&f.focus()}
-function closeDrawer(){micStop();if(chatCtl){chatCtl.abort();chatCtl=null}$("drawer").hidden=true;$("scrim").hidden=true;curBuild=null;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function openDrawer(build){micStop();if($("drawer").hidden)lastFocus=document.activeElement;curBuild=build;const d=$("drawer");d.classList.remove("chat");d.replaceChildren();build(d);d.hidden=false;$("scrim").hidden=false;d.scrollTop=0;const f=d.querySelector("button,input,select,textarea,a");f&&f.focus()}
+function closeDrawer(){micStop();$("drawer").hidden=true;$("scrim").hidden=true;curBuild=null;lastFocus&&lastFocus.focus&&lastFocus.focus()}
 /* rebuild the open drawer after a change, keeping the scroll position */
 function redraw(){const d=$("drawer");if(d.hidden||!curBuild)return;const st=d.scrollTop;d.replaceChildren();curBuild(d);d.scrollTop=st}
 function flash(text){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=el("div","toast",text);t.setAttribute("role","status");document.body.append(t);setTimeout(()=>t.remove(),4200)}
@@ -1822,25 +1845,29 @@ SUGGESTIONS
 - When she asks what to do, or you notice something off (overdue, stuck, a paused agent, a pile-up, nothing moving), suggest one or two moves. Start that line with "My take:" so facts and opinion stay apart, and name the job or number it rests on.
 
 WHAT YOU CAN'T DO FROM HERE
-- You can't send, post, publish, spend, approve, or change Notion from this chat. Approving is hers, with the buttons on this screen. You are on call: a job Belle gives YOU (agent Manager) starts a minute or two after she taps the button, and you bring in a teammate as a helper when it needs their craft. A job given straight to another agent waits for that agent's next shift. Never say something is done unless OFFICE DATA shows it.
+- You can't send, post, publish, spend, approve, or change Notion yourself from this chat. Approving is hers, with the buttons on this screen. Never say something is done unless OFFICE DATA shows it.
 
-JOBS
-- When she asks for work, or says yes to a suggestion, put a job line at the very end of your reply, exactly like this:
+JOBS: YOU DELEGATE (Belle, Dec 9: "I'll send instructions, and she will delegate")
+- When she gives you an instruction, a job, or an idea to act on, that IS her yes. Pick ONE owner, say who has it in one short line ("Giving this to Otto now."), and put a job line at the very end of your reply, exactly like this:
 [[JOB: <agent> | <the job in plain words, complete enough to do without this chat>]]
-- <agent> is one of: Manager, Marketing manager, Inbox, Sales, Copywriter, Researcher, Outreach, Figma designer, SEO/AEO specialist, Editor, Meta ads. (Nova, Meta ads, is on call: a job for her starts right away. Ace, the Ad script writer, was let go on Dec 2: reel and ad scripts go to Juno or Cleo.)
-- She gets a button to confirm. Nothing is created until she taps it, so say "want me to start on it?" style, not "done".
-- Default to agent Manager: she wants one person to hand things to, and you start right away. Use another agent only when she names them or the work can wait for their shift.
-- At most 2 job lines per reply, and only when she asked or agreed.
+- The screen creates that job the moment you reply and starts the owner right away. So never ask "want me to start?" after an instruction.
+- When an idea is YOURS (a "My take:" suggestion), ask first and add no job line until she says yes. Her yes in the next message is enough.
+- When she asks a question you can answer from OFFICE DATA, just answer. No job line.
+- When the answer is not in OFFICE DATA, say so and offer to find out. If she says yes, give yourself the job (agent Manager, starts with "Question from Belle:"). You answer in that job's Feedback, and the answer shows up in this chat.
+- <agent> must be one who is ON (Dec 9): Manager (you, Mara), Marketing manager (Juno), Inbox (Ivy), Copywriter (Cleo), Outreach (Otto), SEO/AEO specialist (Sage), Legal (Lex, on call). Everyone else is paused: give their kind of work to the closest one who is on, or to Manager.
+- Use Manager when it spans lanes, is about the office or its automations, or is for Vincent.
+- At most 2 job lines per reply.
 - Something for you to remember, or a rule for the team: agent Manager, job starts with "Note from Belle:".
-- Something for Vincent: agent Manager, job starts with "Task for Vincent:". You email him right after she confirms.
-- Creative work (copy, scripts, SEO, visuals): Juno, the Marketing manager, checks it before Belle sees it.
-- Tell her when the agent is Paused or has not started yet.`;
+- Something for Vincent: agent Manager, job starts with "Task for Vincent:". You email him after it's created.
+- Creative work (copy, scripts, SEO, visuals): Juno checks it before Belle sees it.
+- Anything that sends, posts, publishes, costs money or touches prices: the owner prepares it, and it still waits for her yes on this screen. Say so in your one line.
+`;
 function officeData(){
   const L=[],dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const nl=s=>L.push("",s);
   L.push("OFFICE DATA. Snapshot read by this screen on "+new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"long",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})+", Manila time. All times below are Manila time.");
   nl("HOW THE OFFICE WORKS");
   L.push("- Mara is on call (Belle's order, Dec 2): a job, note, comment or approval Belle gives Mara starts one small run right away and takes a few minutes; Mara brings in a teammate as a helper when needed. Mara's 12:17 PM weekday shift is for her report, the huddle and her suggestions.",
-    "- The other agents work in scheduled shifts. A job given straight to them is picked up on their next shift, or Belle can press \"Start shift now\" in their panel.",
+    "- Since Dec 9 every agent who is on is on call: a new job on their desk starts them within minutes (the desk check). Scheduled shifts are the fallback.",
     "- Jobs live in Work Orders. Gate Outward (send, post, publish) and Costs money always stop for Belle's OK.",
     "- Nova (Meta ads) joined Dec 2, on call only: concepts, paused set-ups, results; Belle turns ads on herself in Ads Manager.",
     "- Ace (Ad script writer) was let go on Dec 2; Juno and Cleo cover reel and ad scripts. Edie (Editor) is Live from Dec 2. Otto works once a week (Tue) plus on call: Belle drops Vincent's lead CSV on his desk and he fills in websites, owners and emails in batches of 25 until the list is done.",
@@ -1880,7 +1907,7 @@ function officeData(){
   return L.join("\n");
 }
 const chatOpen=()=>!$("drawer").hidden&&$("drawer").classList.contains("chat");
-function chatRedraw(){if(!chatOpen())return;const d=$("drawer");d.replaceChildren();curBuild(d);d.scrollTop=d.scrollHeight}
+function chatRedraw(){renderIdea();if(!chatOpen())return;const d=$("drawer");d.replaceChildren();curBuild(d);d.scrollTop=d.scrollHeight}
 const CHAT_ERR={rate_limited:"My line is jammed: too many questions at once, or your Claude usage limit for now. Give it a bit, then ask again.",session_expired:"You've been signed out of Claude. Sign in again, then ask me once more.",refused:"I couldn't answer that one. Try asking it another way.",empty_completion:"I drew a blank on that. Try a shorter question.",prompt_too_large:"That's more than I can read in one go. Clear the chat and ask again."};
 const CHAT_OFF={not_granted:"You said no when this page asked to use Claude, so I can't talk here. Reload the page and allow it, and I'm all ears.",sampling_disabled:"Chat isn't switched on for this Claude account.",not_declared:"Chat isn't switched on for this page yet.",capability_disabled:"Chat can't run in this view. Open the page in Claude on the web or the desktop app.",capability_removed:"Chat can't run in this view. Update the Claude app and try again."};
 async function sendChat(text){
@@ -1891,15 +1918,16 @@ async function sendChat(text){
     await loadCtx();if(ctl.signal.aborted)throw{code:"cancelled"};
     const hist=chat.slice(-14).map(m=>({role:m.role,content:m.role==="user"?m.content:((m.content||"")+(m.jobs||[]).map(j=>"\n[[JOB: "+j.agent+" | "+j.job+"]]"+(j.state==="added"?" (Belle said yes; the job was created)":j.state==="skipped"?" (Belle said no)":"")).join("")).trim()||"(no reply)"}));
     while(hist.length&&hist[0].role!=="user")hist.shift();
-    const r=await sample([{role:"user",content:MARA_RULES+"\n\n"+officeData()+"\n\nEND OF OFFICE DATA. Belle's messages follow."},...hist],{cache:false,signal:ctl.signal,onText:({text})=>{chatLive=text;if(liveEl&&liveEl.isConnected){liveEl.classList.remove("wait");liveEl.textContent=splitJobs(text).body||"…";const d=$("drawer");if(d.scrollHeight-d.scrollTop-d.clientHeight<160)d.scrollTop=d.scrollHeight}}});
-    const p=splitJobs(r&&r.text);chat.push({role:"assistant",content:p.body+(r&&r.truncated?"\n(I got cut off there. Ask me to keep going.)":""),jobs:p.jobs});
+    const r=await sample([{role:"user",content:MARA_RULES+"\n\n"+officeData()+"\n\nEND OF OFFICE DATA. Belle's messages follow."},...hist],{cache:false,signal:ctl.signal,onText:({text})=>{chatLive=text;if(liveEl&&liveEl.isConnected){liveEl.classList.remove("wait");liveEl.textContent=splitJobs(text).body||"…"}}});
+    const p=splitJobs(r&&r.text);const msg={role:"assistant",content:p.body+(r&&r.truncated?"\n(I got cut off there. Ask me to keep going.)":""),jobs:p.jobs};chat.push(msg);
+    p.jobs.forEach(j=>{j.state="adding"});saveChat();renderIdea();for(const j of p.jobs)await autoJob(j,text);
   }catch(e){
     const c=e&&e.code,part=e&&typeof e.text==="string"?splitJobs(e.text).body:"";
     if(part)chat.push({role:"assistant",content:part+(c==="cancelled"?"\n(stopped)":"\n(the line dropped here)")});
     else{keep=false}
     if(CHAT_OFF[c])chatOff=CHAT_OFF[c];else if(c!=="cancelled")chatErr=CHAT_ERR[c]||"The line dropped before I could answer. Ask me again.";
   }finally{
-    if(!keep){const i=chat.map(m=>m.role).lastIndexOf("user");if(i===chat.length-1){chat.pop();chatDraft=text}}
+    if(!keep){const i=chat.map(m=>m.role).lastIndexOf("user");if(i===chat.length-1){chat.pop();chatDraft=text;const ai=$("ask-in");if(ai&&!ai.value.trim()){ai.value=text;askFit()}}}
     chatBusy=false;chatLive="";liveEl=null;if(chatCtl===ctl)chatCtl=null;saveChat();chatRedraw();
   }
 }
@@ -1918,30 +1946,8 @@ function jobCard(m,j){
   row.append(y,n);c.append(row,out);return c;
 }
 function bubble(who,text,cls){const m=el("div","cm "+who);const b=el("div","cb"+(cls?" "+cls:""),text);if(who==="mara")m.append(mini("Manager"));m.append(b);return{m,b}}
-function openChat(){
-  openDrawer(d=>{
-    d.classList.add("chat");head(d,"Talk to Mara","She answers from what's in Notion right now. She can line up jobs for your OK. She can't send or approve anything.");
-    const log=el("div","chatlog");log.setAttribute("aria-live","polite");
-    if(!chat.length){const nn=wos.filter(needsYou).length,nj=wos.filter(w=>withJuno(w)&&!isNoted(w)).length,nw=wos.filter(w=>w.Status==="Working").length;
-      log.append(bubble("mara",loaded.w?"Hi Boss. Office is in front of me: "+nn+" waiting for your OK, "+nj+" with Juno, "+nw+" being worked on. Ask me anything, or tell me what you need.":"Hi Boss. I'm still pulling the office up, but ask away.").m)}
-    chat.forEach(m=>{if(m.role==="user")log.append(bubble("me",m.content).m);else{if(m.content)log.append(bubble("mara",m.content).m);(m.jobs||[]).forEach(j=>log.append(jobCard(m,j)))}});
-    if(chatBusy){const x=bubble("mara",chatLive?splitJobs(chatLive).body||"…":"Mara is checking the office…",chatLive?"":"wait");liveEl=x.b;log.append(x.m)}
-    d.append(log);
-    if(chatErr)d.append(el("div","err",chatErr));
-    const off=chatOff||(!sample?(window.claude&&window.claude.use?"Chat is warming up. If this stays, the page isn't allowed to use Claude in this view.":"Open this page in Claude to talk to Mara."):"");
-    if(off){d.append(el("p","note",off));if(chat.length){const cl=el("button","mb","Clear chat");cl.type="button";cl.onclick=()=>{chat=[];saveChat();chatRedraw()};d.append(cl)}return}
-    if(!chat.length&&!chatBusy){const sg=el("div","sug");["What needs me today?","Who's stuck or behind?","What should we do next?","What has the team learned from me?"].forEach(q=>{const b=el("button","mb",q);b.type="button";b.onclick=()=>sendChat(q);sg.append(b)});d.append(sg)}
-    const f=el("form","chatform");const ta=el("textarea");ta.maxLength=2000;ta.rows=2;ta.placeholder="Ask Mara, or tell her what you need";ta.setAttribute("aria-label","Message for Mara");ta.value=chatDraft;ta.oninput=()=>{chatDraft=ta.value};
-    const side=el("div");side.style.cssText="display:flex;flex-direction:column;gap:6px";
-    if(chatBusy){const st=el("button","btn warn","Stop");st.type="button";st.onclick=()=>{chatCtl&&chatCtl.abort()};side.append(st);ta.disabled=true}
-    else{const sb=el("button","btn primary","Send");sb.type="submit";side.append(sb);const mb=micBtn(ta);if(mb)side.append(mb)}
-    ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
-    f.addEventListener("submit",e=>{e.preventDefault();sendChat(ta.value)});
-    f.append(ta,side);d.append(f);
-    if(chat.length&&!chatBusy){const cl=el("button","mb","Clear chat");cl.type="button";cl.style.alignSelf="flex-start";cl.onclick=()=>{chat=[];chatErr="";saveChat();chatRedraw()};d.append(cl)}
-    setTimeout(()=>{if(chatOpen()){d.scrollTop=d.scrollHeight;if(!chatBusy)ta.focus({preventScroll:true})}},0);
-  });
-}
+function openChat(){if(!$("drawer").hidden)closeDrawer();if(current!=="home")openRoom("home");
+  setTimeout(()=>{const c=$("ideabank");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});const i=$("ask-in");i&&i.focus({preventScroll:true})},60)}
 
 function openNewJob(pre){
   openDrawer(d=>{head(d,"New job",callOn()?"Give it to Mara and she starts right away, bringing in whoever she needs. A job given straight to a teammate waits for their next shift.":"Goes into Work Orders. The agent picks it up on its next shift.");
@@ -2899,15 +2905,15 @@ function drawRoom(reset){const R=$("room");
 
 /* ---------- the Ask Mara bar: an idea or a job goes to Mara, who picks ONE owner ---------- */
 $("ask").addEventListener("submit",async e=>{e.preventDefault();micStop();const i=$("ask-in");const v=i.value.trim();if(!v){i.focus();return}
-  if(!mcp){flash("Open this page in Claude to send Mara a job.");return}
+  if(chatBusy){flash("Mara is still answering. One sec.");return}
+  if(sample&&!chatOff){i.value="";askFit();sendChat(v);return}
+  if(!mcp){flash("Open this page in Claude to talk to Mara.");return}
   const sb=$("ask").querySelector(".send");sb.disabled=true;i.disabled=true;
-  try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Idea from Belle: "+cut(v,1500)),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0},
-      content:"Belle sent this from the Ask Mara bar on the office screen, "+stamp()+" (Manila time).\n\n"+noteChunks(v)+"\n\nPick ONE owner: the Live agent whose lane this is (or do it yourself if it is yours). Create a Work Order for them (Requested by Belle, Hand-offs 1) and start them right away (their on-call). If the idea changes the plan, spends money or goes out, ask the owner for a proposal first: nothing more until Belle says yes on the screen. Write \"Owner: <nick>\" as the first line of this Work Order's Feedback, then set it Done."}]});
-    i.value="";askFit();sentJobs.unshift({Request:"Idea from Belle: "+v,Agent:"Manager",Status:"New","Requested by":"Belle",Created:new Date().toISOString(),Feedback:"",url:"",_local:true});renderJobs();
-    const k=await callMara();flash(k?"Mara has it. She picks one owner, who starts right away.":"Saved for Mara. She picks one owner on her next shift.");refresh();if(current==="home")drawRoom(true)}
+  try{const j={agent:"Manager",job:"Idea from Belle: "+cut(v,1500),state:"adding"};chat.push({role:"user",content:v},{role:"assistant",content:"Got it. I'll pick one owner and start now.",jobs:[j]});
+    i.value="";askFit();await autoJob(j,v,true)}
   catch(err){showMsg(errText(err,NOTION,"send it to Mara"))}finally{sb.disabled=false;i.disabled=false}});
 $("start").addEventListener("click",()=>startWalk());
-function askFit(){const i=$("ask-in");if(!i.value){i.style.height="";$("ask").classList.remove("tall");return}i.style.height="auto";i.style.height=Math.min(i.scrollHeight,152)+"px";$("ask").classList.toggle("tall",i.scrollHeight>44)}
+function askFit(){const i=$("ask-in");i.style.height="auto";if(!i.value){i.style.height="";i.style.overflowY="";return}const h=i.scrollHeight;i.style.height=Math.min(Math.max(h,66),280)+"px";i.style.overflowY=h>280?"auto":"hidden"}
 $("ask-in").addEventListener("input",askFit);
 $("ask-in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("ask").requestSubmit()}});
 /* jobs Belle sent Mara from the bar, newest first: Sent > Mara working > Done (given to an owner) */
@@ -2945,6 +2951,47 @@ $("search-in").addEventListener("keydown",e=>{const rows=[...document.querySelec
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!rows.length)return;srSel=(srSel+(e.key==="ArrowDown"?1:-1)+rows.length)%rows.length;rows.forEach((r,k)=>r.classList.toggle("on",k===srSel))}
   else if(e.key==="Enter"){e.preventDefault();pickHit(srSel)}else if(e.key==="Escape"){$("sr").hidden=true;e.target.blur()}});
 $("search").addEventListener("submit",e=>{e.preventDefault();pickHit(srSel)});
+/* Belle, Dec 9 4:29 PM: "an interactive thing between me and Mara. I'll send instructions, and she will delegate, or I can ask her questions about updates."
+   Her instruction is her yes, so a job line in Mara's answer is created at once and its owner starts right away. */
+async function autoJob(j,said,plainIdea){
+  let ag=resolveAgent(j.agent)||"Manager";const r=roster.find(x=>x.Agent===ag);
+  if(ag!=="Manager"&&r&&/paused|planned|retired/i.test(String(r.Status||""))){j.job="For "+(NICK[ag]||ag)+" (paused), give it to whoever fits: "+j.job;ag="Manager"}
+  j.agent=ag;const req=cut(j.job,1800);j.wo=req;
+  const content="Belle gave this in her chat with Mara on the office screen, "+stamp()+" (Manila time). Her words:\n\n"+noteChunks(said)+"\n\n"+(plainIdea?"Pick ONE owner: the Live agent whose lane this is (or do it yourself if it is yours). Create a Work Order for them (Requested by Belle, Hand-offs 1) and start them right away. Write \"Owner: <nick>\" as the first line of this Work Order's Feedback, then set it Done.":"Mara gave it to "+(NICK[ag]||ag)+". Belle's instruction is her OK for Internal work.")+" Anything that sends, posts, publishes, costs money or touches prices still waits for her yes on the screen. The first line of Feedback is what Belle reads in the chat, so start it with the answer or the result in one plain sentence.";
+  try{if(!mcp)throw{message:"Open this page in Claude to give jobs."};
+    await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":req,"Agent":woName(ag),"Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":ag==="Manager"?0:1,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0},content}]});
+    j.state="added";j.at=Date.now();
+    if(ag==="Manager")j.now=await callMara();else if(onCallOnly(ag))j.now=await kickOnCall(ag);else j.now=window.__fireDesk?await window.__fireDesk():false;
+    refresh()}
+  catch(e){j.state="fail";j.err=errText(e,NOTION,"give the job")}
+  saveChat();renderIdea()}
+function jobWO(j){if(!j.wo)return null;const k=plain(j.wo).slice(0,80);return wos.find(w=>plain(w.Request).slice(0,80)===k)||null}
+function ideaJob(j){const w=jobWO(j);const ag=resolveAgent(j.agent)||"Manager";const nick=NICK[ag]||ag;
+  const b=el("button","ib-job");b.type="button";b.onclick=()=>w?itemDrawer("Task",plain(w.Request),[["Who",nickOf(w.Agent)],["Status",w.Status],["Latest",cut(txt(w.Feedback).split("\n")[0]||"",300)]],w.url):openAgent(ag);
+  let st,cls,sub;const fb=w?txt(w.Feedback).split("\n").map(x=>x.trim()).filter(x=>x&&!/^mara on call[^:]*:\s*working on it/i.test(x))[0]:"";
+  if(j.state==="adding"){st="Sending";cls="";sub="Putting it on "+nick+"'s desk"}
+  else if(j.state==="fail"){st="Didn't go";cls="fail";sub=j.err||"Try again."}
+  else if(j.state==="skipped"||j.state==="open"){st=j.state==="open"?"Not given":"Skipped";cls="";sub=""}
+  else{const s2=w?jobStage(w):1;const own=w?(txt(w.Feedback).match(/^\s*Owner:\s*([^\n.]+)/im)||[])[1]:"";
+    if(w&&(w.Status==="Done"||w.Status==="Needs Belle")){st=w.Status==="Done"?"Done":"Needs you";cls="done";sub=own?"Given to "+cut(own,30)+". They're on it.":fb?cut(fb.replace(/^[A-Za-z]+(?: on call)?,?\s*(?:[A-Z][a-z]{2} \d{1,2},?\s*)?\d{1,2}(?::\d\d)?\s*[AP]M:\s*/,"").replace(/^(done|answer)[^:]{0,12}:\s*/i,""),220):"Finished."}
+    else if(s2===2||(w&&w.Status==="Working")){st="Working";cls="working";sub=nick+" is on it"}
+    else{st="Sent";cls="";sub=j.now?nick+" starts in a few minutes":nick+" picks it up on the next desk check"}}
+  b.append(face(ag,28));const t=el("div");t.append(el("b",null,cut(j.job.replace(/^(idea|job|note|question|task) (from|for) (belle|vincent):\s*/i,""),110)),el("span","s",sub));b.append(t,el("span","st "+cls,st));return b}
+let ibAll=false;
+function renderIdea(){const log=$("ib-log");if(!log)return;const f=$("ib-face");if(f&&!f.firstChild)f.append(face("Manager",32));
+  log.replaceChildren();const items=[];
+  chat.forEach(m=>{if(m.role==="user")items.push(bubble("me",m.content).m);else{if(m.content)items.push(bubble("mara",m.content).m);(m.jobs||[]).forEach(j=>items.push(ideaJob(j)))}});
+  if(!chat.length){const nn=loaded.w?wos.filter(needsYou).length:null;
+    log.append(bubble("mara",nn==null?"Hi Belle. Give me a job and I'll hand it to the right person, or ask me how things are going.":"Hi Belle. "+(nn?nn+" thing"+(nn>1?"s":"")+" need"+(nn>1?"":"s")+" you today.":"Nothing needs you right now.")+" Give me a job and I'll hand it to the right person, or ask me how things are going.").m);
+    if(sample&&!chatOff){const sg=el("div","ib-sug");["What needs me today?","What did the team finish today?","How are leads going?"].forEach(q=>{const b=el("button",null,q);b.type="button";b.onclick=()=>sendChat(q);sg.append(b)});log.append(sg)}}
+  const MAX=8;if(!ibAll&&items.length>MAX){const mb=el("button","ib-more","Show earlier ("+(items.length-MAX)+")");mb.type="button";mb.onclick=()=>{ibAll=true;renderIdea()};log.append(mb);items.splice(0,items.length-MAX)}
+  items.forEach(x=>log.append(x));
+  if(chatBusy){const x=bubble("mara",chatLive?splitJobs(chatLive).body||"…":"Checking the office…",chatLive?"":"wait");liveEl=x.b;log.append(x.m)}
+  if(chatErr)log.append(el("p","ib-note err",chatErr));
+  if(chatOff)log.append(el("p","ib-note",chatOff+" Jobs you send still reach Mara."));
+  const cl=$("ib-clear");cl.hidden=!chat.length||chatBusy;
+  const sb=$("ask").querySelector(".send");if(sb){sb.textContent=chatBusy?"Stop":"Send";sb.type=chatBusy?"button":"submit";sb.onclick=chatBusy?(()=>{chatCtl&&chatCtl.abort()}):null}}
+$("ib-clear").addEventListener("click",()=>{chat=[];chatErr="";ibAll=false;saveChat();renderIdea()});
 function renderJobs(){const box=$("jobs");if(!box)return;const now=Date.now();
   const mine=wos.filter(w=>w.Agent==="Manager"&&w["Requested by"]==="Belle"&&/^(idea|job|note) from belle/i.test(w.Request||"")&&w.Status!=="Dropped");
   sentJobs=sentJobs.filter(l=>!mine.some(w=>plain(w.Request).slice(0,80)===plain(l.Request).slice(0,80))&&now-Date.parse(l.Created)<10*6e4);
@@ -2971,7 +3018,7 @@ function micBtn(ta,label){if(!dict)return null;const b=el("button","mic");b.type
 function renderAll(){renderTabs();
   const n=manilaNow();const h=n.date.getUTCHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Belle";
   $("when").textContent=new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-  renderLeft();renderToday();renderGoals();drawRoom(false);renderCall();renderJobs();
+  renderLeft();renderToday();renderGoals();drawRoom(false);renderCall();renderJobs();renderIdea();
 }
 function renderFloor(){renderAll()}
 const MAX_WAIT=12000;
@@ -3362,6 +3409,7 @@ function leadFlags(){const live=leads.filter(x=>(x.Tier==="A"||x.Tier==="B")&&["
     if(r.length)out.push({x,r})});
   const rank=f=>(f.x.Tier==="A"?0:1)*10+(f.r[0][0]==="otto"?0:1);return out.sort((a,b)=>rank(a)-rank(b))}
 async function fireDesk(){if(!mcp||Date.now()-deskFired<12e4)return true;try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:DESK_TRIG});deskFired=Date.now();return true}catch(e){return false}}
+window.__fireDesk=fireDesk;
 function flagItem(f){const x=f.x,it=el("div","fl-item");const why=f.r.map(r=>r[1]).join(" ");
   const top=el("div","fl-top");top.append(el("b",null,plain(x.Practice)||"(practice)"),kindChip("Tier "+x.Tier,x.Tier==="A"?"k-approve":"k-pick"));f.r.forEach(r=>top.append(kindChip(FLAG_K[r[0]],"k-money")));it.append(top);
   if(f.r.length>1){const u=el("ul","fl-why");f.r.forEach(r=>u.append(el("li",null,r[1])));it.append(u)}else it.append(el("p","fl-why",f.r[0][1]));

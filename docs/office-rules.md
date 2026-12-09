@@ -87,6 +87,11 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
 - Mara also files it as one Manager Reports row (Headline, Done, Next) for the office's "From Mara" card. Format: manager.md "YOUR REPORT, NEW FORMAT".
 
+## Chat with Mara (Belle, Dec 9, 4:29 PM)
+- The "Chat with Mara" card on the office home replaces the Ask Mara bar. Mara answers Belle's questions there from Notion right away.
+- An instruction Belle gives there is her yes for Internal work. The screen creates the Work Order for one owner and starts them (Mara on call, Lex on call, or the desk check for everyone else).
+- The first Feedback line of a chat job is what Belle reads in the chat: the result in one plain sentence.
+
 ## Dropped on Dec 9 (skip these even where an agent file still names them)
 - Huddle rows (the huddle itself is back, short: see "Work without Belle")
 - Weekly goals and the quest
