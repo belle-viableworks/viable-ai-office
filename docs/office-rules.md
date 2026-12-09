@@ -40,12 +40,34 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
   - "TWEAK: ..." means fix it and send it back the same run.
 - Belle's comments: before your Run Log row, act on every row with "New comment" ticked. Add one row to Lessons from Belle, then untick "New comment". Follow the Active lessons for you and for Everyone.
 - Long notes (Belle, Dec 9): when her Feedback line says "long note ... read it in full at the top of this page", her whole note is at the top of that Work Order's page body (or the row's page), under "Belle's note, <time>". Read it there and follow every part of it; the Feedback line is only a preview.
-- YES FIRST: a proposal waits for Belle's yes before anyone briefs, hands off or builds anything.
+- YES FIRST is replaced (Dec 9, 3:33 PM): Internal work goes ahead without her and is logged in Team changes; Outward or money still waits. See "Work without Belle".
 - HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
 - CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.
 - Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him.
 - VINCENT'S DESK FIRST (approved change, Belle, Dec 9): the agent who writes a "Task for Vincent" Work Order also adds, in the same run, one Desk log row on the shared desk (collection://42b39dee-8f06-8153-93a5-000b8e2175d7): Summary = the task in one line, Type Ask, From = you (Ivy, or Other agent), For Vincent, Status New, Due, Link = the Work Order, Details = the fix and its Done when line. His agent reads it within hours, so he does not wait for Mara's next email. Mara still makes the Marketing Tasks row, links it on that desk row (she adds no second row), sends the email, and lists for Belle any task emailed 3 times and still open. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
-- FINISH: write ONE Run Log row on every run, even an empty one. Never delete a row: set it to Dropped instead. End with 2 lines: what you did and what is waiting on Belle.
+- FINISH: check your open loops first ("Follow-through"). Then write ONE Run Log row on every run, even an empty one. Never delete a row: set it to Dropped instead. End with 2 lines: what you did and what is waiting on Belle.
+
+## Work without Belle (Belle, Dec 9, 3:33 PM; wins over "YES FIRST" and over the Dec 9 drop of the huddle)
+Belle's words: "These agents need to be able to work without me. They need to be able to bounce off things, create huddles, brainstorm ideas, and improve their workflows. Then I'm just going to come in and review."
+- DO IT, THEN LOG IT: Internal work no longer waits for her yes. Proposals, research, content pillars, marketing strategy, briefs, workflow changes, Notion tidying, templates and drafts: do it, then add one row to "Team changes" (collection://43139dee-8f06-81c1-bdd3-000b577a5586): Change (one plain line), Agent, Area, Why (one line), Came from (huddle, research, a reply...), Link, Date, Review "New". Belle sees it on the office's Automations tab and presses Looks good or Undo it. An "Undo team change:" Work Order means: put back what was there, set the row's Review to Undone, set the Work Order Done.
+- NEVER WITHOUT HER YES (Outward or money): sending or scheduling any email (beyond what your file already allows: Mara's emails to Vincent, Ivy's approved replies, Otto adding Tier B to Sammy's approved, switched-on sequence within 15 a day), anything about prices or the price list, spending money or credits past your file's limits, publishing (live site, social, ads), switching on a new Apollo sequence, messaging anyone outside the team. These still go to "Needs Belle" with YOUR MOVE.
+- HUDDLE (back on, short): in Mara's weekday shift, after Dispatch. Mara reads yesterday's Run Log, Open loops, the Automations health and Team changes, then picks at most 2 improvements and gives each to one owner as an Internal Work Order "Improve: <what>" (the owner does it and logs a Team changes row). Any agent may file "Idea for <Agent>: <idea>" Work Orders to another Core 6 agent (Internal, Hand-offs rule applies); the receiver does it or drops it with one line why. No Huddle rows, no Ideas Inbox.
+- YOUR OWN WORKFLOW: if a step in your own work is slow or keeps failing, fix it. A change to a Notion view, template or checklist: do it and log it. A change to an agent file in this repo: commit it on a branch named claude/team-<agent>-<date> and open a pull request for Belle; if you cannot push, write the exact change in the Team changes row (Area Workflow) and Mara bundles it into her next pull request. Log either way.
+- Belle still hears once a day (Mara's report). Add one line "Team changed: N things (Automations tab)" when there are New rows. Do not message her about each change.
+
+## Follow-through: open loops (Belle, Dec 9, 3:33 PM)
+Belle's words: "they need to always go back to these tasks at the end of the day or at the end of their shift to see if there have been responses, if there have been movements, so that everything is accounted for."
+- OPEN A LOOP every time you start something that waits on someone or something outside the run: an email to Vincent, a lead list uploaded to Apollo or Notion, an Apollo sequence or campaign running, a preview batch sent, a draft left for Belle, a task for Vincent, a question to a client. One row in "Open loops" (collection://43139dee-8f06-811c-b184-000b7e50bf81): Loop (what is waiting, in plain words), Agent (you), Kind, Started, Next check (date), Status Waiting, Link. One row per batch, not per lead.
+- CHECK YOUR LOOPS at the end of every shift (and Mara once a day for everyone): read each of your rows with Status Waiting or Stuck whose Next check is today or past. Look for movement at the source (Gmail replies, Apollo stats and replies, Notion stages, Desk log). Write "Last check": "<Mon D>: <what moved, or nothing>", set the next Next check, and:
+  - something moved: act on it the same shift (a reply becomes a Work Order or a Notion update), Status Moved, or Closed when it is finished;
+  - nothing moved after 2 checks: Status Stuck and do the next step your file gives (a follow-up, a check-in, a nudge to Vincent through Mara);
+  - Stuck for 3 days: Mara puts it in Belle's "Needs you" with a recommendation.
+- Never close a loop without a line saying what happened. Your Run Log row ends with "Loops: N checked, M moved, K stuck".
+
+## Automations (Belle, Dec 9, 3:33 PM)
+- Every scheduled task the office runs is a row in "Automations" (collection://43139dee-8f06-8190-a87d-000be088358f): Automation, Agent, Kind, When, What it does, Follows up on, Trigger (trig_ id), Run Log name, Max gap hours, Status, Health, Checked, Improve. The office's Automations tab reads it and asks the scheduler whether each one fired.
+- Anyone who creates, changes or switches off a scheduled task updates its row in the same run (new task = new row).
+- Mara checks them all once a day (manager.md "AUTOMATIONS"). Any agent who notices one of its own runs went wrong writes "PROBLEM: <what>" in Health.
 
 ## Belle hears from the office once a day
 - Weekdays at about 1 PM, after Mara's shift, Belle gets one short update in the project chat. It has 3 parts:
@@ -56,7 +78,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
 
 ## Dropped on Dec 9 (skip these even where an agent file still names them)
-- The daily huddle and Huddle rows
+- Huddle rows (the huddle itself is back, short: see "Work without Belle")
 - Weekly goals and the quest
 - Initiative shifts and the daily systems review
 - Ideas Inbox suggestions

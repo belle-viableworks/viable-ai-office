@@ -862,6 +862,25 @@ details.leadfold>summary::-webkit-details-marker{display:none}
 details.leadfold>summary .small{font-weight:500}
 details.leadfold>summary svg{transition:transform .15s}details.leadfold[open]>summary svg{transform:rotate(90deg)}
 details.leadfold[open]>summary{margin-bottom:12px}
+.au-hero{display:flex;gap:14px;align-items:center;border-radius:16px;padding:18px 20px;background:var(--good-soft)}
+.au-hero.warn{background:var(--warn-soft)}
+.au-hi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff;flex:none}.au-hero.warn .au-hi{background:var(--warn)}
+.au-hi svg{width:22px;height:22px}
+.au-hero b{display:block;font-size:18px}.au-hero span{font-size:13.5px;color:var(--ink-2)}
+.au-list{display:flex;flex-direction:column;gap:6px}
+details.au-row{background:var(--panel-2);border-radius:14px}
+details.au-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:44px}
+details.au-row>summary::-webkit-details-marker{display:none}
+.au-dot{width:12px;height:12px;border-radius:50%;background:var(--good)}
+.au-row.au-warn .au-dot{background:var(--warn)}.au-row.au-bad .au-dot{background:var(--stop)}.au-row.au-off .au-dot,.au-row.au-later .au-dot{background:var(--line);box-shadow:inset 0 0 0 2px var(--muted)}
+.au-main{min-width:0;display:flex;flex-direction:column}.au-main b{font-size:15px}.au-main span{font-size:12.5px;color:var(--muted)}
+.au-when{display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;color:var(--muted);text-align:right}
+.au-row.au-warn .au-when b{color:var(--warn)}.au-row.au-bad .au-when b{color:var(--stop)}
+.au-body{padding:0 16px 14px 40px;display:flex;flex-direction:column;gap:6px}.au-body p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.au-sum{margin:0 0 6px;font-size:14px;color:var(--muted)}.au-sum b{color:var(--ink)}.au-sum .au-bad{color:var(--stop)}.au-sum .au-warn{color:var(--warn)}
+.au-li-warn b{color:var(--warn)}.au-li-bad b{color:var(--stop)}
+.tc-item{background:var(--panel-2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+@media (max-width:700px){details.au-row>summary{grid-template-columns:auto minmax(0,1fr);}.au-when{grid-column:2;align-items:flex-start;text-align:left;flex-direction:row;gap:10px;flex-wrap:wrap}.au-body{padding-left:16px}}
 .llog-sum{font-size:14px;color:var(--muted);margin:0}.llog-sum b{color:var(--ink)}
 /* Dec 9 Metricool cards, Vincent filters, invoice button */
 .mcs{display:flex;flex-direction:column;gap:10px}
@@ -1152,6 +1171,7 @@ function renderCall(){const b=$("oncall");if(!b)return;const t=$("oncall-t"),a=$
   if(busy){t.append(el("b",null,"MARA IS ON IT"),document.createTextNode(callAt&&callState!=="go"?" · started "+new Date(callAt).toLocaleTimeString("en-US",{timeZone:"Asia/Manila",hour:"numeric",minute:"2-digit"})+" · her answer lands under Needs you":" · starting now"));a.textContent=""}
   else{t.append(el("b",null,"MARA IS ON CALL"),document.createTextNode(" · give her a job and she starts right away"));a.textContent="Give a job"}}
 
+let autos=[],loops=[],tchg=[];const trigLive={};let trigAt=0,trigBusy=false,autoKind="all";const autoAsked=new Set(),tcGone=new Set();
 let roster=BASE.slice(), wos=[], runs=[], reports=[], lessons=[], ideas=[], decs=[], hudn=[], repTab="Daily", colOpen={}, lastSig="", mcp=null, sample=null, canShift=false, loaded={r:false,w:false,l:false,p:false,s:false,i:false,d:false,h:false}, errs={};
 /* who sees what: Juno checks the creatives' drafts before they count as "Needs you"; Noted folds a job away; Approved means you already said yes */
 const CREATIVE=["Copywriter","Ad script writer","SEO/AEO","Figma designer","Meta ads"];
@@ -1783,7 +1803,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["ol","cl","clog","lgo","lli","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["ol","cl","clog","lgo","lli","au","lo","tc","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -2538,14 +2558,14 @@ function roomAgent(R,name){
   b.append(B("See all of "+nick+"'s jobs, lessons and shifts","wide",null,()=>openAgent(name)));
 }
 /* Rooms are tabs (Belle, Dec 3): opening one takes over the whole screen, like the Marketing HQ tabs. */
-const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["content","pen","Social"],["ads","mega","Meta ads"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["clients","brief","Clients"],["vincent","users","Vincent"]];
+const TABS=[["home","screen","Office"],["research","book","Research"],["outreach","mail","Outreach"],["content","pen","Social"],["ads","mega","Meta ads"],["editing","play","Editing"],["numbers","chart","Numbers"],["money","wallet","Money"],["clients","brief","Clients"],["vincent","users","Vincent"],["auto","clock","Automations"]];
 /* Dec 9: research, editing, numbers and money tabs are hidden (code kept for the restart). Social and Meta ads stay, marked paused. */
-const ROOMS_ON=["home","outreach","content","ads","clients","vincent"];
+const ROOMS_ON=["home","outreach","content","ads","clients","vincent","auto"];
 const ROOMS_PAUSED=["content","ads"];/* Belle, Dec 9: keep Social and Meta ads in view while they're paused */
 function tabOf(id){if(id.startsWith("studio:"))return"editing";return TABS.some(t=>t[0]===id)?id:"home"}
 function renderTabs(){const n=$("tabs");if(!n)return;const on=tabOf(current);n.replaceChildren();
   TABS.filter(t=>ROOMS_ON.includes(t[0])||t[0]===on).forEach(([id,ic,l])=>{const b=el("button","rtab"+(id===on?" on":""));b.type="button";b.append(icon(ic),document.createTextNode(l));if(ROOMS_PAUSED.includes(id))b.append(el("span","tpause","paused"));if(id===on)b.setAttribute("aria-current","page");
-    const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:0;if(k)b.append(el("span","tcount",String(k)));
+    const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:id==="auto"?autos.filter(x=>{const h=autoHealth(x);return h.k==="bad"||h.k==="warn"}).length:0;if(k)b.append(el("span","tcount",String(k)));
     b.onclick=()=>openRoom(id);n.append(b)});
   const a=n.querySelector(".rtab.on");if(a&&a.scrollIntoView&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-24)}
 function openRoom(id){const was=current;current=id;const full=id!=="home";document.body.classList.toggle("inroom",full);drawRoom(true);renderTabs();
@@ -3265,6 +3285,81 @@ function clogCard(x,c){openDrawer(d=>{cardTop(d,x.Type||"Update",CL_TYPE[x.Type]
   cardFoot(d,x.url)})}
 async function clientNote(c,txtv){await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:CLOG_DS},pages:[{properties:{"What happened":cut(txtv,180),"Client":[c.url],"date:Date:start":new Date().toISOString(),"date:Date:is_datetime":1,"From":"Belle","Type":"Decision","Details":txtv.slice(0,1900)}}]});
   clog.unshift({"What happened":cut(txtv,180),Client:JSON.stringify([c.url]),"date:Date:start":new Date().toISOString(),From:"Belle",Type:"Decision",Details:txtv,url:""});refresh()}
+/* ---------------- Automations (Belle, Dec 9): "a tab for the automations or the daily tasks that they run… track if something is not firing correctly
+   or if there's going to be improvement… make the layout straightforward". Registry = Notion "Automations"; live state = get_trigger. ---------------- */
+const V_AUTOS="view://43139dee-8f06-81f0-9cde-000cc80d1174",V_LOOPS="view://43139dee-8f06-8177-8c27-000ce4435e8e",V_TCHG="view://43139dee-8f06-81c8-8e47-000c84a8209d";
+const NICK2WO={Mara:"Manager",Juno:"Marketing manager",Otto:"Outreach",Ivy:"Inbox",Cleo:"Copywriter",Sage:"SEO/AEO",Lex:"Legal"};
+const mnl=(iso,withDay)=>{const t=Date.parse(iso);if(!t)return"";const d=new Date(t),today=new Date(Date.now()+8*36e5).toISOString().slice(0,10),day=new Date(t+8*36e5).toISOString().slice(0,10);
+  const tm=d.toLocaleTimeString("en-US",{timeZone:"Asia/Manila",hour:"numeric",minute:"2-digit"});if(day===today&&!withDay)return tm;
+  const tom=new Date(Date.now()+8*36e5+864e5).toISOString().slice(0,10),yst=new Date(Date.now()+8*36e5-864e5).toISOString().slice(0,10);
+  return(day===tom?"tomorrow":day===yst?"yesterday":d.toLocaleDateString("en-US",{timeZone:"Asia/Manila",month:"short",day:"numeric"}))+" "+tm};
+async function loadTriggers(force){if(!mcp||trigBusy||(!force&&Date.now()-trigAt<6e5))return;trigBusy=true;
+  const ids=[...new Set(autos.map(a=>plain(a.Trigger).trim()).filter(x=>/^trig_/.test(x)))];
+  for(let i=0;i<ids.length;i+=4){await Promise.all(ids.slice(i,i+4).map(async id=>{try{const r=await mcp.callTool(CCR,"get_trigger",{trigger_id:id});const p=jp(r&&r.payload!==undefined?r.payload:r)||{};const t=p.trigger||p;trigLive[id]=t&&t.id?t:{err:"unreadable"}}catch(e){trigLive[id]={err:(e&&e.code)||"error"}}}))}
+  trigAt=Date.now();trigBusy=false;if(current==="auto")drawRoom(false)}
+function lastReport(a){const nm=plain(a["Run Log name"]).trim();if(!nm)return null;const names=autos.map(x=>plain(x["Run Log name"]).trim()).filter(Boolean).sort((x,y)=>y.length-x.length);
+  return runs.find(r=>{const t=String(r.Run||"");const best=names.find(n=>t===n||t.startsWith(n+" "));return best===nm})||null}
+function autoHealth(a){const st=plain(a.Status)||"On",t=trigLive[plain(a.Trigger).trim()],now=Date.now();const rep=lastReport(a);
+  const lf=t&&(t.last_fired_at||(t.last_run&&t.last_run.fired_at))||(rep&&(rep["date:Date:start"]||rep.Created))||"";const nx=t&&t.next_run_at||"";
+  const o={k:"ok",why:"",last:lf,next:nx,rep};
+  if(st==="Paused"||st==="Retired")return Object.assign(o,{k:"off",why:st});
+  if(t&&t.enabled===false&&!(t.ended_reason&&st==="One-time"))return Object.assign(o,{k:"bad",why:"Switched off"});
+  if(t&&t.last_run&&/FAIL/i.test(String(t.last_run.status)))return Object.assign(o,{k:"bad",why:"Last run failed"});
+  if(nx&&Date.parse(nx)<now-45*6e4&&st!=="One-time")return Object.assign(o,{k:"bad",why:"Late: it should have run at "+mnl(nx,true)});
+  const gap=num(a["Max gap hours"]);if(gap&&plain(a.Kind)!=="On call"){if(lf&&now-Date.parse(lf)>gap*36e5)return Object.assign(o,{k:"warn",why:"Hasn't run since "+mnl(lf,true)});
+    if(!lf&&t&&t.created_at&&now-Date.parse(t.created_at)>gap*36e5)return Object.assign(o,{k:"warn",why:"No run seen yet"})}
+  if(/^problem/i.test(plain(a.Health).trim()))return Object.assign(o,{k:"warn",why:plain(a.Health).replace(/^problem:?\s*/i,"")});
+  if(st==="One-time")o.k=lf?"ok":"later";return o}
+function autoRow(a,h){const d=el("details","au-row au-"+h.k);const s=el("summary");const dot=el("span","au-dot");dot.setAttribute("aria-hidden","true");
+  const main=el("div","au-main");main.append(el("b",null,plain(a.Automation)),el("span",null,[plain(a.Agent),plain(a.When)].filter(Boolean).join(" · ")));
+  const right=el("div","au-when");if(h.k==="bad"||h.k==="warn")right.append(el("b",null,h.why));else if(h.k==="off")right.append(el("span",null,"Paused"));
+  else{if(h.last)right.append(el("span",null,"Ran "+mnl(h.last)));if(h.next&&Date.parse(h.next)>Date.now())right.append(el("span",null,"Next "+mnl(h.next)));if(!h.last&&!h.next)right.append(el("span",null,plain(a.Kind)==="On call"?"Runs when needed":""))}
+  s.append(dot,main,right);d.append(s);const body=el("div","au-body");
+  const line=(k,v)=>{if(!v)return;const p=el("p");p.append(el("b",null,k+" "),document.createTextNode(v));body.append(p)};
+  line("What it does:",plain(a["What it does"]));line("Follows up on:",plain(a["Follows up on"]));
+  if(h.rep)line("Last report:",[fdShort(h.rep["date:Date:start"]||""),plain(h.rep.Result),cut(plain(h.rep.Notes),160)].filter(Boolean).join(" · "));
+  line("Mara's check:",plain(a.Health)+(a["date:Checked:start"]?" ("+fdShort(a["date:Checked:start"])+")":""));line("Could be better:",plain(a.Improve));
+  if(mcp&&(h.k==="bad"||h.k==="warn")){const key=a.url;const b=B(autoAsked.has(key)?"Mara is on it":"Ask Mara to fix it","sm btn-main","flag",async()=>{b.disabled=true;
+      try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Fix automation: "+plain(a.Automation)+" · "+h.why).slice(0,200),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":a.url},
+        content:"Belle pressed “Ask Mara to fix it” on the Automations tab, "+stamp()+" (Manila).\n\nAutomation: "+plain(a.Automation)+"\nScheduled task: "+plain(a.Trigger)+"\nWhat the office saw: "+h.why+"\nLast fired: "+(h.last||"unknown")+"\n\nWhat to do (manager.md AUTOMATIONS): find out why with get_trigger and the Run Log, fix what you can (fire it once if a run was missed and it is safe to run again), write one line in the Automation row's Health (\"OK <Mon D>: <what was wrong, what you did>\"), and set this Work Order Done. If only Belle can fix it (a connector sign-in, a paused subscription), set Needs Belle with YOUR MOVE."}]});
+        autoAsked.add(key);const k=await callMara();flash(k?"Mara is looking at it now.":"Saved. Mara looks at it on her next run.");drawRoom(false)}catch(e){b.disabled=false;showMsg(errText(e,NOTION,"ask Mara"))}});if(autoAsked.has(key))b.disabled=true;b.style.alignSelf="flex-start";body.append(b)}
+  d.append(body);return d}
+function loopsCard(b){const open=loops.filter(x=>plain(x.Status)!=="Closed");const today=manilaISO();
+  const due=open.filter(x=>x["date:Next check:start"]&&String(x["date:Next check:start"]).slice(0,10)<today),stuck=open.filter(x=>plain(x.Status)==="Stuck");
+  const h=el("h3",null,"Follow-through");b.append(h);
+  const sm=el("p","au-sum");sm.append(el("b",null,String(open.length))," open loop"+(open.length===1?"":"s"));if(stuck.length)sm.append(" · ",el("b","au-bad",stuck.length+" stuck"));if(due.length)sm.append(" · ",el("b","au-warn",due.length+" not re-checked on time"));if(!stuck.length&&!due.length&&open.length)sm.append(" · all checked on time");b.append(sm);
+  if(!open.length){b.append(el("p","small","Nothing open. Every email, upload and campaign has been seen through."));return}
+  const L=el("div","list");open.sort((x,y)=>(plain(y.Status)==="Stuck")-(plain(x.Status)==="Stuck")||String(x["date:Next check:start"]||"9").localeCompare(String(y["date:Next check:start"]||"9"))).forEach(x=>{
+    const late=due.includes(x),stk=plain(x.Status)==="Stuck";const u=safeUrl(plain(x.Link));
+    const r=liRow(plain(x.Loop)||"(loop)",[plain(x.Agent),plain(x["Last check"])].filter(Boolean).join(" · "),stk?"Stuck":x["date:Next check:start"]?(late?"check was due ":"next check ")+fdShort(x["date:Next check:start"]):"",u?()=>window.open(u,"_blank","noopener"):null);
+    if(late||stk)r.classList.add(stk?"au-li-bad":"au-li-warn");L.append(r)});b.append(L)}
+function changesCard(b){const fresh=tchg.filter(x=>(plain(x.Review)||"New")==="New"&&!tcGone.has(x.url)).sort((x,y)=>String(y["date:Date:start"]||"").localeCompare(String(x["date:Date:start"]||"")));
+  b.append(el("h3",null,"Changed by the team"));const sm=el("p","au-sum");sm.append(el("b",null,String(fresh.length))," to review");if(!fresh.length)sm.append(" · nothing new");b.append(sm);
+  fresh.slice(0,5).forEach(x=>{const c=el("div","tc-item");const top=el("div","fl-top");top.append(el("b",null,plain(x.Change)||"(change)"));if(plain(x.Area))top.append(kindChip(plain(x.Area),"k-pick"));c.append(top);
+    c.append(el("div","fl-meta",[plain(x.Agent),x["date:Date:start"]?fdShort(x["date:Date:start"]):"",plain(x["Came from"])].filter(Boolean).join(" · ")));if(plain(x.Why))c.append(el("p","fl-why",plain(x.Why)));
+    const acts=el("div","fl-acts");const u=safeUrl(plain(x.Link));if(u)acts.append(A("See it",u,"sm","arrow"));
+    const set=async(props,msg,extra)=>{acts.querySelectorAll("button").forEach(z=>z.disabled=true);tcGone.add(x.url);drawRoom(false);try{if(extra)await extra();await setRow(x,props);flash(msg)}catch(e){tcGone.delete(x.url);drawRoom(false);showMsg(errText(e,NOTION,"save it"))}};
+    acts.append(B("Looks good","sm","check",()=>set({Review:"Looks good"},"Kept. Thanks!")));
+    acts.append(B("Undo it","sm","x",()=>set({Review:"Undo asked"},"Asked "+(plain(x.Agent)||"the team")+" to undo it.",async()=>{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Undo team change: "+plain(x.Change)).slice(0,200),"Agent":NICK2WO[plain(x.Agent)]||"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":x.url},content:"Belle pressed “Undo it” on the Automations tab, "+stamp()+" (Manila). Put back what was there before this change, set the Team changes row's Review to Undone with one line on what you restored, and set this Work Order Done."}]});await fireDesk()})));
+    c.append(acts);b.append(c)});if(fresh.length>5)b.append(el("p","small","+"+(fresh.length-5)+" more after these."))}
+ROOMS.auto=function(R){const b=roomHead(R,"clock","var(--aqua-soft)","var(--aqua)","Automations","What runs on its own, whether it ran, and what the team is following up on");
+  hqWatch("au",V_AUTOS,r=>{autos=r;loadTriggers(false)},300000);hqWatch("lo",V_LOOPS,r=>{loops=r},300000);hqWatch("tc",V_TCHG,r=>{tchg=r},300000);
+  if(!mcp){b.append(el("p","small","Open the office in Claude to see the automations."));return}
+  if(!loaded.au){b.append(el("p","skel",errs.au?"Can't read the Automations table right now.":"Loading the automations…"));return}
+  loadTriggers(false);
+  const rows=autos.filter(a=>plain(a.Status)!=="Retired").map(a=>({a,h:autoHealth(a)}));const on=rows.filter(r=>r.h.k!=="off");const probs=rows.filter(r=>r.h.k==="bad"||r.h.k==="warn");
+  const hero=el("div","au-hero "+(probs.length?"warn":"ok"));const hi=el("span","au-hi");hi.append(icon(probs.length?"alert":"check"));
+  const ht=el("div");ht.append(el("b",null,probs.length?probs.length+" need"+(probs.length===1?"s":"")+" a look":"All "+on.length+" automations are running"));
+  const nx=on.map(r=>r.h.next).filter(n=>n&&Date.parse(n)>Date.now()).sort()[0];const nxa=nx&&on.find(r=>r.h.next===nx);
+  ht.append(el("span",null,trigBusy&&!trigAt?"Checking each one…":nxa?"Next up: "+plain(nxa.a.Automation)+" at "+mnl(nx):"Live status from the scheduler"+(trigAt?" · checked "+mnl(new Date(trigAt).toISOString()):"")));hero.append(hi,ht);b.append(hero);
+  if(probs.length){b.append(el("h3",null,"Needs a look"));probs.forEach(r=>{const d=autoRow(r.a,r.h);d.open=true;b.append(d)})}
+  const kinds=["Shift","Check","On call","Report","One-time"].filter(k=>rows.some(r=>plain(r.a.Kind)===k));
+  const fr=el("div","vfilt");const chip=(k,t,n)=>{const c=el("button","fchip"+(autoKind===k?" on":""));c.type="button";c.setAttribute("aria-pressed",String(autoKind===k));c.append(document.createTextNode(t),el("span",null,String(n)));c.onclick=()=>{autoKind=k;drawRoom(false)};return c};
+  b.append(el("h3",null,"Everything that runs"));fr.append(chip("all","All",rows.length));kinds.forEach(k=>fr.append(chip(k,k==="Shift"?"Shifts":k==="Check"?"Checks":k,rows.filter(r=>plain(r.a.Kind)===k).length)));b.append(fr);
+  const ord={bad:0,warn:1,ok:2,later:3,off:4};const shown=rows.filter(r=>autoKind==="all"||plain(r.a.Kind)===autoKind).sort((x,y)=>ord[x.h.k]-ord[y.h.k]||String(x.h.next||"9").localeCompare(String(y.h.next||"9")));
+  const L=el("div","au-list");shown.forEach(r=>L.append(autoRow(r.a,r.h)));b.append(L);
+  if(loaded.lo)loopsCard(b);if(loaded.tc)changesCard(b);
+  const lr=el("div","row");lr.style.cssText="gap:8px;flex-wrap:wrap;margin-top:6px";lr.append(B("Check again now","sm",null,()=>{refresh();loadTriggers(true);flash("Checking every automation…")}));b.append(lr)};
 ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--good)","Clients","Package, payments, links and fresh updates from your email");
   if(!loaded.cl&&!loaded.clog){b.append(el("p","skel",errs.cl?"Can't read Clients right now.":mcp?"Loading…":"Open this page in Claude to see your clients."));return}
   const act=clients.filter(c=>c.Status!=="Paused"),rest=clients.filter(c=>c.Status==="Paused");
