@@ -117,6 +117,11 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - One outreach flow: Vincent's leads go into Apollo enrichment, then the Notion Leads list.
   - Tier A gets a preview and is sent from belle@viable-works.com.
   - Tier B gets no preview and goes through Sammy's Apollo sequence.
+  - Apollo email copy (Belle, Dec 9), for every Apollo email and template:
+    - Short paragraphs with a blank line between each (one <p> per paragraph in Apollo, never stacked <div> lines).
+    - Every email ends with the ask "Open to seeing a free preview of what that could look like for <Practice>?" (or a close variant). A yes moves the lead to Tier A for a preview.
+    - No free-tip email, no email without that ask. Follow-ups reply in the same thread, with the same subject as Email 1.
+    - The live copy is Sammy's sequence "Tier B · Cold outreach · Sammy" in Apollo; plan doc https://claude.ai/artifact/NSgrh7LEeLYXjkQnjQgAhV
   - There is no Tier C.
   - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
   - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
