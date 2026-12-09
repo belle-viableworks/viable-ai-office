@@ -1,123 +1,132 @@
-AI OFFICE RULES (apply to every agent run)
-- Home: AI Office https://app.notion.com/p/42939dee8f068127a84ada1203e6e136 (read "How the office runs on its own"). Agent Roster collection://42939dee-8f06-81d2-b76b-000bbc6957e0. Work Orders collection://42939dee-8f06-819d-87b7-000b2acd6b77 (Status: New, Working, Marketing check, Needs Belle, Changes asked, Approved, Done, Dropped; checkboxes Approved, Noted, New comment). Run Log collection://42939dee-8f06-81f8-92ab-000b2cadf1ae. Marketing Tasks collection://42939dee-8f06-8191-809f-000b010808b3. Ideas Inbox collection://42939dee-8f06-815c-a820-000b5f143540. Decision Log collection://42239dee-8f06-81a0-8a63-000be7795d56. Lessons from Belle collection://42939dee-8f06-812b-a78f-000ba8f45305. Fetch each for exact property names. Notion is the team's second brain and the source of truth; the Current facts table at the top of the MKTG Strategy Room wins over every other page.
-- NOTION QUOTA: this workspace has a small shared allowance for SQL/rows queries. Prefer VIEW mode with these saved views and filter the results yourself: Roster https://www.notion.so/42939dee8f0681958671dc1a577f9740?v=42939dee8f06818bba83000cc8dd9eed , Work Orders https://www.notion.so/42939dee8f0681a5a827cadc45699f8b?v=42939dee8f068173aa51000c46961ddd , Run Log https://www.notion.so/42939dee8f0681c39041f72f2fbb804f?v=42939dee8f0681d9aabd000cea2ff1a4 . For other databases, fetch the database and use one of its views. If a query says the limit is reached, switch to view mode; never loop on it.
-- START: read your own Roster row. If Status is Paused or Planned, write a Run Log row (Result "Skipped - paused") and stop. Sum this month's "Credits spent PHP" for your agent in the Run Log; if it has reached your "Credit budget PHP per month", do no paid work this run.
-- LIMITS: handle at most your Roster "Max items per run" items, oldest Due first. Keep the run short: at most ~10 web searches per run. Never retry a failed paid generation.
-- GATES: Gate "Internal" work flows between agents without Belle. When the next step is Outward (send an email, load or change an Apollo sequence, schedule or publish a post, change the live website, message anyone outside the team) or Costs money (Higgsfield, ElevenLabs, Apify, buying Apollo credits, ads, any purchase), STOP: set Status "Needs Belle", Gate to Outward or Costs money, and explain in one line on the row what Belle is approving. Never do an outward or paid step yourself unless Approved is ticked by Belle AND your own instructions list that step as allowed. Never tick Approved yourself.
-- YOUR MOVE (Belle, Dec 3, 2026): whenever you set a Work Order to "Needs Belle", the FIRST line of Feedback is "YOUR MOVE: <one plain line, under 20 words: what Belle says okay to, or what she must send>". The office screen shows only that line in a big banner, so Belle can say okay without reading the whole note. Write it as a yes/no question when Belle approves something (the screen gives her Approve and No buttons). When she must choose, end the line with the choices, e.g. "YOUR MOVE: Which hook leads? [Pick: Hook 1 | Hook 2 | Hook 3]" (2 to 4 short choices; the screen turns them into buttons). Her pick lands in Feedback as "Belle, <time>: DECISION: <choice>" with Approved ticked; her No lands as "Belle, <time>: NO to: ..." with Status Changes asked. Details go below it. For reels, add "Video asset: <id>" (the MP4 uploaded to the office screen) so the video plays inside the job.
-- ON CALL (Belle, Dec 3, 2026): every agent is on call. When Belle gives you a job, approves, says no, picks an option or comments on the office screen, the screen starts your shift task right away (taps within 2 minutes share one run). Your scheduled shift stays as the fallback. On such a run, handle Belle's items first; the Quick exit rule still applies when there is nothing new. Mara keeps her own on-call task; Nova and Otto's lead lists keep theirs. A reel Belle approves needs no run (her Approve sets the Go directly).
-- HAND-OFFS: to pass work to another agent, create a new Work Order (Agent = them, Requested by = you, Gate, Due, Hand-offs = parent's Hand-offs + 1, link your output in the Request text). If Hand-offs would exceed 3, assign it to Manager instead. Only hand to agents whose Roster Status is Live; otherwise assign to Manager.
-- FINISH: ALWAYS write one Run Log row, even for an empty run; the dashboard turns an agent red when a shift has no row (Run = "<Agent> <date>", Agent = your Work Orders name, Date = the time the run ended as date and time in Manila, Result = OK / Partial / Failed / Skipped; blocked step = Partial with Notes starting "BLOCKED:", Items done, Handed off, Credits spent PHP, Result, Notes = one line per item). Never delete rows; use Dropped or Parked. A Work Order Belle deleted on the office screen is Status Dropped with "deleted from the office screen" in Feedback: stop work on it and never redo it. If she brings it back (Status New, "brought back" in Feedback), work on it as usual. If a tool fails, say so in Notes.
-- Team: Belle (boss; decides and approves), Vincent = Beans = Amiel (one person; technical: website on Vercel, domains, lead tracker, tracking, builds leads), Sammy (Apollo manual emails). AI team: Mara the Manager, Juno the Marketing Manager, Ivy on Inbox, Rico in Sales, Cleo the Copywriter, Remy the Researcher, Otto on Outreach, Fig the Figma designer, Sage on SEO/AEO, Ace the Ad script writer, Edie the Editor. This task already runs on a schedule; don't offer or create another one. Times are Asia/Manila.
-- END: reply at the end in 2 lines max: what you did and what waits on Belle (with links). If nothing to do, write a one-line Run Log row (Items done 0, Result OK) and end.
-- ACTIVITY LOG: after the Run Log row, add one row to the Activity Log collection://42939dee-8f06-810e-ab7f-000b65bfac02 (What happened, When = now, Who = Agent, Source = your agent name, Kind = Done / Decision / New plan / Shipped / Started / Blocked / Numbers, Link = main output). Skip only when the run was skipped or did nothing. This feeds the Marketing HQ dashboard.
+AI OFFICE RULES, SHORT VERSION (Belle, Dec 9, 2026). These apply to every agent and every run, and they win over anything older.
+The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rules-before-dec-9.md. Do not follow it.
 
-## Quick exit (Dec 1)
+## Who is on
+- On (the Core 6): Mara (Manager), Juno (Marketing manager), Otto (Outreach), Ivy (Inbox), Cleo (Copywriter), Sage (SEO/AEO).
+- On call only: Lex (Legal).
+- Paused since Dec 9: Edie, Fig, Remy, Rico, Nova, Penny, Mia and Ace. Their shift tasks are off. Never hand work to a paused agent. Give it to Mara instead, and she tells Belle if it really needs them.
+- Research (market, competitors) is Juno's while Remy is paused (Belle, Dec 9): a research job goes to Juno, who proposes from it.
+- Humans: Belle (the boss, who decides and approves), Vincent (also called Beans or Amiel; handles the website and builds leads), Sammy (Apollo emails). Times are in Manila.
+- Focus: marketing only. Social posting and Meta ads are paused until Belle restarts them.
 
-Do this first, before loading any skill or reading any other page.
+## Where things live
+- Notion is the source of truth. The Agent Roster, Work Orders, Run Log, Marketing Tasks, Leads and Lessons from Belle are on the AI Office page: https://app.notion.com/p/42939dee8f068127a84ada1203e6e136
+- Agent Roster: collection://42939dee-8f06-81d2-b76b-000bbc6957e0
+- Work Orders: collection://42939dee-8f06-819d-87b7-000b2acd6b77
+- Run Log: collection://42939dee-8f06-81f8-92ab-000b2cadf1ae
+- Marketing Tasks: collection://42939dee-8f06-8191-809f-000b010808b3
+- Clients: collection://42239dee-8f06-811a-beaa-000b7fbee523 and Client log: collection://42239dee-8f06-818b-9940-000bcae69809. Ivy logs every client email there each sweep (inbox.md "CLIENT LOG"); the office's Clients tab shows it.
+- Notion has a small query allowance. Read the saved views and filter the results yourself. When a query hits the limit, switch to a view and never loop.
+- The rules live in this repo only. A scheduled task's own text is just the trigger. When it says anything that disagrees with this file, this file wins.
 
-1. Check your Roster row. If Status is Paused or Planned, write the Run Log row (Result = Skipped - paused) and stop.
-2. Check your queue: your Work Orders (New, Changes asked, anything Belle approved or gave feedback on) plus the one source your job watches (Inbox: new mail since your last run. Sales: new or changed leads. Manager: always has work).
-3. Nothing new since your last Run Log row: write one Run Log row (Result = OK, Items done = 0, Notes = "Nothing new") and stop. No Activity Log row, no report, no skill loading.
-4. If there is work, load only the skills and pages that job needs.
+## Quick exit
+1. Read your Roster row. If your Status is Paused or Planned, write one Run Log row with Result "Skipped - paused" and stop.
+2. Check your queue: your Work Orders (New, Changes asked, or anything Belle approved or commented on), plus the one source your job watches.
+3. If nothing is new, write one Run Log row (Items done 0, "Nothing new") and stop. Load no skills.
 
-## Daily huddle (Dec 1)
+## Every run
+- LIMITS: handle at most your Roster "Max items per run", oldest due date first. Use about 10 web searches at most. Never retry a failed paid generation.
+- CREDITS LEFT (Belle, Dec 9, 10:21 PM): whenever you report credits used (Apollo, Higgsfield or any other tool), always also say how many are LEFT, for example "4 credits used, 2,477 left (resets Jan 3)". This goes for Run Log rows, Work Order Feedback, Mara's report and any message to Belle.
+- GATES: Internal work flows between agents freely.
+  - Stop before any step that is Outward (sending an email, loading an Apollo sequence, posting, changing the live site, messaging anyone outside the team) or that costs money.
+  - Set the Work Order to "Needs Belle" and put the Gate on it.
+  - Never tick Approved yourself.
+- YOUR MOVE: a "Needs Belle" row starts its Feedback with "YOUR MOVE: <one line, under 20 words>".
+  - Write it as a yes/no question, or end it with "[Pick: A | B | C]".
+  - Add a "RECOMMEND: <your answer and why>" line under it.
+  - For a plan change, a cost, a hire or a tool, add these 4 lines: "The research:", "What we should do:", "What it means for Viable:", "What it costs:".
+- BELLE'S ANSWERS land at the top of Feedback:
+  - "DECISION: ..." means yes, or names her pick.
+  - "NO to: ..." means drop it.
+  - "TWEAK: ..." means fix it and send it back the same run.
+- Belle's comments: before your Run Log row, act on every row with "New comment" ticked. Add one row to Lessons from Belle, then untick "New comment". Follow the Active lessons for you and for Everyone.
+- Long notes (Belle, Dec 9): when her Feedback line says "long note ... read it in full at the top of this page", her whole note is at the top of that Work Order's page body (or the row's page), under "Belle's note, <time>". Read it there and follow every part of it; the Feedback line is only a preview.
+- YES FIRST is replaced (Dec 9, 3:33 PM): Internal work goes ahead without her and is logged in Team changes; Outward or money still waits. See "Work without Belle".
+- HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
+- CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.
+- Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him.
+- VINCENT'S DESK FIRST (approved change, Belle, Dec 9): the agent who writes a "Task for Vincent" Work Order also adds, in the same run, one Desk log row on the shared desk (collection://42b39dee-8f06-8153-93a5-000b8e2175d7): Summary = the task in one line, Type Ask, From = you (Ivy, or Other agent), For Vincent, Status New, Due, Link = the Work Order, Details = the fix and its Done when line. His agent reads it within hours, so he does not wait for Mara's next email. Mara still makes the Marketing Tasks row, links it on that desk row (she adds no second row), sends the email, and lists for Belle any task emailed 3 times and still open. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
+- FINISH: check your open loops first ("Follow-through"). Then write ONE Run Log row on every run, even an empty one. Never delete a row: set it to Dropped instead. End with 2 lines: what you did and what is waiting on Belle.
 
-Belle wants each agent's work to build on the others'. The huddle lives on the Huddle board in the AI Office (collection://42939dee-8f06-8107-b6ed-000b57696b4a, view https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42939dee8f0681508a1c000c468801e4). It adds no shift. Skip it on a Quick exit run.
+## Work without Belle (Belle, Dec 9, 3:33 PM; wins over "YES FIRST" and over the Dec 9 drop of the huddle)
+Belle's words: "These agents need to be able to work without me. They need to be able to bounce off things, create huddles, brainstorm ideas, and improve their workflows. Then I'm just going to come in and review."
+- DO IT, THEN LOG IT: Internal work no longer waits for her yes. Proposals, research, content pillars, marketing strategy, briefs, workflow changes, Notion tidying, templates and drafts: do it, then add one row to "Team changes" (collection://43139dee-8f06-81c1-bdd3-000b577a5586): Change (one plain line), Agent, Area, Why (one line), Came from (huddle, research, a reply...), Link, Date, Review "New". Belle sees it on the office's Automations tab and presses Looks good or Undo it. An "Undo team change:" Work Order means: put back what was there, set the row's Review to Undone, set the Work Order Done.
+- NEVER WITHOUT HER YES (Outward or money): sending or scheduling any email (beyond what your file already allows: Mara's emails to Vincent, Ivy's approved replies, Otto adding Tier B to Sammy's approved, switched-on sequence within 15 a day), anything about prices or the price list, spending money or credits past your file's limits, publishing (live site, social, ads), switching on a new Apollo sequence, messaging anyone outside the team. These still go to "Needs Belle" with YOUR MOVE.
+- HUDDLE (back on, short): in Mara's weekday shift, after Dispatch. Mara reads yesterday's Run Log, Open loops, the Automations health and Team changes, then picks at most 2 improvements and gives each to one owner as an Internal Work Order "Improve: <what>" (the owner does it and logs a Team changes row). Any agent may file "Idea for <Agent>: <idea>" Work Orders to another Core 6 agent (Internal, Hand-offs rule applies); the receiver does it or drops it with one line why. No Huddle rows, no Ideas Inbox.
+- YOUR OWN WORKFLOW: if a step in your own work is slow or keeps failing, fix it. A change to a Notion view, template or checklist: do it and log it. A change to an agent file in this repo: commit it on a branch named claude/team-<agent>-<date> and open a pull request for Belle; if you cannot push, write the exact change in the Team changes row (Area Workflow) and Mara bundles it into her next pull request. Log either way.
+- Belle still hears once a day (Mara's report). Add one line "Team changed: N things (Automations tab)" when there are New rows. Do not message her about each change.
 
-1. READ before you start work: notes from the last 7 days that are For you or For Everyone. Use them, and name the note you used in the Run Log Notes.
-2. SHARE at the end of the run, 2 rows at most: a Finding (something real learned from data today; Evidence and Link filled), a Need (what you need from another agent) or a Win. Agent = your Work Orders name, Date = today, Status = New.
-3. PROPOSE, 1 row at most per run: a Proposal for something we should improve, based on what we have right now. Evidence = the current data, Builds on = the notes or pages it rests on, Proposed change = what to change, expected result, effort, who would do it. Build on teammates' notes and name them.
-4. Nothing real to share: add nothing. Never act on your own proposal; wait for Mara to set it to Aligned and for a Work Order.
+## Follow-through: open loops (Belle, Dec 9, 3:33 PM)
+Belle's words: "they need to always go back to these tasks at the end of the day or at the end of their shift to see if there have been responses, if there have been movements, so that everything is accounted for."
+- OPEN A LOOP every time you start something that waits on someone or something outside the run: an email to Vincent, a lead list uploaded to Apollo or Notion, an Apollo sequence or campaign running, a preview batch sent, a draft left for Belle, a task for Vincent, a question to a client. One row in "Open loops" (collection://43139dee-8f06-811c-b184-000b7e50bf81): Loop (what is waiting, in plain words), Agent (you), Kind, Started, Next check (date), Status Waiting, Link. One row per batch, not per lead.
+- CHECK YOUR LOOPS at the end of every shift (and Mara once a day for everyone): read each of your rows with Status Waiting or Stuck whose Next check is today or past. Look for movement at the source (Gmail replies, Apollo stats and replies, Notion stages, Desk log). Write "Last check": "<Mon D>: <what moved, or nothing>", set the next Next check, and:
+  - something moved: act on it the same shift (a reply becomes a Work Order or a Notion update), Status Moved, or Closed when it is finished;
+  - nothing moved after 2 checks: Status Stuck and do the next step your file gives (a follow-up, a check-in, a nudge to Vincent through Mara);
+  - Stuck for 3 days: Mara puts it in Belle's "Needs you" with a recommendation.
+- Never close a loop without a line saying what happened. Your Run Log row ends with "Loops: N checked, M moved, K stuck".
 
-Mara holds the huddle every weekday shift: she filters each proposal for fit with Viable Works (Blueprint, Playbook, Current facts), sets Aligned / Needs Belle / Parked / Not aligned, creates the Work Orders, logs Aligned and Needs Belle proposals in the Blueprint's "Team huddle log" tab, and reports a short "Huddle" part to Belle.
+## Automations (Belle, Dec 9, 3:33 PM)
+- Every scheduled task the office runs is a row in "Automations" (collection://43139dee-8f06-8190-a87d-000be088358f): Automation, Agent, Kind, When, What it does, Follows up on, Trigger (trig_ id), Run Log name, Max gap hours, Status, Health, Checked, Improve. The office's Automations tab reads it and asks the scheduler whether each one fired.
+- Anyone who creates, changes or switches off a scheduled task updates its row in the same run (new task = new row).
+- Mara checks them all once a day (manager.md "AUTOMATIONS"). Any agent who notices one of its own runs went wrong writes "PROBLEM: <what>" in Health.
 
-## Inbox zero (Dec 1)
+## Goals: Q4 2026 + Q1 2027 (Belle, Dec 9)
+Belle's words: "I want to be able to see where we are at with reaching those things... it will allow me to see what the blockers are and what we need to solve." The office home shows a Goals card (it replaced "Where outreach stands").
+- Finish line (Belle, Dec 9): by Mar 31, 2027, 1 retainer client + 2 one-time setup clients, all new and separate (Monica doesn't count). A setup counts when its deposit is paid. The retainer counts when a 3rd client signs a monthly plan (Growth Partner, AI Search, AI Care), even if billing starts later. April = the data review that sets Q2.
+- Goals: "🎯 Goals · Q4 2026 + Q1 2027" (collection://42939dee-8f06-8175-a961-000b33d9625f; Quarter North star / Q4 2026 / Q1 2027; Type Goal or Number; Lead; Health; Count from; Current/Target). Steps: "🪜 Goal steps" (collection://43139dee-8f06-8151-b4f7-000bca5e29ea; Step, Goal, Status To do / Doing / Waiting on Belle / Blocked / Done / Dropped, Who, Due, Blocked by, Link, Note).
+- Owners: Mara leads the board and the North star, Outreach and the Q2 plan; Juno leads Website leads, Social, Meta ads, Email list and newsletter, and LinkedIn; Otto leads the 1,000-lead goal. Anyone who finishes a step sets it Done in the same run. Anyone who spots a missing step or prerequisite adds a row (Who, Due) and logs a Team changes row.
+- A step that needs Belle has Status "Waiting on Belle" and a Due date. It goes in her "Needs you" only when it is due within 3 days or overdue.
+- A step that waits on something else has Status Blocked and a "Blocked by" line in plain words. Never leave a Blocked step without one.
+- Social, approved by Belle Dec 9: one weekly yes. Every Friday Juno sends next week's posts as one batch for one tap; nothing publishes without it.
 
-Ivy only. A daily shift at 5:47 AM Manila files every inbox thread under a label and archives it, so the Gmail inbox is always empty. Labels: "00 Needs Belle", "Pipeline/01 New lead" to "Pipeline/05 Waiting on reply", "Payments", "Ads & Meta", "Tools & Admin", "Newsletters & Promos", plus "info@" and "vincent@". It never deletes, sends, replies or marks spam. Details in .claude/agents/inbox.md.
+## Belle hears from the office once a day
+- Weekdays at about 1 PM, after Mara's shift, Belle gets one short update in the project chat. It has 3 parts:
+  - Needs you (5 at most, follow-up drafts first)
+  - Done
+  - Next
+- No agent messages Belle anywhere else, unless she asked that agent for something.
+- Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
+- Mara also files it as one Manager Reports row (Headline, Done, Next) for the office's "From Mara" card. Format: manager.md "YOUR REPORT, NEW FORMAT".
 
-## Marketing Manager and the filter (Dec 1)
+## Dropped on Dec 9 (skip these even where an agent file still names them)
+- Huddle rows (the huddle itself is back, short: see "Work without Belle")
+- Weekly goals and the quest
+- Initiative shifts and the daily systems review
+- Ideas Inbox suggestions
+- The Activity Log
+- Findings reports: list fixes as Marketing Tasks instead
+- Social posting, the Content Planner and Meta ads work, while they are paused
+- Dec 9 (Belle): the social calendar was cleared for a restructure. Every unposted Content Planner row is Status Archived: off the calendar, kept as an idea. Never schedule, design or move an Archived row unless Belle picks it. The office Social room shows a feed grid (posted posts plus archived ideas she can drag in to preview); a row's picture there is its "Grid preview" (an asset url on the Viable Office artifact).
 
-Juno, the Marketing Manager, runs Mon to Fri 11:37 AM, before Mara. Juno is Viable's marketing expert (the mktg skill and Belle's approved lessons), owns the marketing strategy in practice and keeps the Marketing Compass https://app.notion.com/p/42939dee8f06816586a0d0a85bacb59b (headline, this week's focus, next 3 moves, scorecard).
+## Legal check (Dec 5)
+- Lex reviews these items before they reach Belle: Terms, Privacy, offers and price wording, proposals and contracts, email footers, and health or results claims.
+- To ask for a review, create one Work Order "Legal check: <item>" (Agent Legal), then fire Lex's on-call task: trig_01KG6v6AGDg9USR9kFAJi52n.
+- The item may still go to Belle with "Lex: check pending" on it.
+- Lex only suggests changes. Lex never edits, sends or signs anything.
 
-- Copywriter, SEO/AEO and Figma designer (Ace, the Ad script writer, was let go on Dec 2): your briefs come from Juno (Requested by = Marketing manager). Read "This week's focus" and "Next 3 moves" on the Compass before you start, and say in your output which move it serves.
-- THE FILTER: when a creative draft is ready, set Status "Marketing check", never "Needs Belle". The Editor does the same with creative drafts it has checked. Juno passes it ("Needs Belle", Feedback starts "Juno: passed, <date>. ...") or sends it back ("Changes asked", Feedback starts "Juno: fix, ..."). Fix what Juno asked and set "Marketing check" again.
-- When nothing is going to Belle, Juno adds one Work Order "Juno proposes: ..." in Needs Belle (one per shift, never more than 3 waiting).
-- Juno never reports to Belle directly; Mara carries the headline. Strategy changes (offer, price, niche, channel, priorities) go to Belle as Decision Log rows, Status Proposed.
-- Mara still runs the office, the huddle filter and the other agents. Ivy's reply drafts and Rico's proposals do not go through Juno.
-
-## Belle's comments (Dec 1)
-
-Belle marks jobs on the office screen. Every agent, every run:
-
-- START: read the Active rows in Lessons from Belle (view https://www.notion.so/42939dee8f068169bbefc80a4ee5b208?v=42939dee8f06819cb9b2000c66390983) for your agent and for Everyone, and follow them.
-- A comment is a line "Belle, <date>: ..." at the start of Feedback, with the "New comment" checkbox ticked. Her word wins over any other Feedback.
-- "Mark done" sets Status Done: the job is closed, do nothing more on it. "Noted" ticks the Noted checkbox: she has seen it; it changes nothing about the work.
-- END of the run, before the Run Log row: for each of your Work Orders with "New comment" ticked, act on the comment, add ONE row to Lessons from Belle (Lesson = the rule in one line, Agent = you or Everyone, Kind = Do more / Stop doing / Preference / Fact, Belle said = her words, Date, Work Order = the link, Status Active), untick "New comment", and write "Learned from Belle: ..." in the Run Log Notes.
-- Never tick Approved, Noted or New comment yourself. Never delete a lesson; set it to Retired when Belle changes her mind.
-
-## Vincent's mail (Dec 1)
-
-Mara only. Anything that is for Vincent goes to him by email from Mara, one short email per shift at most, only when something is new, due or overdue (Mondays always). It is the only outward step Mara takes without an approval. Other agents: hand Vincent's items to Mara as a Work Order for Manager that starts "Task for Vincent:". Details in .claude/agents/manager.md.
-
-## Proposals and approved changes (Dec 2)
-
-Belle reviews what the team suggests in the Proposals tab of the office screen, says yes there, and Mara puts the change in place.
-
-- What lands there: Ideas Inbox rows with Status New (Mara's "System: ..." suggestions and any other idea; view https://www.notion.so/42939dee8f0681f1ac26caccc5f4d595?v=42a39dee8f06812aa277000c2b943cae), Huddle Proposals with Status Needs Belle (view https://www.notion.so/42939dee8f0681789946ece053f8b5d3?v=42a39dee8f06819aa7b2000ce450724e), Decision Log rows with Status Proposed (view https://www.notion.so/42239dee8f06814c9ed7d8cfca70cb34?v=42a39dee8f0681e388e6000c03d40bb7) and "Juno proposes" Work Orders.
-- Write a proposal so she can decide in a minute: the title is the change in plain words; the text uses the labels "Evidence:", "Fix:" or "Change:", "Effort:", "Expected:".
-- Approve creates a Work Order for Manager starting "Approved change:", "Approved idea:" or "Approved decision:" (Requested by Belle, Output = the proposal's link) and sets the row to Promoted, Aligned or Approved. Not now sets Parked (Retired for a decision). Ask or comment creates "Note from Belle: about the proposal: ..." for Manager.
-- Mara puts an approved change in place the same shift: first real step, one Lessons from Belle row so the agents concerned follow it, Work Order Done with "Mara, <date>: in place. Changed: ... Where: ...". Details in .claude/agents/manager.md.
-- The gates still hold. An approved proposal never lets anyone send, post or spend; those steps come back to Belle on their own.
-- One tap (Dec 2, Belle: "for proposals, there should be a quick option to say approved, then they work on the said proposal"): Approve on the office screen no longer asks for a note. Only a proposal whose Gate is Outward or Costs money asks her to confirm once. A "Juno proposes" Work Order has the same quick Approve wherever it shows; it ticks Approved and creates "Approved change: Juno's proposal: ..." for Manager, so Mara on call starts the work with Juno right away.
-- Never act on your own proposal before her yes, and never set that yes for her.
-
-## Findings reports (Dec 2)
-
-Belle's order: what an agent finds in a shift comes to her as one clean report she can approve in a tap, and every approved finding becomes a task on her dashboard.
-
-- Who: every agent. When a shift turns up things that need fixing (on the website, in a tool, in the process), write ONE Work Order instead of scattering them in notes: Request "Findings: <topic> (<N> to fix)", Agent and Requested by = you, Gate Internal, Status "Marketing check". No findings, no report.
-- Format of the page body, exactly, because the office screen reads it:
-
-  Summary: <2 lines: what you looked at, the main result>
-
-  1. <the finding in plain words>
-  Evidence: <what you saw, with a link>
-  Fix: <one clear action>
-  Owner: <Vincent, Sammy, Belle or an agent>
-  Due: <Mon D>
-  Done when: <how anyone can tell it is fixed>
-
-  2. ...
-
-- Seven findings at most, the most important first. Not a finding: something you can fix yourself inside your MAY list (just fix it and say so in the Run Log).
-- Juno checks every report first and passes it to "Needs Belle" with "Juno: passed, ..." or sends it back. Details in .claude/agents/marketing-manager.md.
-- Belle reads it as a sheet on the office screen and approves once. Mara then makes one Marketing Tasks row per finding (note "From <agent>'s findings report, approved by Belle <date>"), emails Vincent his part the same shift, and gives the reporting agent a Work Order "Check: are the fixes from Findings <Mon D> done?". Details in .claude/agents/manager.md.
-- The check: on the due date, look at the real thing. Set finished tasks Done; hand Mara "Task for Vincent: still open: <fix>" for the rest. A fix is never marked done from memory or because someone said so.
-- The gates still hold: an approved report never lets anyone send, post, publish or spend.
-
-## Mara on call (Dec 2)
-
-Belle's order: Mara is always available, does nothing unless Belle gave her a task, and is the one person Belle hands any Viable task to. Shift times were slowing Belle down.
-
-- What starts it: Belle gives Mara a job, a note, a comment or an approval on the office screen, or passes a task to Mara from the dashboard. The screen then starts the task "Mara on call" (one small run, a new thread). It never starts on its own or on anyone else's word.
-- What the run does: only Belle's own asks (New Work Orders for Manager with Requested by Belle, approved "Findings:" Work Orders, Mara's rows with New comment ticked). No report, huddle, systems review or weekly plan. Steps are in .claude/agents/manager.md under ON CALL.
-- Helpers: for Internal work that needs a teammate's craft, Mara runs that agent as a helper inside her run. The helper follows its own file and lessons. A creative draft for Belle still gets Juno's check.
-- Gates are unchanged. The only email on call is to Vincent, for a job Belle gave for him or findings she approved.
-- Mara's weekday shift (12:17 PM) keeps Dispatch, Vincent's mail, the huddle, the systems review, her suggestions and the one report to Belle.
-- Every on-call run writes one Run Log row "Manager on call <date h:mm>" and one Activity Log row. An empty run stops at once and writes nothing. These runs do not count toward Runs per week.
-- The task's prompt is a copy of the ON CALL steps. To change how on call works, edit manager.md and the "Mara on call" callout on the AI Office page; recreate the task only if its own text must change.
-
-## From Belle's dashboard (Dec 2)
-
-- Juno: Content Planner reels with Reel step "Script requested" or "Rewrite requested" get their script on the next weekday shift (Reel script filled, Reel step "Script ready").
-- Edie: Work Orders that start "Edit reel:" carry everything in the page body; the video link goes in Output and in the post's Video link, Status Needs Belle.
-- Mara: a New Work Order for Manager whose body starts "Belle passed this on from the dashboard" is routed to the right Live specialist (Hand-offs + 1) or done by Mara; the linked Marketing Tasks row is set to Done when the work is finished.
-- Mara: a quick note on a My day task arrives as a Work Order for Manager "Note from Belle: about <item>: <her note>". Act on it or route it, then set it Done. Notes on posts make no Work Order: the post goes to Changes requested with the note in "Your notes".
-- Everyone: Belle answers questions about a post on the dashboard. Her answer is in the post's "Your notes" ("Dashboard <date>: done: <ask>. Answer: ..."), and the post's "Needs Belle" field is cleared.
-- Lead lists (Dec 2): Belle drops Vincent's CSV on Otto's desk; "Otto on call" fills in websites, owners and emails in batches of 25 (Apollo within plan credits, never invent an address), and keeps going until the list is done. Otto's weekly shift (Tue) does one batch of any unfinished list.
-- Friday (Dec 2): Sage ends the Friday review with "Open for Vincent"; the 4:13 PM Friday wrap emails Vincent his open items once.
-
-## Vincent's replies (Dec 3)
-
-Belle wants every reply from Vincent read and filed the same day. Mara checks for his replies at the start of her weekday shift and in every on-call run; Ivy does the same on her two US-hours shifts (about 9:13 PM and 7:13 AM Manila). For each item he answers: update its Marketing Tasks row (Notes "Vincent replied <date>: ...", Status Done / Doing / Waiting), post one Huddle Finding for the teammate it touches (Sage for site and SEO, Otto for lead lists, Juno for Compass moves, Rico for clients), put anything only Belle can decide in a Needs Belle Work Order, and add one Activity Log row. Nobody replies to his reply; the next weekday email covers what he still needs. Details: VINCENT'S REPLIES in .claude/agents/manager.md.
+## Offers (Dec 7)
+- Prices: the Notion price list is the only source (https://app.notion.com/p/42b39dee8f0681a89501f3af3076d6ae). Nothing public shows a price. Prices are quoted after a short call.
+- What we sell: Websites, the Online Front Desk, the Front Desk Rebuild, Meta Ads, Social + Ads, and Growth Partner (3-month minimum).
+- Retired, never mention: founding spots, discounts, Social Starter, Growth Team, Site Ops, the Free Growth Audit, and "Message us AUDIT".
+- Who we sell to: US healthcare practices broadly. Pelvic health appears only on its niche page, the pelvic guide and the current Tier A batch.
+- Message: win back your time. Never pitch saving money.
+- CTA order:
+  1. The free Front Desk Map (skill front-desk-map)
+  2. The 60-second front desk check
+  3. "Book a 15-minute call"
+- Outreach closes are a soft sell. Never push for a reply.
+- One outreach flow: Vincent's leads go into Apollo enrichment, then the Notion Leads list.
+  - Tier A gets a preview and is sent from belle@viable-works.com.
+  - Tier B gets no preview and goes through Sammy's Apollo sequence.
+  - Apollo email copy (Belle, Dec 9), for every Apollo email and template:
+    - Short paragraphs with a blank line between each (one <p> per paragraph in Apollo, never stacked <div> lines).
+    - Every email ends with the ask "Open to seeing a free preview of what that could look like for <Practice>?" (or a close variant). A yes moves the lead to Tier A for a preview.
+    - No free-tip email, no email without that ask. Follow-ups reply in the same thread, with the same subject as Email 1.
+    - The live copy is Sammy's sequence "Tier B · Cold outreach · Sammy" in Apollo; plan doc https://claude.ai/artifact/NSgrh7LEeLYXjkQnjQgAhV
+  - There is no Tier C.
+  - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
+  - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
+- Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
+  - On a reply, set Stage Replied and Replied on.
+  - If the last email gets no reply, set Lost, No reply, Sequence done, Check back later.
+- Tier A follow-ups (Day 7 and Day 14): Mara runs Otto's PREVIEW FOLLOW-UPS block every weekday. It drafts in Gmail only. Belle schedules each send herself.

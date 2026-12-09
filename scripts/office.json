@@ -25,7 +25,9 @@
      "at": "12:17"
     }
    ],
-   "model_tier": "high"
+   "model_tier": "high",
+   "on_call": "trig_012dZej5PQNdhxZQsQgGWR3W",
+   "old_on_call_disabled": "trig_013TZL9AuwR8p4s1RJ4vchHL (Dec 3: runs now claim rows first, so two overlapping runs never answer the same job)"
   },
   {
    "name": "Marketing manager",
@@ -248,6 +250,26 @@
    "model_tier": "light",
    "on_call": "trig_01L4voNTM7LhCFc5QrohqBee",
    "joined": "2026-12-02"
+  },
+  {
+   "name": "Money",
+   "roster": "Money",
+   "nick": "Penny",
+   "trigger": "trig_01A3iPaxhGsQTadPxFdfXyrm",
+   "wake": "schedule",
+   "shifts": [
+    {
+     "days": [
+      1
+     ],
+     "at": "11:13"
+    }
+   ],
+   "model_tier": "light",
+   "on_call": "trig_01A3iPaxhGsQTadPxFdfXyrm",
+   "joined": "2026-12-03",
+   "starts": "2026-12-07",
+   "old_trigger_disabled": "trig_01MW5tK7Ze5oan9tUHfpTEAd (Dec 3, first draft)"
   }
  ],
  "_notes": "days: 0=Sun..6=Sat, Manila time. wake: 'schedule' = the agent's own scheduled task wakes it and office_gate.py leaves it alone; 'on_demand' = office_gate.py wakes it only when the board has work for it (remove or thin its cron schedule first, and add FIRE_TOKEN_<NAME> to the repo secrets). Keep shifts in step with the scheduled tasks; office_health.py uses them to spot missed shifts.",
