@@ -834,7 +834,7 @@ h2{font-size:18px}
 .lg-facts b{color:var(--ink,#111);font-size:16px}
 /* Dec 9 feed grid (drag to preview) */
 .gsec{display:flex;flex-direction:column;gap:12px}
-.gwrap{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:28px;align-items:start}
+.gwrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start}
 .feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--panel);border-radius:6px;overflow:hidden}
 .gt{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(150deg,#6E4AD8,#A47EED);touch-action:manipulation;cursor:grab;user-select:none;-webkit-user-select:none}
 .gt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -849,11 +849,23 @@ h2{font-size:18px}
 .gt.drop-before{box-shadow:inset 5px 0 0 var(--violet)}
 .gghost{position:fixed;width:100px;z-index:90;pointer-events:none;border-radius:8px;box-shadow:0 14px 30px rgba(20,20,43,.35);transform:rotate(-3deg)}
 .gside{display:flex;flex-direction:column;gap:8px}
-.gtray{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:12px;border:2px dashed var(--line);border-radius:14px;min-height:130px;align-content:start}
-.gtray .gt{border-radius:8px}.gtray.over{border-color:var(--violet);background:var(--violet-soft)}
-.gtray .gempty{grid-column:1/-1;align-self:center}
+.feed .gempty{grid-column:1/-1;padding:18px}
+.gt.sel{outline:3px solid var(--violet);outline-offset:-3px}
+.gside .pdetail{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.gglance{display:flex;flex-direction:column;gap:12px}
+.gstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gstats div{background:var(--bg,#f6f6fb);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.gstats b{font-size:22px;line-height:1.1}.gstats small{color:var(--muted,#667)}
+.gsub{color:var(--muted,#667);font-weight:600}
+.gpill{display:flex;flex-direction:column;gap:8px}
+.gpill div{display:grid;grid-template-columns:10px minmax(0,1fr) 70px 18px;gap:8px;align-items:center;font-size:13.5px}
+.gpill i{width:10px;height:10px;border-radius:50%}.gpill span:not(.gpn){height:8px;border-radius:99px;background:var(--line);overflow:hidden}.gpill em{display:block;height:100%;border-radius:99px}
+.gpill b{text-align:right}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.seg button.on{background:var(--violet);color:#fff}
 @media (max-width:800px){.gwrap{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.gt .gb{font-size:9.5px;padding:2px 5px;left:4px;bottom:4px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden}.gt .gtt{font-size:10.5px;padding:7px}.gt .gtt b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gtray{padding:8px;gap:6px}}
+@media (max-width:600px){.gt .gb{font-size:9.5px;padding:2px 5px;left:4px;bottom:4px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden}.gt .gtt{font-size:10.5px;padding:7px}.gt .gtt b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gstats b{font-size:19px}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -2612,10 +2624,10 @@ function postBrief(p){return["You are helping Belle (Viable Works) with ONE soci
   "Open the row's page: \"## Caption\" and the numbered \"## On-image lines\" are what she sees in the office preview. Talk it through with her: caption, on-image words, design, date.",
   "Write what you agree on back to the page, add a line to Your notes \"Chat "+fdShort(manilaISO())+": <what changed>\", and set Status to Needs your OK so she can approve it on the office screen.",
   "Never schedule, publish or post anything. Only her Go on the screen does that. Win back your time is the message; no founding-spots offer."].join("\n")}
-function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
+function postDetail(p,onClose){const box=el("div","pdetail box");const t=postTone(p);
   const top=el("div","row");top.style.cssText="justify-content:space-between;gap:8px;align-items:flex-start";const tt=el("div");tt.style.minWidth="0";
   tt.append(el("b","pd-t",postName(p)),el("span","small",[postDay(p)?etWhen(p["date:Date:start"]||postDay(p)):"No date",p.Format].filter(Boolean).join(" · ")));
-  const x=el("button","close");x.type="button";x.setAttribute("aria-label","Close this post");x.append(icon("x","width:15px;height:15px"));x.onclick=()=>{selPost=null;drawRoom(true)};top.append(tt,x);box.append(top);
+  const x=el("button","close");x.type="button";x.setAttribute("aria-label","Close this post");x.append(icon("x","width:15px;height:15px"));x.onclick=onClose||(()=>{selPost=null;drawRoom(true)});top.append(tt,x);box.append(top);
   const st=el("div","pd-st t-"+t);st.append(el("i"),el("b",null,p.Status==="Changes requested"?"Changes requested":p.Status==="Posted"?"Posted":TONE_T[t]),
     el("span",null,p.Status==="Changes requested"?"The team is redoing it from your note.":p.Status==="Posted"?"It's live.":t==="appr"?"You gave the Go on "+fdShort(p["date:Go given:start"])+". It goes into Metricool next.":t==="ok"?"In Metricool, publishing on its date.":p.Status==="Design ready"?"Fig designed it. Give the Go and it gets scheduled.":p.Status==="Needs your OK"?"The idea and words are ready for your OK. Then Fig designs it.":"Status: "+(p.Status||"not set")));box.append(st);
   const ask=postAsk(p);if(ask){const a=el("div","pd-ask");a.append(el("small",null,"The team asks"),el("p",null,ask));box.append(a)}
@@ -2648,68 +2660,81 @@ function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
   return box}
 /* ---------------- Dec 9 (Belle): the feed grid. Posted posts stay put; planned posts and archived ideas can be dragged
    around to see how the Instagram grid would look. The order lives in this browser only: nothing posts or moves in Notion. */
-const GRID_KEY="vw-grid";let gDrag=null,gCtx=null,gHooked=false;
+const GRID_KEY="vw-grid",GRID_N_KEY="vw-grid-n";let gDrag=null,gCtx=null,gHooked=false,gDragAt=0,gridSel=null;
 const gridSrc=p=>{const v=String(plain(p["Grid preview"])||"").trim();return /^\/_blob\/[0-9a-f]{32}$/i.test(v)?v:safeUrl(v)};
 const gId=p=>pid(p);
+/* Instagram only: rows with no channel count, LinkedIn-only and text formats don't */
+const igOK=p=>{let ch=p.Channel;if(typeof ch==="string"){try{ch=JSON.parse(ch)}catch(e){ch=ch?[ch]:[]}}if(Array.isArray(ch)&&ch.length&&!ch.includes("Instagram"))return false;return !/thread|linkedin/i.test(p.Format||"")};
+const gridN=()=>{const n=+(localStorage.getItem(GRID_N_KEY)||9);return n===6?6:9};
 function gridState(){let a=[];try{a=JSON.parse(localStorage.getItem(GRID_KEY)||"null")}catch(e){}
-  const planned=posts.filter(p=>p.Status!=="Posted").sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
-  const live=new Set(postsAll.filter(p=>!["Posted","Dropped"].includes(p.Status)).map(gId));
-  if(!Array.isArray(a))a=planned.map(gId);
+  const planned=posts.filter(p=>p.Status!=="Posted"&&igOK(p)).sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
+  const live=new Set(planned.map(gId));if(!Array.isArray(a))a=planned.map(gId);
   a=a.filter(id=>live.has(id));planned.forEach(p=>{if(!a.includes(gId(p)))a.unshift(gId(p))});return a}
 const gridSave=a=>{try{localStorage.setItem(GRID_KEY,JSON.stringify(a))}catch(e){}};
-function gridTile(p,kind){const t=el("div","gt "+kind);t.dataset.id=gId(p);t.title=postName(p)+(postDay(p)?" · "+fdShort(postDay(p)):"");
+function gridTile(p,kind){const t=el("div","gt "+kind+(gridSel===p.url?" sel":""));t.dataset.id=gId(p);t.dataset.url=p.url;t.title=postName(p)+(postDay(p)?" · "+fdShort(postDay(p)):"");
   const src=gridSrc(p);if(src){const im=document.createElement("img");im.src=src;im.alt=postName(p);im.loading="lazy";im.draggable=false;t.append(im)}
   else{const tx=el("div","gtt");tx.append(el("b",null,cut(plain(p.Hook)||postName(p),90)));t.append(tx)}
   if(/reel/i.test(p.Format||"")){const r=el("span","gr");r.append(icon("play","width:14px;height:14px"));t.append(r)}
-  t.append(el("span","gb",kind==="locked"?"Posted "+fdShort(postDay(p)):kind==="idea"?"Idea":"Planned"));
-  if(kind!=="locked"){t.tabIndex=0;t.setAttribute("role","button");t.setAttribute("aria-label",postName(p)+". Drag to move, or use the arrow keys. Delete puts it back in the archive.")}
+  t.append(el("span","gb",kind==="locked"?"Posted "+fdShort(postDay(p)):"Planned "+(postDay(p)?fdShort(postDay(p)):"")));
+  t.tabIndex=0;t.setAttribute("role","button");t.setAttribute("aria-label",postName(p)+(kind==="locked"?". Posted. Press Enter to see it.":". Press Enter to see it. Drag or use the arrow keys to move it."));
   return t}
-function feedGrid(){const box=el("div","gsec");
-  const hd=el("div","sec-title");hd.append(el("h3",null,"Your feed"));const rs=B("Reset","sm",null,()=>{try{localStorage.removeItem(GRID_KEY)}catch(e){}drawRoom(true)});hd.append(rs);box.append(hd);
+const PILLARS=[["Built to bring bookings","#6E4AD8"],["Finish what's started","#1F8C5C"],["Hand it off","#3B6FD8"],["See it first","#D9488F"]];
+function feedGlance(shown){const c=el("div","box gglance");c.append(el("b",null,"At a glance"));
+  const m=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}).slice(0,7);
+  const posted=postsAll.filter(p=>p.Status==="Posted"&&igOK(p)),planned=posts.filter(p=>p.Status!=="Posted"&&igOK(p));
+  const last=posted.map(postDay).filter(Boolean).sort().pop(),next=planned.map(postDay).filter(Boolean).sort()[0];
+  const st=el("div","gstats");[[String(posted.filter(p=>postDay(p).slice(0,7)===m).length),"posted this month"],[String(planned.length),"planned"],[last?fdShort(last):"None","last post"],[next?fdShort(next):"None yet","next post"]]
+    .forEach(([v,k])=>{const d=el("div");d.append(el("b",null,v),el("small",null,k));st.append(d)});c.append(st);
+  c.append(el("small","gsub","Pillars in this grid"));const cnt={};let none=0;shown.forEach(p=>{const k=plain(p.Pillar);if(PILLARS.some(x=>x[0]===k))cnt[k]=(cnt[k]||0)+1;else none++});
+  const pl=el("div","gpill");PILLARS.forEach(([k,col])=>{const r=el("div");const i=el("i");i.style.background=col;const bar=el("span");const f=el("em");f.style.cssText="background:"+col+";width:"+(shown.length?Math.round(100*(cnt[k]||0)/shown.length):0)+"%";bar.append(f);r.append(i,el("span","gpn",k),bar,el("b",null,String(cnt[k]||0)));pl.append(r)});c.append(pl);
+  if(none)c.append(el("p","small",none+" with no pillar set."));
+  c.append(el("p","small","Tap a post to see its caption and send the team a note."));return c}
+function feedGrid(){const box=el("div","gsec");const N=gridN();
+  const hd=el("div","sec-title");hd.append(el("h3",null,"Your Instagram feed"));const tools=el("div","row");tools.style.cssText="gap:6px;align-items:center";
+  const seg=el("div","seg");[6,9].forEach(n=>{const bt=el("button",n===N?"on":null,n+" posts");bt.type="button";bt.setAttribute("aria-pressed",String(n===N));bt.onclick=()=>{try{localStorage.setItem(GRID_N_KEY,String(n))}catch(e){}drawRoom(true)};seg.append(bt)});
+  tools.append(seg,B("Reset order","sm",null,()=>{try{localStorage.removeItem(GRID_KEY)}catch(e){}drawRoom(true)}));hd.append(tools);box.append(hd);
   if(!loaded.po){box.append(el("p","skel",errs.po?"Can't read the Content Planner right now.":"Loading your feed…"));return box}
   const byId={};postsAll.forEach(p=>byId[gId(p)]=p);let order=gridState();
-  const posted=postsAll.filter(p=>p.Status==="Posted").sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
+  const posted=postsAll.filter(p=>p.Status==="Posted"&&igOK(p)).sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
+  const items=order.map(id=>byId[id]).filter(Boolean).map(p=>[p,"plan"]).concat(posted.map(p=>[p,"locked"])).slice(0,N);
   const wrap=el("div","gwrap");const feed=el("div","feed");feed.setAttribute("aria-label","Your Instagram grid, newest first");
-  order.forEach(id=>{const p=byId[id];if(p)feed.append(gridTile(p,p.Status==="Archived"?"idea":"plan"))});posted.forEach(p=>feed.append(gridTile(p,"locked")));
-  if(!feed.children.length)feed.append(el("p","small","Nothing posted yet."));
-  const side=el("div","gside");side.append(el("b",null,"Archived ideas"),el("p","small","Drag one into the grid to see how it would look. Drag it back here to take it out."));
-  const tray=el("div","gtray");postsAll.filter(p=>p.Status==="Archived"&&!order.includes(gId(p))).sort((x,y)=>String(postDay(x)).localeCompare(String(postDay(y)))).forEach(p=>tray.append(gridTile(p,"idea")));
-  if(!tray.children.length)tray.append(el("span","small gempty","All ideas are in the grid."));side.append(tray);
-  wrap.append(feed,side);box.append(wrap,el("p","small",(matchMedia("(pointer:coarse)").matches?"Press and hold a post to move it. ":"")+"Only a preview in this browser. Nothing posts and nothing changes in Notion."));
+  items.forEach(([p,k])=>feed.append(gridTile(p,k)));if(!items.length)feed.append(el("p","small gempty","Nothing posted or planned yet."));
+  const side=el("div","gside");const sel=gridSel&&postsAll.find(p=>p.url===gridSel);
+  if(sel)side.append(postDetail(sel,()=>{gridSel=null;drawRoom(true)}));else side.append(feedGlance(items.map(x=>x[0])));
+  wrap.append(feed,side);box.append(wrap,el("p","small",(matchMedia("(pointer:coarse)").matches?"Press and hold a planned post to move it. ":"Drag a planned post to try another order. ")+"Posted ones stay put. The order is only a preview in this browser."));
   const commit=a=>{order=a;gridSave(a);drawRoom(true)};
-  const moveTo=(id,beforeId,toTray)=>{let a=order.filter(x=>x!==id);if(!toTray){const i=beforeId?a.indexOf(beforeId):-1;if(i<0)a.push(id);else a.splice(i,0,id)}commit(a)};
+  const moveTo=(id,beforeId)=>{let a=order.filter(x=>x!==id);const i=beforeId?a.indexOf(beforeId):-1;if(i<0)a.push(id);else a.splice(i,0,id);commit(a)};
+  const open=t=>{gridSel=gridSel===t.dataset.url?null:t.dataset.url;drawRoom(true);if(gridSel&&matchMedia("(max-width:800px)").matches)requestAnimationFrame(()=>{const d=document.querySelector(".gside .pdetail");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})})};
+  box.addEventListener("click",e=>{const t=e.target.closest(".gt");if(!t||!feed.contains(t)||Date.now()-gDragAt<400)return;open(t)});
   /* pointer drag (mouse and touch); the window listeners are added once and use the grid drawn last */
-  const clear=()=>box.querySelectorAll(".drop-before,.over").forEach(x=>x.classList.remove("drop-before","over"));
-  const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;const tr=e.closest(".gtray");if(tr&&box.contains(tr))return{tray:true,el:tr};
+  const clear=()=>box.querySelectorAll(".drop-before").forEach(x=>x.classList.remove("drop-before"));
+  const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;
     const t=e.closest(".gt");if(t&&feed.contains(t))return{el:t,id:t.dataset.id,locked:t.classList.contains("locked")};const f=e.closest(".feed");if(f===feed)return{end:true,el:feed};return null};
   gCtx={box,clear,targetAt,moveTo};
-  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".gt");if(!t||t.classList.contains("locked")||e.button>0)return;const touch=e.pointerType==="touch";
+  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".gt");if(!t||!feed.contains(t)||t.classList.contains("locked")||e.button>0)return;const touch=e.pointerType==="touch";
     const d={t,id:t.dataset.id,x:e.clientX,y:e.clientY,on:false,ready:!touch};gDrag=d;
     if(touch)d.timer=setTimeout(()=>{if(gDrag===d){d.ready=true;t.classList.add("armed");try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}},280)});
   if(!gHooked){gHooked=true;
     window.addEventListener("pointermove",e=>{const d=gDrag,c=gCtx;if(!d||!c||!c.box.isConnected)return;if(!d.ready){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){clearTimeout(d.timer);gDrag=null}return}if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;
         const g=d.t.cloneNode(true);g.className="gt gghost";document.body.append(g);d.g=g;d.t.classList.add("lifting")}
       e.preventDefault();d.g.style.left=(e.clientX-50)+"px";d.g.style.top=(e.clientY-65)+"px";c.clear();const tg=c.targetAt(e.clientX,e.clientY);
-      if(tg&&tg.tray)tg.el.classList.add("over");else if(tg&&tg.id&&!tg.locked&&tg.id!==d.id)tg.el.classList.add("drop-before")},{passive:false});
-    const end=e=>{const d=gDrag,c=gCtx;gDrag=null;if(d){clearTimeout(d.timer);d.t.classList.remove("armed")}if(!d||!d.on||!c||!c.box.isConnected)return;if(d.g)d.g.remove();c.clear();
-      const tg=e.type==="pointercancel"?null:c.targetAt(e.clientX,e.clientY);if(!tg)return drawRoom(true);if(tg.tray)return c.moveTo(d.id,null,true);
-      if(tg.id&&!tg.locked&&tg.id!==d.id)return c.moveTo(d.id,tg.id,false);if(tg.locked||tg.end)return c.moveTo(d.id,null,false);drawRoom(true)};
+      if(tg&&tg.id&&!tg.locked&&tg.id!==d.id)tg.el.classList.add("drop-before")},{passive:false});
+    const end=e=>{const d=gDrag,c=gCtx;gDrag=null;if(d){clearTimeout(d.timer);d.t.classList.remove("armed")}if(!d||!d.on||!c||!c.box.isConnected)return;gDragAt=Date.now();if(d.g)d.g.remove();c.clear();
+      const tg=e.type==="pointercancel"?null:c.targetAt(e.clientX,e.clientY);if(!tg)return drawRoom(true);
+      if(tg.id&&!tg.locked&&tg.id!==d.id)return c.moveTo(d.id,tg.id);if(tg.locked||tg.end)return c.moveTo(d.id,null);drawRoom(true)};
     window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
     window.addEventListener("touchmove",e=>{if(gDrag&&gDrag.ready)e.preventDefault()},{passive:false})}
-  /* keyboard */
-  box.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest(".gt");if(!t||t.classList.contains("locked"))return;const id=t.dataset.id;const inTray=!!t.closest(".gtray");
-    if(inTray&&(e.key==="Enter"||e.key===" ")){e.preventDefault();return commit([id,...order])}
-    if(inTray)return;const i=order.indexOf(id);
-    if(e.key==="ArrowLeft"&&i>0){e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(i-1,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})}
-    else if(e.key==="ArrowRight"&&i<order.length-1){e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(i+1,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})}
-    else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();moveTo(id,null,true)}});
+  /* keyboard: Enter opens, arrows move a planned post */
+  box.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest(".gt");if(!t||!feed.contains(t))return;const id=t.dataset.id;
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();return open(t)}if(t.classList.contains("locked"))return;const i=order.indexOf(id);
+    const mv=j=>{e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(j,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})};
+    if(e.key==="ArrowLeft"&&i>0)mv(i-1);else if(e.key==="ArrowRight"&&i<order.length-1)mv(i+1)});
   return box}
 ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--good)","Social and content","Your posts for the month, like Marketing HQ, and Juno's team");
   guide(b,["The team drafts the month's posts in Notion. Juno checks every one before you see it.","Tap a post on the calendar to see it as it will look. Approve it, give the Go, or ask for changes.","Approved posts go to Metricool and publish on their date, 9 AM US Eastern."]);
   const C=["Marketing manager","Copywriter","Figma designer","SEO/AEO specialist","Editor"];const n=decButtons(b,d=>C.includes(d.agent));
   hqWatch("po",V_POSTS,r=>{postsAll=r;posts=r.filter(p=>!["Dropped","Archived"].includes(p.Status))},120000);
   if(!postMonth)postMonth=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}).slice(0,7);
-  if(mcp)b.append(feedGrid());
   const m=postMonth;const sec=el("div","social");b.append(sec);
   const nav=el("div","mnav");const pv=B("","sm icon-only","left",()=>{postMonth=addMonth(m,-1);selPost=null;drawRoom(true)});pv.setAttribute("aria-label","Previous month");
   const nx=B("","sm icon-only","right",()=>{postMonth=addMonth(m,1);selPost=null;drawRoom(true)});nx.setAttribute("aria-label","Next month");
@@ -2723,6 +2748,7 @@ ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--goo
     const sel=selPost&&posts.find(p=>p.url===selPost);const wrap=el("div","cwrap"+(sel?" has-sel":""));
     wrap.append(postCalendar(posts,m));if(sel)wrap.append(postDetail(sel));sec.append(wrap);
     const lr=el("div","row");lr.style.cssText="flex-wrap:wrap;gap:8px;align-items:center";if(!sel&&inM.length)lr.append(el("span","small","Tap a post to see the preview and approve it."));lr.append(A("Metricool planner",MC_PLANNER,"sm"));sec.append(lr)}
+  if(mcp)b.append(feedGrid());
   const wj=wos.filter(w=>withJuno(w)&&!isNoted(w));if(wj.length){b.append(el("h3",null,"With Juno for a check ("+wj.length+")"));b.append(jobRows(wj,4))}
   const jobs=C.flatMap(a=>openList(a)).filter(w=>!needsYou(w)&&!withJuno(w));b.append(el("h3",null,"On the team's desks"));if(jobs.length)b.append(jobRows(jobs,6));else b.append(el("p","small","Nothing on their desks right now."));
   const ask=el("details","about");ask.append(el("summary",null,"Give the content team a job"));quickJob(ask,{Agent:"Marketing manager"});b.append(ask)};
