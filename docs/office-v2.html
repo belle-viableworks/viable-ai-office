@@ -963,6 +963,26 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .drawer .acts>.btn-main:first-child:nth-last-child(n+3){flex-basis:100%}
 .drawer .box{padding:16px 18px;gap:6px}.drawer .box>p{margin:0;line-height:1.5}.drawer .box>b{font-size:14px}
 @media (max-width:560px){.drawer{padding:20px 18px 28px;gap:16px}.drawer .acts{flex-direction:column}.drawer .acts>.btn{flex:none;width:100%;min-width:0}}
+.rp-when{font-size:12.5px;font-weight:700;color:var(--muted)}.rp-when.old{color:var(--warn)}
+.rp-head{margin:0;font-size:16px;font-weight:700;line-height:1.4}
+.rp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rp-chip{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--panel-2);color:var(--ink-2)}
+.rp-chip.need{background:var(--violet-soft);color:var(--violet)}.rp-chip.ok{background:var(--good-soft);color:var(--good)}.rp-chip.warn{background:var(--warn-soft);color:var(--warn)}.rp-chip.info{background:var(--aqua-soft);color:var(--aqua)}
+.rp-view{display:flex;flex-direction:column;gap:14px}
+.rp-sec{display:flex;flex-direction:column;gap:6px}
+.rp-h{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.rp-h b{font-weight:700}
+.rp-h svg{width:15px;height:15px}.rp-sec.done .rp-h svg{color:var(--good)}.rp-sec.next .rp-h svg{color:var(--violet)}
+.rp-ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rp-ul li{position:relative;padding-left:16px;font-size:14px;line-height:1.45;color:var(--ink)}
+.rp-ul li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.rp-sec.done li::before{background:var(--good)}.rp-sec.next li::before{background:var(--violet-mid)}
+.rp-more{margin:0;font-size:12.5px;color:var(--muted)}
+.rp-fold summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-3)}.rp-fold p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.rp-list{display:flex;flex-direction:column;gap:10px}
+.rp-item{background:var(--panel-2);border-radius:16px;padding:14px 16px}
+.rp-item>summary{cursor:pointer;display:flex;gap:12px;align-items:baseline;list-style:none}.rp-item>summary::-webkit-details-marker{display:none}
+.rp-item[open]>summary{margin-bottom:14px}
+.rp-date{flex:none;font-size:12.5px;font-weight:700;color:var(--muted);min-width:52px}.rp-hl{font-weight:700;font-size:14.5px;line-height:1.4}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1550,23 +1570,25 @@ function reportBlock(x,big){
   d.addEventListener("toggle",()=>{if(d.open&&!d.querySelector(".paper"))d.append(paper(x))});return d;
 }
 
+/* Belle, Dec 9 3:59 PM: "a major haul of Mara's reporting because it is not friendly for me". One headline, Done (3), Next (3); live counts from the office; no read/unread folders. */
+const REP_LABELS=/(Office in numbers|Office|Needs you|Done|Next|Coming up|Marketing|Vincent|Huddle|Also|Changed|Proposals|Findings|Today I looked at[^:]{0,40})\s*:/g;
+function repLines(t){return String(t||"").split(/\n|<br\s*\/?>|\s(?=\(\d\)\s)|\s(?=\d\.\s)/).map(z=>plain(z).replace(/^\s*(?:[-•*]|\(\d\)|\d\.)\s*/,"").trim()).filter(Boolean)}
+function repParts(x){const o={done:repLines(x.Done),next:repLines(x.Next),more:[]};
+  if(!o.done.length&&!o.next.length){const raw=txt(x.Summary).replace(/<br\s*\/?>/g,"\n");const marks=[...raw.matchAll(REP_LABELS)];
+    if(!marks.length){if(raw.trim())o.more.push(["Note",repLines(raw)])}
+    marks.forEach((m,k)=>{const body=raw.slice(m.index+m[0].length,k+1<marks.length?marks[k+1].index:raw.length);const L=repLines(body);if(!L.length)return;const lab=m[1];
+      if(/^(Done|Office)/.test(lab))o.done.push(...L);else if(/^(Next|Coming up)/.test(lab))o.next.push(...L);else if(!/^Needs you/.test(lab))o.more.push([lab,L])})}
+  return o}
+function repList(cls,ic,title,L){if(!L.length)return null;const w=el("div","rp-sec "+cls);const h=el("div","rp-h");h.append(icon(ic),el("b",null,title));w.append(h);const ul=el("ul","rp-ul");L.slice(0,3).forEach(t=>ul.append(el("li",null,cut(t,140))));w.append(ul);if(L.length>3)w.append(el("p","rp-more","+"+(L.length-3)+" more"));return w}
+function repView(x,withMore){const v=el("div","rp-view");const P=repParts(x);
+  const a=repList("done","check","Done",P.done),b=repList("next","arrow","Next",P.next);if(a)v.append(a);if(b)v.append(b);
+  if(withMore&&P.more.length){const dt=el("details","rp-fold");dt.append(el("summary",null,"More from this report"));P.more.forEach(([k,L])=>{const p=el("p");p.append(el("b",null,k+": "),document.createTextNode(cut(L.join(" · "),400)));dt.append(p)});v.append(dt)}
+  if(!a&&!b&&!(withMore&&P.more.length))v.append(el("p","small","Nothing else in this one."));return v}
+function repDay(x){const d=String(x["date:Date:start"]||"").slice(0,10);return d===manilaISO()?"Today":fdShort(d)}
 function reportsSection(d){
-  const unread=reports.filter(x=>!isRead(x));
-  d.append(el("h3",null,"Latest update"+(loaded.p&&reports.length&&isRead(reports[0])?" \u00B7 read":"")));
   if(!loaded.p){d.append(el("p","note",errs.p?"Can't read Mara's reports right now.":"Loading Mara's reports…"));return}
-  if(!reports.length){d.append(el("p","note","No reports filed yet. Mara files one after every shift."));return}
-  if(isRead(reports[0])){d.append(reportBlock(reports[0],false));d.append(el("p","note","You're caught up. Tap the line to open it again."))}else d.append(reportBlock(reports[0],true));
-  d.append(el("h3",null,"Folders"+(unread.length?" \u00B7 "+unread.length+" unread":"")));
-  if(mcp&&unread.length>1){const ab=el("button","mb","\u2713 Mark all "+unread.length+" as read");ab.type="button";ab.style.alignSelf="flex-start";const az=el("div");
-    ab.onclick=async()=>{ab.disabled=true;let n=0;try{for(const x of unread.slice(0,25)){ab.textContent="Saving "+(++n)+" of "+Math.min(unread.length,25)+"\u2026";await setReport(x,true)}redraw();flash("All caught up.")}catch(e){redraw();showMsg(errText(e,NOTION,"mark the reports"))}};d.append(ab,az)}
-  const tabs=el("div","tabs");tabs.setAttribute("role","tablist");const box=el("div");box.id="rep-box";
-  const draw=()=>{box.replaceChildren();const l=reports.filter(x=>repTab==="Weekly"?x.Type==="Weekly":x.Type!=="Weekly");
-    if(!l.length){box.append(el("p","note",repTab==="Weekly"?"No weekly reports yet. The first one lands Monday before 1 PM.":"No daily reports yet."));return}
-    const ul=el("div","list");l.slice(0,30).forEach(x=>ul.append(reportBlock(x,false)));box.append(ul)};
-  ["Daily","Weekly"].forEach(t=>{const n=reports.filter(x=>t==="Weekly"?x.Type==="Weekly":x.Type!=="Weekly").length;const b=el("button","tab",(t==="Weekly"?"\uD83D\uDCC1 ":"\uD83D\uDCC2 ")+t+" ("+n+")");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(repTab===t));
-    b.onclick=()=>{repTab=t;[...tabs.children].forEach(c=>c.setAttribute("aria-selected",String(c===b)));draw()};tabs.append(b)});
-  d.append(tabs,box);draw();
-}
+  if(!reports.length){d.append(el("p","note","No reports yet. Mara files one after her weekday shift."));return}
+  const L=el("div","rp-list");reports.slice(0,20).forEach((x,k)=>{const dt=el("details","rp-item");if(k===0)dt.open=true;const sm=el("summary");sm.append(el("span","rp-date",repDay(x)),el("span","rp-hl",cut(txt(x.Headline)||x.Report||"Update",120)));dt.append(sm,repView(x,true));L.append(dt)});d.append(L)}
 function quickJob(d,r){
   const f=el("form","quick");const ta=el("textarea");ta.required=true;ta.maxLength=1800;ta.placeholder="Give "+(NICK[r.Agent]||r.Agent)+" a job, in plain words";ta.setAttribute("aria-label","New job for "+(NICK[r.Agent]||r.Agent));
   const row=el("div","actions");const sb=el("button","btn primary","Give job");sb.type="submit";sb.disabled=!mcp;const more=el("button","btn","More options");more.type="button";more.onclick=()=>openNewJob(r.Agent);row.append(sb);{const mb=micBtn(ta);if(mb)row.append(mb)}row.append(more);
@@ -2116,12 +2138,21 @@ function renderFresh(){
   f.append(B("Read and mark what's valuable","btn-ghost wide","book",()=>openRoom("research")));
 }
 function renderRepCard(){
-  const c=$("repcard");c.replaceChildren();const st=el("div","sec-title");st.append(el("h2",null,"From Mara"));const un=reports.filter(x=>!isRead(x)).length;if(un)st.append(el("span","newdot",un+" new"));c.append(st);
+  const c=$("repcard");c.replaceChildren();const st=el("div","sec-title");st.append(el("h2",null,"From Mara"));c.append(st);
   if(!loaded.p){c.append(el("p","skel",errs.p?"Can't read Mara's reports right now.":"Loading…"));return}
-  const x=reports[0];if(!x){c.append(el("p","small","No report yet. Mara files one after every shift."));return}
-  c.append(el("div","small",(x.Type||"Daily")+" report · "+fmtDay(x["date:Date:start"])),el("p","hl2",cut(txt(x.Headline)||x.Report||"Update",150)));
-  const n=Number(x["Needs you"])||0;c.append(el("div","small",n?n+" thing"+(n>1?"s":"")+" for you, all in your decisions above":"Nothing extra for you in it."));
-  c.append(B("Read it","btn-ghost wide","report",()=>openDrawer(d=>{head(d,"Mara's reports","The newest is open. Older ones are in the folders.");reportsSection(d)})));
+  const x=reports[0];if(!x){c.append(el("p","small","No report yet. Mara files one after her weekday shift."));return}
+  const today=manilaISO(),day=String(x["date:Date:start"]||"").slice(0,10),old=day<today;
+  st.append(el("span","rp-when"+(old?" old":""),old?"Last report "+fdShort(day):"Today"));
+  c.append(el("p","rp-head",cut(txt(x.Headline)||x.Report||"Update",140)));
+  /* live, not copied from the report */
+  const chips=el("div","rp-chips");const nd=decisions().length;
+  const chip=(t,cls,fn)=>{const b=el("button","rp-chip "+cls);b.type="button";b.append(document.createTextNode(t));b.onclick=fn;chips.append(b)};
+  chip(nd?nd+" need"+(nd>1?"":"s")+" you":"Nothing needs you",nd?"need":"ok",()=>{const ds=decisions();if(ds.length)startWalk(ds[0])});
+  const tc=tchg.filter(z=>(plain(z.Review)||"New")==="New").length;if(tc)chip(tc+" team change"+(tc>1?"s":"")+" to review","info",()=>openRoom("auto"));
+  if(autos.length&&trigAt){const ap=autoProblems().length;chip(ap?ap+" automation"+(ap>1?"s":"")+" off":"All automations ran",ap?"warn":"ok",()=>openRoom("auto"))}
+  c.append(chips);
+  if(!old)c.append(repView(x,false));
+  c.append(B(old?"Past reports":"Past reports","btn-ghost wide","report",()=>openDrawer(d=>{head(d,"Mara's reports","Newest first. Tap one to open it.");reportsSection(d)})));
 }
 
 /* ---------- this week's quest ---------- */
@@ -3344,7 +3375,7 @@ const mnl=(iso,withDay)=>{const t=Date.parse(iso);if(!t)return"";const d=new Dat
 async function loadTriggers(force){if(!mcp||trigBusy||(!force&&Date.now()-trigAt<6e5))return;trigBusy=true;
   const ids=[...new Set(autos.map(a=>plain(a.Trigger).trim()).filter(x=>/^trig_/.test(x)))];
   for(let i=0;i<ids.length;i+=4){await Promise.all(ids.slice(i,i+4).map(async id=>{try{const r=await mcp.callTool(CCR,"get_trigger",{trigger_id:id});const p=jp(r&&r.payload!==undefined?r.payload:r)||{};const t=p.trigger||p;trigLive[id]=t&&t.id?t:{err:"unreadable"}}catch(e){trigLive[id]={err:(e&&e.code)||"error"}}}))}
-  trigAt=Date.now();trigBusy=false;renderTabs();if(current==="auto")drawRoom(false);else if(current==="home")renderLeft()}
+  trigAt=Date.now();trigBusy=false;renderTabs();if(current==="auto")drawRoom(false);else if(current==="home"){renderLeft();renderRepCard()}}
 function lastReport(a){const nm=plain(a["Run Log name"]).trim();if(!nm)return null;const names=autos.map(x=>plain(x["Run Log name"]).trim()).filter(Boolean).sort((x,y)=>y.length-x.length);
   return runs.find(r=>{const t=String(r.Run||"");const best=names.find(n=>t===n||t.startsWith(n+" "));return best===nm})||null}
 function autoHealth(a){const st=plain(a.Status)||"On",t=trigLive[plain(a.Trigger).trim()],now=Date.now();const rep=lastReport(a);

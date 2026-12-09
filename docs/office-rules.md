@@ -76,6 +76,7 @@ Belle's words: "they need to always go back to these tasks at the end of the day
   - Next
 - No agent messages Belle anywhere else, unless she asked that agent for something.
 - Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
+- Mara also files it as one Manager Reports row (Headline, Done, Next) for the office's "From Mara" card. Format: manager.md "YOUR REPORT, NEW FORMAT".
 
 ## Dropped on Dec 9 (skip these even where an agent file still names them)
 - Huddle rows (the huddle itself is back, short: see "Work without Belle")
