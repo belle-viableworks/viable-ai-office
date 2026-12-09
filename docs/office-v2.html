@@ -823,6 +823,15 @@ h2{font-size:18px}
   .roomtabs{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px;margin-top:18px}
   .top{gap:12px}.topmeta{display:contents}.jobs{margin-top:14px}.move{padding:12px}
   .main{margin-top:18px}.pad,.today,.team,.journey{padding:20px}.inroom .room{padding:18px}.room-body{gap:16px}.tg{padding:14px 16px}.wk{gap:10px}.wk div{padding:14px 16px}}
+/* Dec 9 lead list goal bar */
+.lgoal{background:var(--panel-2);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.lg-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lg-t{font-weight:600;color:var(--ink-2,inherit)}
+.lg-big b{font-size:28px;line-height:1}.lg-big span{color:var(--muted,#667)}
+.lg-bar{height:12px;border-radius:99px;background:var(--line,#e6e6ee);overflow:hidden}
+.lg-bar i{display:block;height:100%;border-radius:99px;background:var(--violet)}
+.lg-facts{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:14px;color:var(--muted,#667)}
+.lg-facts b{color:var(--ink,#111);font-size:16px}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1688,9 +1697,9 @@ function errText(e,server,what){
 
 /* data */
 function rows(ev){const p=ev.result&&ev.result.payload;return p&&Array.isArray(p.results)?p.results:null}
-/* Dec 9: Leads has more than 100 rows, so these views read every page (up to 500 rows) */
+/* Dec 9: Leads has more than 100 rows, so these views read every page (up to 1,600 rows: the goal is 1,000) */
 const PAGED=new Set(["j"]);
-async function morePages(view,cur,acc){for(let n=0;cur&&n<4;n++){try{const r=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100,start_cursor:cur}});const p=r&&r.payload;if(!p||!Array.isArray(p.results))break;acc.push(...p.results);cur=p.has_more?p.next_cursor:null}catch(e){break}}return acc}
+async function morePages(view,cur,acc){for(let n=0;cur&&n<15;n++){try{const r=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100,start_cursor:cur}});const p=r&&r.payload;if(!p||!Array.isArray(p.results))break;acc.push(...p.results);cur=p.has_more?p.next_cursor:null}catch(e){break}}return acc}
 function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
@@ -2695,7 +2704,23 @@ function leadRow(x){const r=el("button","lrow");r.type="button";r.onclick=()=>{c
   const o=el("div","lr-o");o.append(el("b",null,plain(x["Decision maker"])||plain(x.Contact)||"Owner not found"),el("span",null,plain(x.Email)||"no email yet"));
   const s=el("div","lr-s");s.append(kindChip(x.Stage||"Found",/emailed|replied|call|won|preview sent/i.test(x.Stage||"")?"k-plan":"k-pick"));if(x["Next step"])s.append(el("span",null,plain(x["Next step"])));
   r.append(a,o,s);const pv=safeUrl(x["Preview link"]);if(pv){const l=el("a","lr-pv","Preview");l.href=pv;l.target="_blank";l.rel="noopener";l.onclick=e=>e.stopPropagation();r.append(l)}else r.append(el("span","lr-pv none",""));return r}
+/* Dec 9 (Belle): one simple lead list goal, 1,000 leads before January. Otto owns it. */
+const LEAD_GOAL=1000,LEAD_GOAL_BY="2026-12-31";
+const leadSrc=x=>{const s=plain(x.Source);if(s)return s;const k=plain(x["Lead score"]);return /vincent|portal|^[abc]\s*·\s*\d/i.test(k)?"Vincent":"Other"};
+function leadGoal(){const on=leads.filter(x=>!["Not a fit","Do not contact"].includes(x.Stage));const v=on.filter(x=>leadSrc(x)==="Vincent").length;
+  const left=Math.max(0,LEAD_GOAL-on.length);const days=Math.max(1,Math.ceil((new Date(LEAD_GOAL_BY+"T23:59:59+08:00")-Date.now())/864e5));
+  return{n:on.length,v,left,week:Math.ceil(left/Math.max(1,days/7)),days}}
+function goalBar(){const w=el("div","lgoal");
+  if(!loaded.j){w.append(el("p","skel",errs.j?"Can't count the lead list right now.":"Counting the lead list…"));return w}
+  const G=leadGoal();const pct=Math.min(100,Math.round(G.n/LEAD_GOAL*100));
+  const top=el("div","lg-top");const big=el("div","lg-big");big.append(el("b",null,G.n.toLocaleString()),el("span",null," of "+LEAD_GOAL.toLocaleString()+" leads"));
+  top.append(el("span","lg-t","Lead list goal · before January"),big);w.append(top);
+  const bar=el("div","lg-bar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(LEAD_GOAL));bar.setAttribute("aria-valuenow",String(G.n));bar.setAttribute("aria-label","Lead list goal");
+  const fill=el("i");fill.style.width=Math.max(2,pct)+"%";bar.append(fill);w.append(bar);
+  const f=el("div","lg-facts");[[G.v.toLocaleString(),"from Vincent"],[G.left?G.left.toLocaleString():"0","still needed"],[G.left?"~"+G.week.toLocaleString():"done","a week to make it"]].forEach(([a,b])=>{const c=el("span");c.append(el("b",null,a)," "+b);f.append(c)});w.append(f);
+  return w}
 ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(--violet)","Outreach & lead lists","Otto finds them, Cleo writes, you send Tier A, Sammy sends Tier B");
+  b.append(goalBar());
   guide(b,["Otto fills in each lead and sorts it. Tier A has the owner's own email, Tier B a named owner, Tier C is for later.","Tier A: you send each one from belle@ with a preview made for them. Tier B goes to Sammy's Apollo sequence once you approve the copy.","New list? Add the CSV at the bottom and tell Otto what to do. He works in batches of 25 and never emails anyone."]);
   decButtons(b,d=>["Outreach","Sales","Inbox"].includes(d.agent));
   ["A","B"].forEach(k=>hqWatch("t"+k.toLowerCase(),V_TIER[k],r=>{tiers[k]=r},300000));
