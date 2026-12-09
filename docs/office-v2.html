@@ -2136,7 +2136,7 @@ function renderLeft(){
   /* Belle, Dec 9 4:03 PM: "I don't need to know done here". Done lives behind one quiet link. */
   if(loaded.p&&reports.length){const q=el("button","teamdid");q.type="button";const x=reports[0],day=String(x["date:Date:start"]||"").slice(0,10);
     q.append(icon("report","width:15px;height:15px"),el("span",null,day===manilaISO()?"What the team did today":"What the team did · "+fdShort(day)),icon("chev","width:14px;height:14px;margin-left:auto"));
-    q.onclick=()=>openDrawer(dd=>{head(dd,"What the team did","Mara's reports, newest first.");reportsSection(dd)});m.append(q)}
+    q.onclick=()=>openDrawer(dd=>{head(dd,"What the team did","Mara's reports, newest first.");const ql=el("div","qlinks");ql.append(prLink());dd.append(ql);reportsSection(dd)});m.append(q)}
   renderRepCard();
 }
 /* Remy's research: the newest "Research:" Work Order (Output = his page). Older research rows count too. */
@@ -2333,6 +2333,9 @@ function renderJourney(){
 /* ---------- right panel: rooms ---------- */
 let current="home";
 /* Belle, Dec 9 4:03 PM: quick links to her inbox, her drafts (belle@) and Apollo */
+/* Belle, Dec 9 4:12 PM: "Give quick links to merge PRs." Rule changes reach the agents only after she merges. */
+const PRS_URL="https://github.com/belle-viableworks/viable-ai-office/pulls";
+function prLink(){const a=el("a","qlink prlink");a.href=PRS_URL;a.target="_blank";a.rel="noopener";a.append(icon("check","width:16px;height:16px"),el("span",null,"PRs to merge"));return a}
 const BELLE_MAIL="belle@viable-works.com";
 function quickLinks(){const q=el("div","qlinks");
   [["Inbox","mail","https://mail.google.com/mail/u/"+BELLE_MAIL+"/#inbox"],["My drafts","pencil","https://mail.google.com/mail/u/"+BELLE_MAIL+"/#drafts"],["Apollo","users",(ap&&ap.url)||"https://app.apollo.io/#/sequences/"+SAMMY_SEQ]].forEach(([t,ic,u])=>{
@@ -3441,7 +3444,7 @@ function loopsCard(b){const open=loops.filter(x=>plain(x.Status)!=="Closed");con
     const r=liRow(plain(x.Loop)||"(loop)",[plain(x.Agent),plain(x["Last check"])].filter(Boolean).join(" · "),stk?"Stuck":x["date:Next check:start"]?(late?"check was due ":"next check ")+fdShort(x["date:Next check:start"]):"",u?()=>window.open(u,"_blank","noopener"):null);
     if(late||stk)r.classList.add(stk?"au-li-bad":"au-li-warn");L.append(r)});b.append(L)}
 function changesCard(b){const fresh=tchg.filter(x=>(plain(x.Review)||"New")==="New"&&!tcGone.has(x.url)).sort((x,y)=>String(y["date:Date:start"]||"").localeCompare(String(x["date:Date:start"]||"")));
-  b.append(el("h3",null,"Changed by the team"));const sm=el("p","au-sum");sm.append(el("b",null,String(fresh.length))," to review");if(!fresh.length)sm.append(" · nothing new");b.append(sm);
+  b.append(el("h3",null,"Changed by the team"));{const ql=el("div","qlinks");ql.append(prLink());b.append(ql)}const sm=el("p","au-sum");sm.append(el("b",null,String(fresh.length))," to review");if(!fresh.length)sm.append(" · nothing new");b.append(sm);
   fresh.slice(0,5).forEach(x=>{const c=el("div","tc-item");const top=el("div","fl-top");top.append(el("b",null,plain(x.Change)||"(change)"));if(plain(x.Area))top.append(kindChip(plain(x.Area),"k-pick"));c.append(top);
     c.append(el("div","fl-meta",[plain(x.Agent),x["date:Date:start"]?fdShort(x["date:Date:start"]):"",plain(x["Came from"])].filter(Boolean).join(" · ")));if(plain(x.Why))c.append(el("p","fl-why",plain(x.Why)));
     const acts=el("div","fl-acts");const u=safeUrl(plain(x.Link));if(u)acts.append(A("See it",u,"sm","arrow"));
