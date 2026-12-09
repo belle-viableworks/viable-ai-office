@@ -109,7 +109,7 @@ Belle's words: "they need to always go back to these tasks at the end of the day
   - Tier A gets a preview and is sent from belle@viable-works.com.
   - Tier B gets no preview and goes through Sammy's Apollo sequence.
   - There is no Tier C.
-  - On call (Dec 9): an hourly desk check (weekdays, 9 AM to 9 PM Manila) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_0162jA3EyTGudsGA7oALmMN6 (no text).
+  - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
   - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
 - Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
   - On a reply, set Stage Replied and Replied on.

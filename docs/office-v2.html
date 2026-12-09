@@ -3156,7 +3156,7 @@ function tierAProgress(){const D=journeyData(),w=el("div","lgoal tprog");const n
    Otto keeps the targets in Notion "Lead goals" and reviews them every Tuesday. */
 const V_LGOALS="view://43139dee-8f06-819b-b4f5-000cfee17f11",V_LLISTS="view://43139dee-8f06-818a-9f08-000c58d01b64";
 const DRIVE_LISTS="https://drive.google.com/drive/folders/1dDkv_ObNxQj36XK1B-qBkfwnAnxeelPR";
-const DESK_TRIG="trig_0162jA3EyTGudsGA7oALmMN6";/* hourly desk check: works any New Work Order for the Core 6 */
+const DESK_TRIG="trig_012DbdtXjqqyQyowRQatCTBR";/* desk check every 2 hours (Lean mode, Dec 9): works any New Work Order for the Core 6 */
 let lgoals=[],llists=[];
 const tierCount=k=>leads.filter(x=>x.Tier===k&&!["Not a fit","Do not contact"].includes(x.Stage)).length;
 function tierGoals(){const rows=["A","B"].map(k=>lgoals.find(g=>plain(g.Tier)===k)).filter(Boolean);if(!rows.length)return null;
