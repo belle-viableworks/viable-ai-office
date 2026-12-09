@@ -298,6 +298,8 @@ h3{font-size:15px;font-weight:700}
 .choice.best{border-color:var(--violet)}
 .choice .tag{font-size:12px;color:var(--violet);background:var(--violet-soft);border-radius:999px;padding:2px 9px}
 .acts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.undo-ans{color:var(--violet)!important}
+#undo-last{align-self:center;margin-top:-4px}
 .later{align-self:center;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink-3);font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer}
 .later:hover{color:var(--ink);background:var(--panel-2)}
 .act{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:14px 10px;font-weight:800;font-size:15px;border:1.5px solid var(--line);background:var(--panel)}
@@ -2037,6 +2039,7 @@ let vDone=[],vOpen=[],deskV=[],deskB=[],lab=[];
 const labReady=()=>lab.filter(x=>x.Status==="Ready for Belle");
 
 const IC={
+ back:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
@@ -2191,6 +2194,18 @@ async function decTweak(d,note){
 
 /* ---------- the walkthrough sheet ---------- */
 let queue=[],qi=0;
+/* Belle, Dec 9 11:40 PM: "I had a misclick ... There should be an option to undo what I just did."
+   The last answer can be undone for 30 minutes: the row goes back to what it was, with an UNDO line on top so an agent already on it stops. */
+let lastAns=null;
+async function undoAnswer(){const la=lastAns;if(!la||!mcp)return false;const w=la.d.w;
+  try{await setWO(w,{Status:la.snap.Status,Approved:la.snap.Approved,"New comment":"__YES__",Feedback:("Belle, "+stamp()+": UNDO: ignore my last answer"+(la.quote?" (“"+cut(la.quote,80)+"”)":"")+". It was a misclick. Change nothing for it, and put back anything you already changed. My real answer comes next.\n"+la.snap.Feedback).trim().slice(0,1900)});
+    answered.delete(la.d.key);lastAns=null;renderAll();flash("Undone. Pick again.");return true}
+  catch(e){showMsg(errText(e,NOTION,"undo it"));return false}}
+function renderUndo(){let b=$("undo-last");const show=lastAns&&Date.now()-lastAns.at<30*6e4;
+  if(!show){if(b)b.remove();return}
+  if(!b){b=el("button","later undo-ans");b.id="undo-last";b.type="button";const st=$("start");st.parentNode.insertBefore(b,st.nextSibling)}
+  b.replaceChildren(icon("back","width:15px;height:15px"),document.createTextNode("Undo your last answer"+(lastAns.quote?" (“"+cut(lastAns.quote,40)+"”)":"")));
+  b.onclick=async()=>{const d=lastAns.d;b.disabled=true;if(await undoAnswer())startWalk(d);else b.disabled=false}}
 function startWalk(first){const all=decisions();if(first){const i=all.findIndex(x=>x.key===first.key);if(i>0){all.splice(i,1);all.unshift(first)}}
   queue=all;if(!queue.length){flash("Nothing is waiting for you.");return}qi=0;$("walk").hidden=false;document.body.style.overflow="hidden";drawCard()}
 function endWalk(){micStop();$("walk").hidden=true;$("walk").replaceChildren();document.body.style.overflow="";renderAll()}
@@ -2217,8 +2232,12 @@ function drawCard(){
   const acts=el("div","acts");const tw=el("form","tweak");tw.hidden=true;
   const lock=on=>[...acts.querySelectorAll("button"),...area.querySelectorAll("button.choice")].forEach(b=>b.disabled=on);
   const sent=(msg,quote)=>{body.replaceChildren();const s=el("div","sent fade");const big=el("div","big");big.append(icon("check"));s.append(big,el("h2",null,msg));if(quote)s.append(el("blockquote",null,"“"+quote+"”"));
-    const nx=qi+1<queue.length;const nb=B(nx?"Next decision ("+(qi+2)+" of "+queue.length+")":"Finish","btn-main",null,()=>{qi++;drawCard()});nb.append(icon("arrow"));s.append(nb);body.append(s);nb.focus()};
-  const run=async(fn,quote)=>{lock(true);zone.replaceChildren(el("p","note","Saving…"));try{const m=await fn();answered.add(d.key);renderAll();sent(m,quote)}catch(e){lock(false);zone.replaceChildren(el("div","err",errText(e,NOTION,"save your answer")))}};
+    const nx=qi+1<queue.length;const nb=B(nx?"Next decision ("+(qi+2)+" of "+queue.length+")":"Finish","btn-main",null,()=>{qi++;drawCard()});nb.append(icon("arrow"));s.append(nb);
+    if(lastAns&&lastAns.d.key===d.key){const ub=el("button","later undo-ans");ub.type="button";ub.append(icon("back","width:15px;height:15px"),document.createTextNode("Undo · that was a misclick"));
+      ub.onclick=async()=>{ub.disabled=true;ub.lastChild.textContent="Undoing…";if(await undoAnswer())drawCard();else{ub.disabled=false;ub.lastChild.textContent="Undo · that was a misclick"}};s.append(ub)}
+    body.append(s);nb.focus()};
+  const run=async(fn,quote)=>{lock(true);zone.replaceChildren(el("p","note","Saving…"));const snap=d.k==="wo"?{Status:w.Status||"Needs Belle",Feedback:txt(w.Feedback),Approved:w.Approved==="__YES__"?"__YES__":"__NO__"}:null;
+    try{const m=await fn();answered.add(d.key);lastAns=snap?{d,snap,quote:quote||"",at:Date.now()}:null;renderAll();sent(m,quote)}catch(e){lock(false);zone.replaceChildren(el("div","err",errText(e,NOTION,"save your answer")))}};
   const gated=d.k==="wo"&&(w.Gate==="Outward"||w.Gate==="Costs money");
   const yes=choice=>{if(gated&&!zone.querySelector(".confirm")){const c=el("div","confirm");c.append(el("div",null,w.Gate==="Costs money"?"This one spends money. Your yes is your OK to spend on it.":"This one sends or posts something. Your yes lets it go out."));
       const ar=el("div","actions");ar.append(B("Yes, go ahead","btn-main sm",null,()=>run(()=>decYes(d,choice),choice)),B("Cancel","sm",null,()=>zone.replaceChildren()));c.append(ar);zone.replaceChildren(c);return}
@@ -3040,7 +3059,7 @@ function micBtn(ta,label){if(!dict)return null;const b=el("button","mic");b.type
 function renderAll(){renderTabs();
   const n=manilaNow();const h=n.date.getUTCHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Belle";
   $("when").textContent=new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-  renderLeft();renderToday();renderGoals();drawRoom(false);renderCall();renderJobs();renderIdea();
+  renderLeft();renderToday();renderGoals();drawRoom(false);renderCall();renderJobs();renderIdea();renderUndo();
 }
 function renderFloor(){renderAll()}
 const MAX_WAIT=12000;
