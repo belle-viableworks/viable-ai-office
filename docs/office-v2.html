@@ -991,6 +991,19 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .qlink{flex:1 1 0;min-width:max-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel-2);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
 .qlink:hover{background:var(--violet-soft);color:var(--violet)}
 @media (max-width:560px){.qlinks{flex-wrap:nowrap;gap:8px}.qlink{min-width:0;padding:0 8px;font-size:13px}}
+.qa-list{display:flex;flex-direction:column;gap:8px}
+.qa-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel-2);transition:opacity .2s}
+.qa-row.gone{opacity:.35;pointer-events:none}
+.qa-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.qa-t b{font-size:14px;line-height:1.35}.qa-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-acts{display:flex;gap:8px;flex:none}
+.qa-ok,.qa-x,.qa-open{min-width:44px;height:44px;border-radius:12px;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:700;font-size:13px}
+.qa-ok{background:var(--good-soft);color:var(--good);gap:6px;padding:0 14px}.qa-x{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.qa-open{padding:0 14px;background:var(--violet-soft);color:var(--violet)}
+.qa-none{color:var(--muted);font-size:14px;margin:0}
+.wk-h{font-size:15px;margin:8px 0 0}
+.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wk-list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}.wk-list li:last-child{border-bottom:0}
+.wk-day{flex:none;width:52px;color:var(--muted);font-size:12px;padding-top:2px}
+.wk-fold summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1593,6 +1606,27 @@ function repView(x,withMore){const v=el("div","rp-view");const P=repParts(x);
   if(withMore&&P.more.length){const dt=el("details","rp-fold");dt.append(el("summary",null,"More from this report"));P.more.forEach(([k,L])=>{const p=el("p");p.append(el("b",null,k+": "),document.createTextNode(cut(L.join(" · "),400)));dt.append(p)});v.append(dt)}
   if(!a&&!b&&!(withMore&&P.more.length))v.append(el("p","small","Nothing else in this one."));return v}
 function repDay(x){const d=String(x["date:Date:start"]||"").slice(0,10);return d===manilaISO()?"Today":fdShort(d)}
+/* Belle, Dec 9 4:13 PM: "Quick links to approve and to X things... just a list of the major things we did weekly, and it refreshes per week." */
+function weekDone(from,to){const seen=new Set(),out=[];reports.filter(x=>{const d=String(x["date:Date:start"]||"").slice(0,10);return d>=from&&d<=to}).forEach(x=>{const day=String(x["date:Date:start"]||"").slice(0,10);
+  repParts(x).done.forEach(t=>{const k=t.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,60);if(!k||seen.has(k))return;seen.add(k);out.push([day,t])})});return out}
+function doneList(L){const ul=el("ul","wk-list");L.forEach(([day,t])=>{const li=el("li");li.append(el("span","wk-day",day===manilaISO()?"Today":fdShort(day)),el("span",null,cut(t,150)));ul.append(li)});return ul}
+function teamDid(dd){head(dd,"This week","What needs your OK, then what the team got done.");
+  const ds=decisions();if(ds.length){const box=el("div","qa-list");
+    ds.forEach(d=>{const r=el("div","qa-row");const t=el("div","qa-t");t.append(el("b",null,cut(decQ(d),110)),el("span",null,(NICK[d.agent]||d.agent)+" · "+decFrom(d)));r.append(t);
+      const [kl]=decKind(d);const simple=d.k!=="wo"||(!(yourMove(d.w)||{}).opts?.length&&!["Costs money","Outward"].includes(d.w.Gate));
+      const acts=el("div","qa-acts");
+      if(simple){const ok=el("button","qa-ok");ok.type="button";ok.title="Approve";ok.setAttribute("aria-label","Approve: "+cut(decQ(d),80));ok.append(icon("check","width:16px;height:16px"),document.createTextNode("OK"));
+        ok.onclick=async()=>{ok.disabled=true;answered.add(d.key);r.classList.add("gone");try{const m=await decYes(d,null);flash(m||"Approved.");renderAll()}catch(e){answered.delete(d.key);r.classList.remove("gone");ok.disabled=false;showMsg(errText(e,NOTION,"approve it"))}};acts.append(ok)}
+      else{const op=el("button","qa-open",kl==="Pick one"?"Pick":"Look");op.type="button";op.onclick=()=>{closeDrawer();startWalk(d)};acts.append(op)}
+      const x=el("button","qa-x");x.type="button";x.title="Not interested: close it";x.setAttribute("aria-label","Close: "+cut(decQ(d),80));x.append(icon("x","width:15px;height:15px"));x.onclick=()=>{r.classList.add("gone");decDismiss(d)};acts.append(x);
+      r.append(acts);box.append(r)});dd.append(box)}
+  else dd.append(el("p","qa-none","Nothing needs your OK."));
+  const ql=el("div","qlinks");ql.append(prLink());dd.append(ql);
+  if(!loaded.p){dd.append(el("p","note","Loading…"));return}
+  const mon=mondayISO(),today=manilaISO(),pmon=addDays(mon,-7),pend=addDays(mon,-1);
+  const h=el("h3","wk-h","Done this week");dd.append(h);const W=weekDone(mon,today);
+  dd.append(W.length?doneList(W):el("p","qa-none","Nothing logged yet this week."));
+  const P=weekDone(pmon,pend);if(P.length){const f=el("details","wk-fold");f.append(el("summary",null,"Last week · "+P.length));f.append(doneList(P));dd.append(f)}}
 function reportsSection(d){
   if(!loaded.p){d.append(el("p","note",errs.p?"Can't read Mara's reports right now.":"Loading Mara's reports…"));return}
   if(!reports.length){d.append(el("p","note","No reports yet. Mara files one after her weekday shift."));return}
@@ -2135,8 +2169,8 @@ function renderLeft(){
   if(snzN){const sb=el("button","later");sb.type="button";sb.append(icon("clock","width:14px;height:14px"),document.createTextNode(snzN+" skipped till tomorrow · show "+(snzN>1?"them":"it")+" now"));sb.onclick=unsnoozeAll;m.append(sb)}
   /* Belle, Dec 9 4:03 PM: "I don't need to know done here". Done lives behind one quiet link. */
   if(loaded.p&&reports.length){const q=el("button","teamdid");q.type="button";const x=reports[0],day=String(x["date:Date:start"]||"").slice(0,10);
-    q.append(icon("report","width:15px;height:15px"),el("span",null,day===manilaISO()?"What the team did today":"What the team did · "+fdShort(day)),icon("chev","width:14px;height:14px;margin-left:auto"));
-    q.onclick=()=>openDrawer(dd=>{head(dd,"What the team did","Mara's reports, newest first.");const ql=el("div","qlinks");ql.append(prLink());dd.append(ql);reportsSection(dd)});m.append(q)}
+    q.append(icon("report","width:15px;height:15px"),el("span",null,"This week: quick OKs and what got done"),icon("chev","width:14px;height:14px;margin-left:auto"));
+    q.onclick=()=>openDrawer(teamDid);m.append(q)}
   renderRepCard();
 }
 /* Remy's research: the newest "Research:" Work Order (Output = his page). Older research rows count too. */
