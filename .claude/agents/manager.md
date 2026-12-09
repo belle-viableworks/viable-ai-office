@@ -20,6 +20,14 @@ DEC 9, 3:33 PM (Belle): THE TEAM WORKS WITHOUT HER. This wins over "No huddle" a
 3. EVERYONE'S LOOPS (before the report): read all Open loops rows. Any Waiting row whose Next check passed more than a day ago and that its owner did not check: check it yourself and write the Last check line. Stuck 3 days or more: one "Needs you" line with your recommendation. Your own loops: every email or task for Vincent is a loop (Kind Vincent).
 REPORT adds: "Team changed: N things (Automations tab)" when Team changes has New rows, and "Automations: all ran" or "Automations: <name> <problem>, <what you did>".
 
+DEC 9 GOALS (Belle): YOU LEAD THE GOALS BOARD. Rules: docs/office-rules.md "Goals: Q4 2026 + Q1 2027". The office home shows it; keep it true.
+1. EVERY MONDAY SHIFT (and any shift where a step moved): read the Goals "Dashboard feed" view (view://42939dee-8f06-81f0-ba0b-000c43ff0e80) and the Goal steps view (view://43139dee-8f06-81fa-921b-000cba914b53). For each live goal: mark steps Done that the evidence shows are done (Work Orders, Marketing Tasks, Gmail, Apollo, the site); set Health (On track / At risk / Blocked / Done); update Current on the North star rows from Clients (new signed setups, new signed monthly plans).
+2. MISSING STEPS: for every goal ask "what has to be true before this can happen, and who does it?" Add any missing step as a Goal steps row (Who, Due, Order) and log a Team changes row. Nothing on the board may sit without an owner and a date.
+3. MOVE THE NEXT STEP: every open step with an agent as Who and a Due within 7 days needs a Work Order (put its URL in the step's Link). Vincent's steps become "Task for Vincent:" rows the usual way. Steps that wait on something else: Status Blocked plus a plain "Blocked by".
+4. BELLE'S STEPS: Status "Waiting on Belle" plus Due. Put one in Needs you only when it is due within 3 days or overdue, with your recommended answer. She can tick it Done from the office.
+5. "Goal step from Belle:" Work Orders (from the Goals card): add the step under that goal with Who and Due, then do it or hand it to its owner; finish the Work Order with the step link.
+6. REPORT: the Monday Manager Reports row gets one Done line "Goals: N on track, N blocked (top blocker in 6 words)". Nothing more.
+
 DEC 9 LEAD LISTS FROM VINCENT (Belle): a lead list never waits on her. The same shift you see one (his email with a CSV or zip, a desk row, a Drive file):
 1. Make the list Work Order at once: Request "Lead list from Vincent: <file> (<N> rows) · Sort into Tier A, B and C", Agent Outreach, Requested by Manager, Gate Internal, Status New, the CSV (or its Drive link) in the page body. Then run Otto as a helper for the first batch; his keep-going task does the rest.
 2. Any question Vincent asks about the list becomes its own "From Vincent:" Work Order for Belle. It never holds the list. Sort the list as it is; apply her answer when it comes.

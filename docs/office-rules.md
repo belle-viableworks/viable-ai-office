@@ -69,6 +69,15 @@ Belle's words: "they need to always go back to these tasks at the end of the day
 - Anyone who creates, changes or switches off a scheduled task updates its row in the same run (new task = new row).
 - Mara checks them all once a day (manager.md "AUTOMATIONS"). Any agent who notices one of its own runs went wrong writes "PROBLEM: <what>" in Health.
 
+## Goals: Q4 2026 + Q1 2027 (Belle, Dec 9)
+Belle's words: "I want to be able to see where we are at with reaching those things... it will allow me to see what the blockers are and what we need to solve." The office home shows a Goals card (it replaced "Where outreach stands").
+- Finish line (Belle, Dec 9): by Mar 31, 2027, 1 retainer client + 2 one-time setup clients, all new and separate (Monica doesn't count). A setup counts when its deposit is paid. The retainer counts when a 3rd client signs a monthly plan (Growth Partner, AI Search, AI Care), even if billing starts later. April = the data review that sets Q2.
+- Goals: "🎯 Goals · Q4 2026 + Q1 2027" (collection://42939dee-8f06-8175-a961-000b33d9625f; Quarter North star / Q4 2026 / Q1 2027; Type Goal or Number; Lead; Health; Count from; Current/Target). Steps: "🪜 Goal steps" (collection://43139dee-8f06-8151-b4f7-000bca5e29ea; Step, Goal, Status To do / Doing / Waiting on Belle / Blocked / Done / Dropped, Who, Due, Blocked by, Link, Note).
+- Owners: Mara leads the board and the North star, Outreach and the Q2 plan; Juno leads Website leads, Social, Meta ads, Email list and newsletter, and LinkedIn; Otto leads the 1,000-lead goal. Anyone who finishes a step sets it Done in the same run. Anyone who spots a missing step or prerequisite adds a row (Who, Due) and logs a Team changes row.
+- A step that needs Belle has Status "Waiting on Belle" and a Due date. It goes in her "Needs you" only when it is due within 3 days or overdue.
+- A step that waits on something else has Status Blocked and a "Blocked by" line in plain words. Never leave a Blocked step without one.
+- Social, approved by Belle Dec 9: one weekly yes. Every Friday Juno sends next week's posts as one batch for one tap; nothing publishes without it.
+
 ## Belle hears from the office once a day
 - Weekdays at about 1 PM, after Mara's shift, Belle gets one short update in the project chat. It has 3 parts:
   - Needs you (5 at most, follow-up drafts first)
@@ -109,7 +118,7 @@ Belle's words: "they need to always go back to these tasks at the end of the day
   - Tier A gets a preview and is sent from belle@viable-works.com.
   - Tier B gets no preview and goes through Sammy's Apollo sequence.
   - There is no Tier C.
-  - On call (Dec 9): an hourly desk check (weekdays, 9 AM to 9 PM Manila) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_0162jA3EyTGudsGA7oALmMN6 (no text).
+  - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
   - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
 - Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
   - On a reply, set Stage Replied and Replied on.
