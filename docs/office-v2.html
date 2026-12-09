@@ -889,6 +889,7 @@ details.au-row{background:var(--panel-2);border-radius:14px}
 details.au-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:44px}
 details.au-row>summary::-webkit-details-marker{display:none}
 .au-row.au-work .au-dot{background:var(--aqua-dot);box-shadow:0 0 0 4px var(--aqua-soft)}
+.au-flag{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 10px;border:0;border-radius:14px;background:var(--warn-soft);color:var(--warn);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}.au-flag.bad{background:var(--stop-soft);color:var(--stop)}.au-flag:hover{filter:brightness(.97)}
 .au-dot{width:12px;height:12px;border-radius:50%;background:var(--good)}
 .au-row.au-warn .au-dot{background:var(--warn)}.au-row.au-bad .au-dot{background:var(--stop)}.au-row.au-off .au-dot,.au-row.au-later .au-dot{background:var(--line);box-shadow:inset 0 0 0 2px var(--muted)}
 .au-main{min-width:0;display:flex;flex-direction:column}.au-main b{font-size:15px}.au-main span{font-size:12.5px;color:var(--muted)}
@@ -2077,6 +2078,9 @@ function renderLeft(){
   const dsx=$("due-s");dsx.replaceChildren();if(loaded.w){if(nj){const j=el("span","jline");j.append(icon("search","width:13px;height:13px"),document.createTextNode("Juno is checking "+nj+" first"));dsx.append(j)}else if(!n)dsx.append(document.createTextNode("The team is on it."))}
   $("start").disabled=!n;
   const m=$("moves");m.replaceChildren();
+  {const ap=autoProblems(),ls=loopsStuck();if(ap.length||ls.length){const bad=ap.some(r=>r.h.k==="bad");const f=el("button","au-flag"+(bad?" bad":""));f.type="button";f.append(icon("alert","width:16px;height:16px"));
+    const tx=[ap.length?ap.length+" automation"+(ap.length>1?"s":"")+" need"+(ap.length>1?"":"s")+" a look":"",ls.length?ls.length+" follow-up"+(ls.length>1?"s":"")+" stuck or late":""].filter(Boolean).join(" · ");
+    f.append(el("span",null,tx));f.append(icon("chev","width:15px;height:15px;margin-left:auto"));f.title=ap.map(r=>plain(r.a.Automation)+": "+r.h.why).join("\n");f.onclick=()=>openRoom("auto");m.append(f)}}
   ds.slice(0,3).forEach(d=>{const wr=el("div","mvwrap");const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,kindChip(kl,kc));b.onclick=()=>startWalk(d);
     /* Belle, Dec 9: "an option to X things quickly if I'm not interested" */
     const x=el("button","mx");x.type="button";x.title="Not interested: close it";x.setAttribute("aria-label","Not interested, close: "+cut(decQ(d),80));x.append(icon("x","width:14px;height:14px"));x.onclick=e=>{e.stopPropagation();decDismiss(d)};
@@ -2588,7 +2592,7 @@ const ROOMS_PAUSED=["content","ads"];/* Belle, Dec 9: keep Social and Meta ads i
 function tabOf(id){if(id.startsWith("studio:"))return"editing";return TABS.some(t=>t[0]===id)?id:"home"}
 function renderTabs(){const n=$("tabs");if(!n)return;const on=tabOf(current);n.replaceChildren();
   TABS.filter(t=>ROOMS_ON.includes(t[0])||t[0]===on).forEach(([id,ic,l])=>{const b=el("button","rtab"+(id===on?" on":""));b.type="button";b.append(icon(ic),document.createTextNode(l));if(ROOMS_PAUSED.includes(id))b.append(el("span","tpause","paused"));if(id===on)b.setAttribute("aria-current","page");
-    const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:id==="auto"?autos.filter(x=>{const h=autoHealth(x);return h.k==="bad"||h.k==="warn"}).length:0;if(k)b.append(el("span","tcount",String(k)));
+    const k=id==="editing"?editJobs().filter(needsYou).length:id==="vincent"?labReady().length+deskB.length:id==="auto"?autoProblems().length+loopsStuck().length:0;if(k)b.append(el("span","tcount",String(k)));
     b.onclick=()=>openRoom(id);n.append(b)});
   const a=n.querySelector(".rtab.on");if(a&&a.scrollIntoView&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-24)}
 function openRoom(id){const was=current;current=id;const full=id!=="home";document.body.classList.toggle("inroom",full);drawRoom(true);renderTabs();
@@ -2661,6 +2665,8 @@ renderAll();setInterval(renderAll,60000);
   watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_LEADS,"j",r=>{leads=r},300000);
   watch(V_ADS,"a",r=>{adsRows=r.slice().sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99))},300000);
+  /* Belle, Dec 9 3:50 PM: "make sure that for automations, there are flags that will happen if something is off" -> load them at start, not only in the tab */
+  watch(V_AUTOS,"au",r=>{autos=r;loadTriggers(false)},300000);watch(V_LOOPS,"lo",r=>{loops=r},300000);watch(V_TCHG,"tc",r=>{tchg=r},300000);hqOn.au=hqOn.lo=hqOn.tc=1;
   watch(V_RUNS,"l",r=>{runs=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_IDEAS,"i",r=>{ideas=r},120000);watch(V_DECS,"d",r=>{decs=r},300000);watch(V_HUDN,"h",r=>{hudn=r},300000);
   watch(V_VOPEN,"vo",r=>{vOpen=r},300000);watch(V_VDONE,"vd",r=>{vDone=r},300000);watch(V_DESKV,"dv",r=>{deskV=r},300000);watch(V_DESKB,"db",r=>{deskB=r},120000);watch(V_LAB,"lab",r=>{lab=r},120000);
@@ -3325,7 +3331,7 @@ const mnl=(iso,withDay)=>{const t=Date.parse(iso);if(!t)return"";const d=new Dat
 async function loadTriggers(force){if(!mcp||trigBusy||(!force&&Date.now()-trigAt<6e5))return;trigBusy=true;
   const ids=[...new Set(autos.map(a=>plain(a.Trigger).trim()).filter(x=>/^trig_/.test(x)))];
   for(let i=0;i<ids.length;i+=4){await Promise.all(ids.slice(i,i+4).map(async id=>{try{const r=await mcp.callTool(CCR,"get_trigger",{trigger_id:id});const p=jp(r&&r.payload!==undefined?r.payload:r)||{};const t=p.trigger||p;trigLive[id]=t&&t.id?t:{err:"unreadable"}}catch(e){trigLive[id]={err:(e&&e.code)||"error"}}}))}
-  trigAt=Date.now();trigBusy=false;if(current==="auto")drawRoom(false)}
+  trigAt=Date.now();trigBusy=false;renderTabs();if(current==="auto")drawRoom(false);else if(current==="home")renderLeft()}
 function lastReport(a){const nm=plain(a["Run Log name"]).trim();if(!nm)return null;const names=autos.map(x=>plain(x["Run Log name"]).trim()).filter(Boolean).sort((x,y)=>y.length-x.length);
   return runs.find(r=>{const t=String(r.Run||"");const best=names.find(n=>t===n||t.startsWith(n+" "));return best===nm})||null}
 function autoHealth(a){const st=plain(a.Status)||"On",t=trigLive[plain(a.Trigger).trim()],now=Date.now();const rep=lastReport(a);
@@ -3338,8 +3344,11 @@ function autoHealth(a){const st=plain(a.Status)||"On",t=trigLive[plain(a.Trigger
   if(nx&&Date.parse(nx)<now-45*6e4&&st!=="One-time")return Object.assign(o,{k:"bad",why:"Late: it should have run at "+mnl(nx,true)});
   const gap=num(a["Max gap hours"]);if(gap&&plain(a.Kind)!=="On call"){if(lf&&now-Date.parse(lf)>gap*36e5)return Object.assign(o,{k:"warn",why:"Hasn't run since "+mnl(lf,true)});
     if(!lf&&t&&t.created_at&&now-Date.parse(t.created_at)>gap*36e5)return Object.assign(o,{k:"warn",why:"No run seen yet"})}
+  if(rep&&/fail|error|could ?n.?t|blocked|limit reached|stopped/i.test(plain(rep.Result))&&Date.now()-Date.parse(rep["date:Date:start"]||0)<36*36e5)return Object.assign(o,{k:"warn",why:"Last report says: "+cut(plain(rep.Result)||"a problem",60)});
   if(/^problem/i.test(plain(a.Health).trim()))return Object.assign(o,{k:"warn",why:plain(a.Health).replace(/^problem:?\s*/i,"")});
   if(st==="One-time")o.k=lf?"ok":"later";return o}
+function autoProblems(){return autos.filter(a=>plain(a.Status)!=="Retired").map(a=>({a,h:autoHealth(a)})).filter(r=>r.h.k==="bad"||r.h.k==="warn")}
+function loopsStuck(){const today=manilaISO();return loops.filter(x=>plain(x.Status)==="Stuck"||(plain(x.Status)!=="Closed"&&x["date:Next check:start"]&&String(x["date:Next check:start"]).slice(0,10)<today))}
 function autoRow(a,h){const d=el("details","au-row au-"+h.k);const s=el("summary");const dot=el("span","au-dot");dot.setAttribute("aria-hidden","true");
   const main=el("div","au-main");main.append(el("b",null,plain(a.Automation)),el("span",null,[plain(a.Agent),plain(a.When)].filter(Boolean).join(" · ")));
   const right=el("div","au-when");if(h.k==="bad"||h.k==="warn")right.append(el("b",null,h.why));else if(h.k==="off")right.append(el("span",null,"Paused"));
@@ -3409,13 +3418,13 @@ ROOMS.auto=function(R){const b=roomHead(R,"clock","var(--aqua-soft)","var(--aqua
   const nx=on.map(r=>r.h.next).filter(n=>n&&Date.parse(n)>Date.now()).sort()[0];const nxa=nx&&on.find(r=>r.h.next===nx);
   ht.append(el("span",null,trigBusy&&!trigAt?"Checking each one…":nxa?"Next up: "+plain(nxa.a.Automation)+" at "+mnl(nx):"Live status from the scheduler"+(trigAt?" · checked "+mnl(new Date(trigAt).toISOString()):"")));hero.append(hi,ht);b.append(hero);
   if(probs.length){b.append(el("h3",null,"Needs a look"));probs.forEach(r=>{const d=autoRow(r.a,r.h);d.open=true;b.append(d)})}
-  improvementsCard(b);
   const kinds=["Shift","Check","On call","Report","One-time"].filter(k=>rows.some(r=>plain(r.a.Kind)===k));
   const fr=el("div","vfilt");const chip=(k,t,n)=>{const c=el("button","fchip"+(autoKind===k?" on":""));c.type="button";c.setAttribute("aria-pressed",String(autoKind===k));c.append(document.createTextNode(t),el("span",null,String(n)));c.onclick=()=>{autoKind=k;drawRoom(false)};return c};
   b.append(el("h3",null,"Everything that runs"));fr.append(chip("all","All",rows.length));kinds.forEach(k=>fr.append(chip(k,k==="Shift"?"Shifts":k==="Check"?"Checks":k,rows.filter(r=>plain(r.a.Kind)===k).length)));b.append(fr);
   const ord={bad:0,warn:1,ok:2,later:3,off:4};const shown=rows.filter(r=>autoKind==="all"||plain(r.a.Kind)===autoKind).sort((x,y)=>ord[x.h.k]-ord[y.h.k]||String(x.h.next||"9").localeCompare(String(y.h.next||"9")));
   const L=el("div","au-list");shown.forEach(r=>L.append(autoRow(r.a,r.h)));b.append(L);
   if(loaded.lo)loopsCard(b);if(loaded.tc)changesCard(b);
+  improvementsCard(b);
   const lr=el("div","row");lr.style.cssText="gap:8px;flex-wrap:wrap;margin-top:6px";lr.append(B("Check again now","sm",null,()=>{refresh();loadTriggers(true);flash("Checking every automation…")}));b.append(lr)};
 ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--good)","Clients","Package, payments, links and fresh updates from your email");
   if(!loaded.cl&&!loaded.clog){b.append(el("p","skel",errs.cl?"Can't read Clients right now.":mcp?"Loading…":"Open this page in Claude to see your clients."));return}
