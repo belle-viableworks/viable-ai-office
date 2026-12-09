@@ -888,6 +888,7 @@ details.leadfold[open]>summary{margin-bottom:12px}
 details.au-row{background:var(--panel-2);border-radius:14px}
 details.au-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:44px}
 details.au-row>summary::-webkit-details-marker{display:none}
+.au-row.au-work .au-dot{background:var(--aqua-dot);box-shadow:0 0 0 4px var(--aqua-soft)}
 .au-dot{width:12px;height:12px;border-radius:50%;background:var(--good)}
 .au-row.au-warn .au-dot{background:var(--warn)}.au-row.au-bad .au-dot{background:var(--stop)}.au-row.au-off .au-dot,.au-row.au-later .au-dot{background:var(--line);box-shadow:inset 0 0 0 2px var(--muted)}
 .au-main{min-width:0;display:flex;flex-direction:column}.au-main b{font-size:15px}.au-main span{font-size:12.5px;color:var(--muted)}
@@ -3364,6 +3365,32 @@ function changesCard(b){const fresh=tchg.filter(x=>(plain(x.Review)||"New")==="N
     acts.append(B("Looks good","sm","check",()=>set({Review:"Looks good"},"Kept. Thanks!")));
     acts.append(B("Undo it","sm","x",()=>set({Review:"Undo asked"},"Asked "+(plain(x.Agent)||"the team")+" to undo it.",async()=>{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Undo team change: "+plain(x.Change)).slice(0,200),"Agent":NICK2WO[plain(x.Agent)]||"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":x.url},content:"Belle pressed “Undo it” on the Automations tab, "+stamp()+" (Manila). Put back what was there before this change, set the Team changes row's Review to Undone with one line on what you restored, and set this Work Order Done."}]});await fireDesk()})));
     c.append(acts);b.append(c)});if(fresh.length>5)b.append(el("p","small","+"+(fresh.length-5)+" more after these."))}
+/* Belle, Dec 9 3:46 PM (comment on "Everything that runs"): "add a section for system improvements from mara." Source: Mara's huddle Work Orders "Improve: ..." and "Fix automation: ...", plus each automation's "Could be better" line. */
+const impAsked=new Set();
+function woNick(a){const m={Manager:"Mara","Marketing manager":"Juno",Outreach:"Otto",Inbox:"Ivy",Copywriter:"Cleo","SEO/AEO":"Sage",Legal:"Lex"};return m[a]||a||""}
+function improvementsCard(b){const cut14=Date.now()-14*864e5;
+  const W=wos.filter(w=>/^(Improve|Fix automation):/i.test(String(w.Request||""))&&w.Status!=="Dropped").map(w=>{const done=w.Status==="Done";const t=Date.parse(w.Created||w.createdTime||"")||0;return{w,done,t}}).filter(x=>!x.done||x.t>cut14);
+  const ideas=autos.filter(a=>plain(a.Improve).trim()&&plain(a.Status)!=="Retired"&&!W.some(x=>String(x.w.Request).includes(plain(a.Automation))));
+  b.append(el("h3",null,"System improvements from Mara"));
+  const open=W.filter(x=>!x.done),done=W.filter(x=>x.done);
+  const sm=el("p","au-sum");sm.append(el("b",null,String(open.length))," in progress · ",el("b",null,String(done.length))," done in the last 2 weeks");if(ideas.length)sm.append(" · "+ideas.length+" idea"+(ideas.length===1?"":"s"));b.append(sm);
+  if(!W.length&&!ideas.length){b.append(el("p","small","Nothing yet. Mara picks up to 2 improvements in each weekday huddle, and they show up here."));return}
+  const L=el("div","au-list");
+  [...open.sort((x,y)=>y.t-x.t),...done.sort((x,y)=>y.t-x.t)].slice(0,8).forEach(({w,done})=>{const k=done?"ok":w.Status==="Needs Belle"?"warn":w.Status==="Working"?"work":"later";
+    const d=el("details","au-row au-"+k);const sm2=el("summary");const dot=el("span","au-dot");dot.setAttribute("aria-hidden","true");
+    const main=el("div","au-main");main.append(el("b",null,String(w.Request).replace(/^(Improve|Fix automation):\s*/i,"")),el("span",null,[woNick(w.Agent),fdShort(w.Created||"")].filter(Boolean).join(" · ")));
+    const right=el("div","au-when");right.append(el(k==="warn"?"b":"span",null,done?"Done":w.Status==="Needs Belle"?"Needs you":w.Status==="Working"?"Doing it now":"Queued"));sm2.append(dot,main,right);d.append(sm2);
+    const body=el("div","au-body");const fb=String(w.Feedback||"").split(/\n|<br\s*\/?>/).map(x=>x.replace(/\\/g,"").trim()).filter(Boolean)[0];
+    if(fb){const q=el("p");q.append(el("b",null,"Latest: "),document.createTextNode(cut(plain(fb),260)));body.append(q)}else body.append(el("p","small","No update yet."));
+    d.append(body);L.append(d)});
+  ideas.slice(0,4).forEach(a=>{const d=el("details","au-row au-later");const sm2=el("summary");const dot=el("span","au-dot");dot.setAttribute("aria-hidden","true");
+    const main=el("div","au-main");main.append(el("b",null,plain(a.Improve)),el("span",null,"Idea for "+plain(a.Automation)));const right=el("div","au-when");right.append(el("span",null,"Idea"));sm2.append(dot,main,right);d.append(sm2);
+    const body=el("div","au-body");if(mcp){const key=a.url;const bt=B(impAsked.has(key)?"Mara is on it":"Do it now","sm btn-main","check",async()=>{bt.disabled=true;
+      try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Improve: "+plain(a.Automation)+": "+plain(a.Improve)).slice(0,200),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":a.url},
+        content:"Belle pressed “Do it now” on a system improvement idea (Automations tab), "+stamp()+" (Manila).\n\nAutomation: "+plain(a.Automation)+"\nIdea: "+plain(a.Improve)+"\n\nMake the change if it is Internal (office-rules.md \"Work without Belle\"), log it in Team changes, clear the row's Improve line, and set this Work Order Done with a first Feedback line \"Done <Mon D>: <what changed>\". If it needs an email send, pricing or money, set Needs Belle with YOUR MOVE instead."}]});
+      impAsked.add(key);const k2=await callMara();flash(k2?"Mara is on it now.":"Saved. Mara does it on her next run.");drawRoom(false)}catch(e){bt.disabled=false;showMsg(errText(e,NOTION,"ask Mara"))}});if(impAsked.has(key))bt.disabled=true;bt.style.alignSelf="flex-start";body.append(bt)}
+    d.append(body);L.append(d)});
+  b.append(L)}
 ROOMS.auto=function(R){const b=roomHead(R,"clock","var(--aqua-soft)","var(--aqua)","Automations","What runs on its own, whether it ran, and what the team is following up on");
   hqWatch("au",V_AUTOS,r=>{autos=r;loadTriggers(false)},300000);hqWatch("lo",V_LOOPS,r=>{loops=r},300000);hqWatch("tc",V_TCHG,r=>{tchg=r},300000);
   if(!mcp){b.append(el("p","small","Open the office in Claude to see the automations."));return}
@@ -3375,6 +3402,7 @@ ROOMS.auto=function(R){const b=roomHead(R,"clock","var(--aqua-soft)","var(--aqua
   const nx=on.map(r=>r.h.next).filter(n=>n&&Date.parse(n)>Date.now()).sort()[0];const nxa=nx&&on.find(r=>r.h.next===nx);
   ht.append(el("span",null,trigBusy&&!trigAt?"Checking each one…":nxa?"Next up: "+plain(nxa.a.Automation)+" at "+mnl(nx):"Live status from the scheduler"+(trigAt?" · checked "+mnl(new Date(trigAt).toISOString()):"")));hero.append(hi,ht);b.append(hero);
   if(probs.length){b.append(el("h3",null,"Needs a look"));probs.forEach(r=>{const d=autoRow(r.a,r.h);d.open=true;b.append(d)})}
+  improvementsCard(b);
   const kinds=["Shift","Check","On call","Report","One-time"].filter(k=>rows.some(r=>plain(r.a.Kind)===k));
   const fr=el("div","vfilt");const chip=(k,t,n)=>{const c=el("button","fchip"+(autoKind===k?" on":""));c.type="button";c.setAttribute("aria-pressed",String(autoKind===k));c.append(document.createTextNode(t),el("span",null,String(n)));c.onclick=()=>{autoKind=k;drawRoom(false)};return c};
   b.append(el("h3",null,"Everything that runs"));fr.append(chip("all","All",rows.length));kinds.forEach(k=>fr.append(chip(k,k==="Shift"?"Shifts":k==="Check"?"Checks":k,rows.filter(r=>plain(r.a.Kind)===k).length)));b.append(fr);
