@@ -775,6 +775,7 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
 .wk div{background:var(--panel-2);border-radius:14px;padding:12px 14px}
 .wk b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.wk a.wk-link{display:block;background:var(--violet-soft);border-radius:14px;padding:18px 20px;color:inherit;text-decoration:none}.wk a.wk-link b{color:var(--violet)}
 .wk span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .nextfu{margin-top:12px;font-size:13.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
 .nextfu svg{width:16px;height:16px;color:var(--violet);flex:none}
@@ -2084,7 +2085,8 @@ function renderToday(){
     if(!list.querySelector(".tg.tickable")&&!rest){const all=tgRow({cls:"ok alldone",t:"All of today's goals are done",s:"Great work, Belle. Nothing more to send today.",n:""});list.prepend(all)}
     const dl=el("div","tgdone");const dk=el("span","dk");dk.append(icon("check"));dl.append(dk,el("span",null,nDone+" ticked off today"));const ub=el("button",null,"Undo");ub.type="button";ub.onclick=untickAll;dl.append(ub);list.append(dl)}
   q.append(list);if(!ap)loadApollo();
-  const wk=el("div","wk");[[O.week,"emails sent this week"],[O.reached==null?"–":O.reached,"Tier A practices reached"],[O.replies+(ap?ap.replied:0),"replies"],[ap?ap.inSeq:O.inB,"in Sammy's sequence"]].forEach(([v,l])=>{const d=el("div");d.append(el("b",null,String(v)),el("span",null,l));wk.append(d)});q.append(wk);
+  const wk=el("div","wk");[[O.week,"emails sent this week"],[O.reached==null?"–":O.reached,"Tier A practices reached"],[O.replies+(ap?ap.replied:0),ap?"replies · "+O.replies+" to you, "+ap.replied+" to Sammy (Apollo)":"replies",ap&&ap.replied&&ap.url?ap.url:null],[ap?ap.inSeq:O.inB,"in Sammy's sequence"]].forEach(([v,l,u])=>{/* Belle, Dec 9: Sammy's inbox isn't connected, so his replies are read from Apollo; tap to open them there */
+    const d=u?el("a","wk-link"):el("div");if(u){d.href=u;d.target="_blank";d.rel="noopener";d.title="Open Sammy's replies in Apollo"}d.append(el("b",null,String(v)),el("span",null,l));wk.append(d)});q.append(wk);
   if(O.nextDay&&!rest){const nf=el("div","nextfu");nf.append(icon("cal"),el("span",null,"Next follow-ups: "+dayName(O.nextDay)+" · "+O.nextN+" email"+(O.nextN>1?"s":"")));q.append(nf)}
 }
 /* ---------- the floor ---------- */
