@@ -840,6 +840,29 @@ h2{font-size:18px}
 .tp-turn{display:flex;gap:8px;align-items:center;background:var(--violet-soft);color:var(--violet);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin:0}
 .tp-norep summary{cursor:pointer;font-size:14.5px;padding:4px 0}.tp-norep summary b{font-size:16px}.tp-norep .list{margin-top:8px}
 .tp-b{margin:0}
+.lg-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;border-top:1px solid var(--line);padding-top:12px}
+.lg-tier{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lg-tier .lt-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lg-tier .lt-top b{font-size:15px}.lg-tier .lt-top span{font-size:13px;color:var(--muted)}
+.lg-tier .lg-bar{height:8px}.lg-tier.b .lg-bar i{background:var(--aqua)}
+.lg-tier p{margin:0;font-size:13px;color:var(--muted)}.lg-tier p b{color:var(--ink)}
+.lg-why{grid-column:1/-1;font-size:13px;color:var(--muted)}.lg-why summary{cursor:pointer;font-weight:600;color:var(--violet)}.lg-why p{margin:6px 0 0}
+@media (max-width:700px){.lg-tiers{grid-template-columns:minmax(0,1fr)}}
+.flagbox{background:var(--panel-2);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.flagbox .fb-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.flagbox .fb-h b{font-size:16px}
+.fl-item{background:var(--panel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fl-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fl-top b{font-size:15px}
+.fl-why{margin:0;font-size:14px;color:var(--ink-2)}.fl-why li{margin:2px 0}
+.fl-meta{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.fl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.fl-acts .btn{min-height:40px}
+@media (max-width:700px){.fl-acts{display:grid;grid-template-columns:1fr 1fr}.fl-acts .btn{justify-content:center;padding-left:8px;padding-right:8px}.fl-acts>:first-child:not(button),.fl-acts>:last-child{grid-column:1/-1}.fl-acts button:not(:last-child) svg{display:none}.fl-acts .btn{white-space:nowrap}}
+details.leadfold{background:var(--panel-2);border-radius:16px;padding:14px 18px}
+details.leadfold>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:15px;min-height:32px}
+details.leadfold>summary::-webkit-details-marker{display:none}
+details.leadfold>summary .small{font-weight:500}
+details.leadfold>summary svg{transition:transform .15s}details.leadfold[open]>summary svg{transform:rotate(90deg)}
+details.leadfold[open]>summary{margin-bottom:12px}
+.llog-sum{font-size:14px;color:var(--muted);margin:0}.llog-sum b{color:var(--ink)}
 /* Dec 9 Metricool cards, Vincent filters, invoice button */
 .mcs{display:flex;flex-direction:column;gap:10px}
 .mcs-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mcs-h .small{margin-left:auto}
@@ -1760,7 +1783,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["ol","cl","clog","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["ol","cl","clog","lgo","lli","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -2893,6 +2916,7 @@ function goalBar(){const w=el("div","lgoal");
   const bar=el("div","lg-bar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(LEAD_GOAL));bar.setAttribute("aria-valuenow",String(G.n));bar.setAttribute("aria-label","Lead list goal");
   const fill=el("i");fill.style.width=Math.max(2,pct)+"%";bar.append(fill);w.append(bar);
   const f=el("div","lg-facts");[[G.v.toLocaleString(),"from Vincent"],[G.left?G.left.toLocaleString():"0","still needed"],[G.left?"~"+G.week.toLocaleString():"done","a week to make it"]].forEach(([a,b])=>{const c=el("span");c.append(el("b",null,a)," "+b);f.append(c)});w.append(f);
+  if(loaded.lgo){const t=tierGoals();if(t)w.append(t)}
   return w}
 /* Belle, Dec 9: "the numbers here [should] tell me where exactly we are at... how many Tier A are left, and who [has not replied] (like 15 out of 400)". One card, no separate "Tier A in all" tile. */
 let noRepOpen=false;
@@ -2913,15 +2937,101 @@ function tierAProgress(){const D=journeyData(),w=el("div","lgoal tprog");const n
   /* Tier B in one line, so both lists read the same way */
   const B=D.B.length,inSeq=ap?ap.inSeq:null;if(B){const bl=el("p","small tp-b");bl.append(el("b",null,"Tier B: "),document.createTextNode((inSeq!=null?inSeq+" of "+B+" in Sammy's sequence":B+" practices")+"."));w.append(bl)}
   return w}
+/* Belle, Dec 9: "how many Tier A leads we have right now out of our goal… I need Otto to set these thresholds. Same goes with Tier B."
+   Otto keeps the targets in Notion "Lead goals" and reviews them every Tuesday. */
+const V_LGOALS="view://43139dee-8f06-819b-b4f5-000cfee17f11",V_LLISTS="view://43139dee-8f06-818a-9f08-000c58d01b64";
+const DRIVE_LISTS="https://drive.google.com/drive/folders/1dDkv_ObNxQj36XK1B-qBkfwnAnxeelPR";
+const DESK_TRIG="trig_0162jA3EyTGudsGA7oALmMN6";/* hourly desk check: works any New Work Order for the Core 6 */
+let lgoals=[],llists=[];
+const tierCount=k=>leads.filter(x=>x.Tier===k&&!["Not a fit","Do not contact"].includes(x.Stage)).length;
+function tierGoals(){const rows=["A","B"].map(k=>lgoals.find(g=>plain(g.Tier)===k)).filter(Boolean);if(!rows.length)return null;
+  const w=el("div","lg-tiers");const whys=[];
+  rows.forEach(g=>{const k=plain(g.Tier),T=Math.max(1,num(g.Target)),n=tierCount(k),left=Math.max(0,T-n);
+    const by=g["date:By:start"]||LEAD_GOAL_BY;const days=Math.max(1,Math.ceil((new Date(String(by).slice(0,10)+"T23:59:59+08:00")-Date.now())/864e5));
+    const c=el("div","lg-tier "+k.toLowerCase());const top=el("div","lt-top");top.append(el("b",null,"Tier "+k),el("span",null,n.toLocaleString()+" of "+T.toLocaleString()+" by "+fdShort(by)));c.append(top);
+    const bar=el("div","lg-bar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(T));bar.setAttribute("aria-valuenow",String(n));bar.setAttribute("aria-label","Tier "+k+" goal");
+    const f=el("i");f.style.width=Math.max(2,Math.min(100,Math.round(n/T*100)))+"%";bar.append(f);c.append(bar);
+    const p=el("p");if(left){p.append(el("b",null,left.toLocaleString()),document.createTextNode(" more needed · ~"+Math.ceil(left/Math.max(1,days/7)).toLocaleString()+" a week"))}else p.append(el("b",null,"Goal reached"));c.append(p);w.append(c);
+    if(plain(g.Why))whys.push("Tier "+k+": "+plain(g.Why))});
+  const rv=rows.map(g=>g["date:Last reviewed:start"]).filter(Boolean).sort().pop();const who=plain(rows[0]["Set by"])||"Otto";
+  const d=el("details","lg-why");d.append(el("summary",null,"Targets set by "+who+(rv?", checked "+fdShort(rv):"")));whys.forEach(t=>d.append(el("p",null,t)));w.append(d);return w}
+
+/* Belle, Dec 9: "a feature that autoflags certain leads… and why… so I can quickly check out this lead on their website, know why there's been an issue, and confirm".
+   Checks run on Tier A/B leads nobody has emailed yet. Otto can add his own reason in the Leads "Flag" column.
+   Flag "OK…" = Belle said it looks right; "Fix asked…" = Otto is on it; "Not a fit…" = closed. */
+const FREE_MAIL=/^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|aol|icloud|me|mac|comcast|protonmail|proton|att|verizon|sbcglobal|cox|bellsouth)\./i;
+const GENERIC_BOX=/^(info|contact|hello|hi|office|admin|frontdesk|front\.?desk|appointments?|appt|reception|team|support|scheduling|schedule|billing|care|eyecare|mail|inquir(y|ies)|help|clinic|welcome|staff|intake|referrals?|questions|general)$/i;
+const baseDom=h=>{h=String(h||"").toLowerCase().replace(/^www\./,"");const p=h.split(".").filter(Boolean);if(p.length<2)return h;const two=p.slice(-2).join(".");return /^(co|com|org|net|gov|ac)\.[a-z]{2}$/.test(two)&&p.length>2?p.slice(-3).join("."):two};
+const siteDom=u=>{const s=plain(u).trim();if(!s)return"";try{return baseDom(new URL(/^https?:/i.test(s)?s:"https://"+s).hostname)}catch(e){return""}};
+const FLAG_K={otto:"From Otto",inbox:"Shared inbox",owner:"No owner name",domain:"Email ≠ website",noemail:"No email",nosite:"No website",dup:"Possible duplicate"};
+const flagGone=new Set();let flagKind="all",flagAll=false,deskFired=0;
+const flagDone=x=>/^(ok|fix asked|not a fit)\b/i.test(plain(x.Flag).trim());
+function leadFlags(){const live=leads.filter(x=>(x.Tier==="A"||x.Tier==="B")&&["Found","Preview built",""].includes(x.Stage||"")&&!has(x["date:Email 1 sent:start"])&&!flagGone.has(x.url));
+  const byDom={};live.forEach(x=>{const d=siteDom(x.Website);if(d)(byDom[d]=byDom[d]||[]).push(x)});
+  const out=[];live.forEach(x=>{if(flagDone(x))return;const r=[];const em=plain(x.Email).trim().toLowerCase(),at=em.split("@"),loc=at[0]||"",ed=at[1]?baseDom(at[1]):"",sd=siteDom(x.Website);
+    const own=plain(x.Flag).trim();if(own)r.push(["otto",own]);
+    if(!em)r.push(["noemail","No email yet, so nobody can send to it."]);
+    if(x.Tier==="A"&&em&&(GENERIC_BOX.test(loc)||plain(x["Email source"])==="Generic inbox"))r.push(["inbox","Tier A needs the owner's own email, but "+em+" looks like a shared inbox. Tier B may fit better."]);
+    if(x.Tier==="A"&&!has(x["Decision maker"])&&!has(x.Contact))r.push(["owner","Tier A, but no owner name on file."]);
+    if(em&&ed&&sd&&ed!==sd&&!FREE_MAIL.test(ed+"."))r.push(["domain","The email is @"+ed+" but the website is "+sd+". Check it's the same practice and the email is current."]);
+    if(!sd)r.push(["nosite","No website on file, so nobody can check it"+(x.Tier==="A"?" or build a preview.":".")]);
+    if(sd&&byDom[sd].length>1){const o=byDom[sd].filter(y=>y!==x).map(y=>plain(y.Practice)).slice(0,2).join(", ");r.push(["dup","Same website as "+o+". One of them may be a duplicate."])}
+    if(r.length)out.push({x,r})});
+  const rank=f=>(f.x.Tier==="A"?0:1)*10+(f.r[0][0]==="otto"?0:1);return out.sort((a,b)=>rank(a)-rank(b))}
+async function fireDesk(){if(!mcp||Date.now()-deskFired<12e4)return true;try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:DESK_TRIG});deskFired=Date.now();return true}catch(e){return false}}
+function flagItem(f){const x=f.x,it=el("div","fl-item");const why=f.r.map(r=>r[1]).join(" ");
+  const top=el("div","fl-top");top.append(el("b",null,plain(x.Practice)||"(practice)"),kindChip("Tier "+x.Tier,x.Tier==="A"?"k-approve":"k-pick"));f.r.forEach(r=>top.append(kindChip(FLAG_K[r[0]],"k-money")));it.append(top);
+  if(f.r.length>1){const u=el("ul","fl-why");f.r.forEach(r=>u.append(el("li",null,r[1])));it.append(u)}else it.append(el("p","fl-why",f.r[0][1]));
+  it.append(el("div","fl-meta",[plain(x["Decision maker"])||plain(x.Contact),plain(x.Email),[plain(x.City),plain(x.State)].filter(Boolean).join(", ")].filter(Boolean).join(" · ")));
+  const acts=el("div","fl-acts");const site=safeUrl(/^https?:/i.test(plain(x.Website))?plain(x.Website):plain(x.Website)?"https://"+plain(x.Website):"");
+  if(site)acts.append(A("Open their website",site,"sm","screen"));
+  const lock=on=>acts.querySelectorAll("button").forEach(b=>b.disabled=on);
+  const act=async(props,msg,undoMsg)=>{const prev={};Object.keys(props).forEach(k=>prev[k]=x[k]==null?(k==="Flag"?"":x[k]):x[k]);lock(true);flagGone.add(x.url);drawRoom(false);
+    try{await setRow(x,props);undoToast(msg,async()=>{try{await setRow(x,prev);flagGone.delete(x.url);drawRoom(false);flash(undoMsg)}catch(e){showMsg(errText(e,NOTION,"undo it"))}})}
+    catch(e){flagGone.delete(x.url);drawRoom(false);showMsg(errText(e,NOTION,"save it"))}};
+  acts.append(B("Looks right","sm","check",()=>act({Flag:"OK · Belle "+stamp()},"Marked as right. It stays on the list.","It's back on the check list.")));
+  acts.append(B("Not a fit","sm","x",()=>act({Stage:"Not a fit",Flag:("Not a fit · Belle "+stamp()+": "+why).slice(0,1900)},"Closed as not a fit. Nobody contacts them.","It's back on the check list.")));
+  acts.append(B("Otto, fix it","sm","flag",async()=>{if(!mcp)return;lock(true);flagGone.add(x.url);drawRoom(false);
+    try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Fix lead: "+(plain(x.Practice)||"lead")+" · "+f.r.map(r=>FLAG_K[r[0]]).join(", ")).slice(0,200),"Agent":"Outreach","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":x.url},
+        content:"Belle pressed “Otto, fix it” on a flagged lead in the office, "+stamp()+" (Manila).\n\nLead: "+(plain(x.Practice)||"")+"\nLeads row: "+x.url+"\nWebsite: "+(plain(x.Website)||"none")+"\nEmail: "+(plain(x.Email)||"none")+"\nOwner: "+(plain(x["Decision maker"])||plain(x.Contact)||"none")+"\n\nWhy it was flagged:\n"+f.r.map(r=>"- "+r[1]).join("\n")+"\n\nWhat to do (Otto, outreach.md FLAGGED LEADS):\n1. Check the practice's website and fix the row: the owner's own email for Tier A, the right website, or merge a duplicate.\n2. Re-check the tier with the usual rule (A = owner's own email and fit, B = owner named but shared inbox, no owner = Find decision maker, big group = Not a fit).\n3. Set Flag to “OK · Otto <Mon D>: <what you fixed>” or, if it can't be fixed, Stage Not a fit with the reason.\n4. Set this Work Order Done with one line on what changed. Never email anyone."}]});
+      await setRow(x,{Flag:("Fix asked · Belle "+stamp()+": "+why).slice(0,1900)});const k=await fireDesk();flash(k?"Otto is on it now.":"Saved. Otto fixes it on the next desk check.")}
+    catch(e){flagGone.delete(x.url);drawRoom(false);showMsg(errText(e,NOTION,"ask Otto"))}}));
+  it.append(acts);return it}
+function flagBox(){if(!loaded.j)return null;const all=leadFlags();const fixing=leads.filter(x=>/^fix asked/i.test(plain(x.Flag).trim())&&!OUT.includes(x.Stage)).length;
+  if(!all.length&&!fixing)return null;const w=el("div","flagbox");const h=el("div","fb-h");h.append(icon("alert","width:18px;height:18px;color:var(--warn)"),el("b",null,all.length?all.length+" lead"+(all.length===1?"":"s")+" to check":"No leads to check"));
+  if(fixing)h.append(el("span","small","Otto is fixing "+fixing));w.append(h);if(!all.length)return w;
+  const counts={};all.forEach(f=>f.r.forEach(r=>counts[r[0]]=(counts[r[0]]||0)+1));if(flagKind!=="all"&&!counts[flagKind])flagKind="all";
+  if(all.length>3){const fr=el("div","vfilt");const chip=(k,t,n)=>{const c=el("button","fchip"+(flagKind===k?" on":""));c.type="button";c.setAttribute("aria-pressed",String(flagKind===k));c.append(document.createTextNode(t),el("span",null,String(n)));c.onclick=()=>{flagKind=k;flagAll=false;drawRoom(false)};return c};
+    fr.append(chip("all","All",all.length));Object.keys(FLAG_K).filter(k=>counts[k]).forEach(k=>fr.append(chip(k,FLAG_K[k],counts[k])));w.append(fr)}
+  const shown=flagKind==="all"?all:all.filter(f=>f.r.some(r=>r[0]===flagKind));const n=flagAll?shown.length:3;shown.slice(0,n).forEach(f=>w.append(flagItem(f)));
+  if(shown.length>3){const t=B(flagAll?"Show fewer":"Show all "+shown.length,"sm ghost",null,()=>{flagAll=!flagAll;drawRoom(false)});t.style.alignSelf="flex-start";w.append(t)}
+  return w}
+
+/* Belle, Dec 9: "add a lead list for Otto… how many CSVs we have already uploaded, what that CSV is all about, how many leads, when it was uploaded. Stored in our Google Drive." */
+let llistAll=false;
+function leadLog(b){b.append(el("h3",null,"Otto's lead lists"));
+  if(!loaded.lli){b.append(el("p","skel",errs.lli?"Can't read the lead list log right now.":"Loading the lead list log…"));return}
+  const xs=llists.slice().sort((a,c)=>String(c["date:Uploaded:start"]||"").localeCompare(String(a["date:Uploaded:start"]||"")));
+  const tot=xs.reduce((s,x)=>s+num(x.Leads),0),last=xs[0]&&xs[0]["date:Uploaded:start"];
+  const sm=el("p","llog-sum");sm.append(el("b",null,String(xs.length))," list"+(xs.length===1?"":"s")+" · ",el("b",null,tot.toLocaleString())," leads in them"+(last?" · last one "+fdShort(last):""));b.append(sm);
+  const L=el("div","list");xs.slice(0,llistAll?xs.length:4).forEach(x=>{const u=safeUrl(plain(x["Drive file"]))||safeUrl(x.url);
+    const meta=[cut(plain(x["What it is"]),110),plain(x.Source)?"from "+plain(x.Source):"",has(x["Added to Notion"])?num(x["Added to Notion"])+" added to Notion":""].filter(Boolean).join(" · ");
+    L.append(liRow((plain(x.List)||"List")+" · "+num(x.Leads).toLocaleString()+" leads",meta,(x["date:Uploaded:start"]?fdShort(x["date:Uploaded:start"]):"")+(safeUrl(plain(x["Drive file"]))?" · Drive":""),u?()=>window.open(u,"_blank","noopener"):null))});
+  b.append(L);const r=el("div","row");r.style.cssText="gap:8px;flex-wrap:wrap";if(xs.length>4)r.append(B(llistAll?"Show fewer":"Show all "+xs.length,"sm ghost",null,()=>{llistAll=!llistAll;drawRoom(false)}));r.append(A("The Google Drive folder",DRIVE_LISTS,"sm"));b.append(r)}
+let leadOpen=false;
 ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(--violet)","Outreach & lead lists","Otto finds them, Cleo writes, you send Tier A, Sammy sends Tier B");
+  hqWatch("lgo",V_LGOALS,r=>{lgoals=r},600000);hqWatch("lli",V_LLISTS,r=>{llists=r},600000);
   b.append(goalBar());
   guide(b,["Otto fills in each lead and sorts it. Tier A has the owner's own email, Tier B a named owner, Tier C is for later.","Tier A: you send each one from belle@ with a preview made for them. Tier B goes to Sammy's Apollo sequence once you approve the copy.","New list? Add the CSV at the bottom and tell Otto what to do. He works in batches of 25 and never emails anyone."]);
   decButtons(b,d=>["Outreach","Sales","Inbox"].includes(d.agent));
   ["A","B"].forEach(k=>hqWatch("t"+k.toLowerCase(),V_TIER[k],r=>{tiers[k]=r},300000));
+  const fb=flagBox();if(fb)b.append(fb);
   if(loaded.j)b.append(tierAProgress());
+  /* Belle, Dec 9: the lead list folds away. Tier A flows to previews and Tier B to Sammy's sequence on their own. */
+  const fold=el("details","leadfold");fold.open=leadOpen||!!leadQ;fold.ontoggle=()=>{leadOpen=fold.open};const fs=el("summary");fs.append(icon("chev","width:16px;height:16px"),document.createTextNode("All leads"),el("span","small",["A","B"].map(k=>loaded["t"+k.toLowerCase()]?"Tier "+k+" "+tiers[k].length:"").filter(Boolean).join(" · ")||"Tier A and Tier B, with search"));fold.append(fs);b.append(fold);
   const seg=el("div","tiers");seg.setAttribute("role","tablist");["A","B"].forEach(k=>{const on=k===tierSel;const t=el("button","tierbtn"+(on?" on":""));t.type="button";t.setAttribute("role","tab");t.setAttribute("aria-selected",String(on));
-    const ld=loaded["t"+k.toLowerCase()];t.append(el("b",null,TIER_T[k][0]+(ld?" · "+tiers[k].length:"")),el("span",null,TIER_T[k][1]));t.onclick=()=>{tierSel=k;leadQ="";drawRoom(true)};seg.append(t)});b.append(seg);
-  const key="t"+tierSel.toLowerCase();const box=el("div","leadbox");b.append(box);
+    const ld=loaded["t"+k.toLowerCase()];t.append(el("b",null,TIER_T[k][0]+(ld?" · "+tiers[k].length:"")),el("span",null,TIER_T[k][1]));t.onclick=()=>{tierSel=k;leadQ="";drawRoom(true)};seg.append(t)});fold.append(seg);
+  const key="t"+tierSel.toLowerCase();const box=el("div","leadbox");box.style.marginTop="10px";fold.append(box);
   if(!mcp)box.append(el("p","small","Open the office in Claude to see the lead lists."));
   else if(!loaded[key])box.append(el("p","skel",errs[key]?"Can't read this list right now.":"Loading "+TIER_T[tierSel][0]+"…"));
   else{const all=tiers[tierSel];const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap;align-items:center";
@@ -2935,6 +3045,7 @@ ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(-
     q.oninput=()=>{leadQ=q.value;paint()};paint();
 }
   const jobs=[...openList("Outreach"),...openList("Sales")];if(jobs.length){b.append(el("h3",null,"On Otto's and Rico's desks"));b.append(jobRows(jobs,5))}
+  if(mcp)leadLog(b);
   b.append(el("h3",null,"Add a lead list for Otto"));if(mcp)ottoDrop(b);else b.append(el("p","small","Open the office in Claude to send Otto a list."))};
 /* a CSV plus what Otto should do with it (Belle: "add a CSV and then ask Otto to do something") */
 function ottoDrop(d){const box=el("div","odrop");
