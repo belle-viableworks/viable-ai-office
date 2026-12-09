@@ -832,6 +832,20 @@ h2{font-size:18px}
 .lg-bar i{display:block;height:100%;border-radius:99px;background:var(--violet)}
 .lg-facts{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:14px;color:var(--muted,#667)}
 .lg-facts b{color:var(--ink,#111);font-size:16px}
+/* Dec 9 Metricool cards, Vincent filters, invoice button */
+.mcs{display:flex;flex-direction:column;gap:10px}
+.mcs-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mcs-h .small{margin-left:auto}
+.mcs-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mc{background:var(--panel);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.mc small{color:var(--muted,#667);font-weight:600}.mc b{font-size:28px;line-height:1.1}.mc span{font-size:13px;color:var(--muted,#667)}
+@media (max-width:700px){.mcs-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mc b{font-size:24px}}
+.vfilt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}
+.fchip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.fchip span{font-size:11.5px;background:var(--line);border-radius:99px;padding:1px 7px;color:var(--ink-2)}
+.fchip.on{background:var(--violet);border-color:var(--violet);color:#fff}.fchip.on span{background:rgba(255,255,255,.25);color:#fff}
+.fsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.cq-btn{margin-top:8px;align-self:flex-start}
+.cq-inv{display:inline-flex;gap:6px;align-items:center;margin-top:8px}
 /* Dec 9 feed grid (drag to preview) */
 .gsec{display:flex;flex-direction:column;gap:12px}
 .gwrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start}
@@ -2412,7 +2426,19 @@ const ROOMS={
   /* Belle, Dec 9: "group this according to priorities, like website updates, portal updates, SEO updates", so she sees what matters most per area. Groups come from the task's words; the group with the most urgent item comes first. */
   const byDue=(a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"));
   const items=[...live.map(t=>({t,kind:"task",txt:t.Task,pr:vPr(t),due:t["date:Due:start"]})),...deskV.slice(0,5).map(r=>({t:r,kind:"desk",txt:r.Summary,pr:r["date:Due:start"]&&r["date:Due:start"]<today?0:2,due:r["date:Due:start"]}))];
-  const groups={};items.forEach(it=>{const g=vArea(it.txt,it.t.Channel);(groups[g]=groups[g]||[]).push(it)});
+  /* Belle, Dec 9: "add filters so that it's less overwhelming". Opens on Now (overdue, started, this week); Later and areas are one tap away. */
+  const WHEN=[["now","Now",x=>x.pr<=2],["later","Later",x=>x.pr>2],["all","All",()=>true]];
+  const wf=(WHEN.find(w=>w[0]===vFilt.when)||WHEN[0])[2];const byWhen=items.filter(wf);
+  const areaN={};byWhen.forEach(it=>{const g=vArea(it.txt,it.t.Channel);areaN[g]=(areaN[g]||0)+1});if(vFilt.area&&!areaN[vFilt.area])vFilt.area=null;
+  if(items.length){const fb=el("div","vfilt");fb.setAttribute("role","group");fb.setAttribute("aria-label","Filter Vincent's list");
+    const chip=(lab,on,fn,n)=>{const c=el("button","fchip"+(on?" on":""));c.type="button";c.setAttribute("aria-pressed",String(on));c.append(document.createTextNode(lab));if(n!=null)c.append(el("span",null,String(n)));c.onclick=fn;return c};
+    WHEN.forEach(([k,lab,f])=>fb.append(chip(lab,vFilt.when===k,()=>{vFilt.when=k;vSaveFilt();drawRoom(true)},items.filter(f).length)));
+    fb.append(el("span","fsep"));
+    Object.keys(areaN).sort((a,c)=>areaN[c]-areaN[a]).forEach(g=>fb.append(chip(g,vFilt.area===g,()=>{vFilt.area=vFilt.area===g?null:g;vSaveFilt();drawRoom(true)},areaN[g])));
+    vl.append(fb)}
+  const shown=byWhen.filter(it=>!vFilt.area||vArea(it.txt,it.t.Channel)===vFilt.area);
+  if(items.length&&!shown.length)vl.append(el("p","small",vFilt.when==="now"?"Nothing urgent. Tap Later or All to see the rest.":"Nothing here."));
+  const groups={};shown.forEach(it=>{const g=vArea(it.txt,it.t.Channel);(groups[g]=groups[g]||[]).push(it)});
   const order=Object.keys(groups).map(g=>{const L=groups[g].sort((a,c)=>a.pr-c.pr||String(a.due||"9").localeCompare(String(c.due||"9")));return{g,L,top:L[0].pr,due:L[0].due}}).sort((a,c)=>a.top-c.top||String(a.due||"9").localeCompare(String(c.due||"9")));
   order.forEach(({g,L,top},gi)=>{const late=L.filter(x=>x.pr===0).length,doing=L.filter(x=>x.pr===1).length;
     const gh=el("div","vgrp");const nm=el("span","vg-n");nm.append(icon(V_AREA_IC[g]||"flag"),document.createTextNode(g));gh.append(el("span","vg-i",String(gi+1)),nm,el("span","vg-c",L.length+(L.length===1?" item":" items")));
@@ -2730,10 +2756,31 @@ function feedGrid(){const box=el("div","gsec");const N=gridN();
     const mv=j=>{e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(j,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})};
     if(e.key==="ArrowLeft"&&i>0)mv(i-1);else if(e.key==="ArrowRight"&&i<order.length-1)mv(i+1)});
   return box}
+/* Belle, Dec 9: "cards that provide statistics based on our Metricool analytics... connected to our Metricool numbers".
+   Instagram, last 30 days, read live from Metricool (read only). */
+const METRICOOL="Metricool Social Media Management",MC_BRAND="8466660",MC_DAYS=30;
+let mcs=null,mcsErr=false,mcsAt=0,mcsBusy=false;
+async function loadMetricool(force){if(!mcp||mcsBusy||(!force&&Date.now()-mcsAt<30*6e4))return;mcsBusy=true;mcsAt=Date.now();
+  const iso=d=>d.toISOString().slice(0,19)+"+00:00",to=new Date(),from=new Date(Date.now()-MC_DAYS*864e5);
+  try{const r=await mcp.callTool(METRICOOL,"getAnalyticsDataByMetrics",{brandId:MC_BRAND,from:iso(from),to:iso(to),metrics:["IGEV01","IGEV37","IGEV06","IGEV38","IGEV42","IGEV43"]});
+    const P=jp(r&&r.payload);const rows=Array.isArray(P&&P.rows)?P.rows:null;if(!rows)throw new Error("no data");
+    const n=v=>{const x=Number(v);return isFinite(x)?x:0},sum=i=>rows.reduce((a,row)=>a+n(row[i]),0);
+    const fol=rows.filter(row=>row[0]!=null).sort((a,b)=>String(b[6]).localeCompare(String(a[6])))[0];
+    mcs={followers:fol?n(fol[0]):null,posts:sum(1),reach:sum(2),interactions:sum(3),engaged:sum(4),gained:sum(5),at:Date.now()};mcsErr=false}
+  catch(e){mcsErr=true}
+  mcsBusy=false;if(current==="content")drawRoom()}
+function mcCards(){const box=el("div","mcs");const hd=el("div","mcs-h");hd.append(el("b",null,"Instagram, last "+MC_DAYS+" days"));
+  const rf=B("Refresh","sm",null,()=>{loadMetricool(true);rf.disabled=true});rf.setAttribute("aria-label","Refresh the Metricool numbers");
+  hd.append(el("span","small",mcs?"From Metricool · "+new Date(mcs.at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"}):mcsErr?"Can't reach Metricool right now":"Loading from Metricool…"),rf);box.append(hd);
+  const g=el("div","mcs-g");const f=v=>mcs?Number(v).toLocaleString("en-US"):"…";
+  [["Posts published",f(mcs&&mcs.posts),"feed posts and reels"],["People reached",f(mcs&&mcs.reach),"saw our posts"],["Showed interest",f(mcs&&mcs.engaged),mcs?f(mcs.interactions)+" likes, comments, saves, shares":"liked, commented, saved"],["Followers",mcs&&mcs.followers!=null?f(mcs.followers):"…",mcs?"+"+f(mcs.gained)+" new":"" ]]
+    .forEach(([k,v,sub])=>{const t=el("div","mc");t.append(el("small",null,k),el("b",null,v));if(sub)t.append(el("span",null,sub));g.append(t)});
+  box.append(g);return box}
 ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--good)","Social and content","Your posts for the month, like Marketing HQ, and Juno's team");
   guide(b,["The team drafts the month's posts in Notion. Juno checks every one before you see it.","Tap a post on the calendar to see it as it will look. Approve it, give the Go, or ask for changes.","Approved posts go to Metricool and publish on their date, 9 AM US Eastern."]);
   const C=["Marketing manager","Copywriter","Figma designer","SEO/AEO specialist","Editor"];const n=decButtons(b,d=>C.includes(d.agent));
   hqWatch("po",V_POSTS,r=>{postsAll=r;posts=r.filter(p=>!["Dropped","Archived"].includes(p.Status))},120000);
+  if(mcp){b.append(mcCards());loadMetricool()}
   if(!postMonth)postMonth=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}).slice(0,7);
   const m=postMonth;const sec=el("div","social");b.append(sec);
   const nav=el("div","mnav");const pv=B("","sm icon-only","left",()=>{postMonth=addMonth(m,-1);selPost=null;drawRoom(true)});pv.setAttribute("aria-label","Previous month");
@@ -3001,6 +3048,8 @@ function vincentText(){const today=manilaISO();const open=vOpen.filter(t=>!vGone
   L.push("","Tick things off or answer on the shared desk: "+DESK_URL,"Your to-do list: "+VINCENT_TODO,"","Thanks,","Belle");return L.join("\n")}
 let vMail=false;
 const VINCENT_GUIDE=["Vincent posts updates and asks on the shared desk in Notion. Each ask for you becomes one decision here.","Copy his list or email it to him in one tap. Mara also sends him one reminder every Friday.","He ticks tasks done in Notion, and they show under Done this week."];
+let vFilt=(()=>{try{const v=JSON.parse(localStorage.getItem("vw-vfilt")||"null");if(v&&typeof v==="object")return{when:v.when||"now",area:v.area||null}}catch(e){}return{when:"now",area:null}})();
+const vSaveFilt=()=>{try{localStorage.setItem("vw-vfilt",JSON.stringify(vFilt))}catch(e){}};
 /* Vincent's areas (Belle, Dec 9): checked in this order, first match wins */
 const V_AREAS=[["Client portal",/portal|client resources|subscriber/i],["Email & leads",/mailerlite|newsletter|lead list|round \d|leads?\b|apollo|preview hosting|lead form|email/i],["Tracking & data",/analytics|dashboard|pixel|tracking|connect google/i],["SEO",/seo|search console|bing|index|sitemap|schema|speed test|blog|link|llms|rich results/i],["Website",/terms|privacy|page live|guide page|landing page|website v1\d|home page|json-ld|footer|nav\b|design|copy/i]];
 const V_AREA_IC={"Client portal":"lock","Email & leads":"mail","Tracking & data":"chart","Website":"screen","SEO":"search","Ads":"mega","Other":"flag"};
@@ -3036,6 +3085,21 @@ const isYes=v=>v===true||v==="__YES__"||v==="Yes";
 const daysSince=d=>{const t=Date.parse(d||"");return t?(Date.now()-t)/864e5:1e9};
 const todayISO=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
 const usd=n=>{const v=Number(n);return isFinite(v)&&v?"$"+v.toLocaleString("en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}):"–"};
+/* Belle, Dec 9: "a quick button here that lets us trigger sales to build the invoice on figma". The button puts one job on the desk
+   and starts it; the invoice comes back for her check. Nobody sends it but Belle. */
+const invAsked=new Set();
+const INVOICE_AGENT="Manager";
+function invoiceBtn(c,np){const key=np.url||c.url;const tag="Invoice: "+(c.Client||"client");
+  const open=wos.find(w=>String(w.Request||"").startsWith(tag)&&!["Done","Dropped"].includes(w.Status));
+  if(open||invAsked.has(key)){const s=el("span","cq-s cq-inv");s.append(icon(open&&open.Status==="Needs Belle"?"check":"clock","width:13px;height:13px"),document.createTextNode(open&&open.Status==="Needs Belle"?"Invoice ready for your check":"Invoice being made"));
+    if(open&&safeUrl(open.Output)){const a=A("Open",open.Output,"sm");s.append(a)}return s}
+  const b=B("Make the invoice","sm","pen",async()=>{if(!mcp)return;b.disabled=true;b.lastChild.textContent="Sending…";
+    const amt=usd(np["Amount (US$)"]),due=np["date:Due:start"]?fmtDate(np["date:Due:start"]):"before launch";
+    try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":(tag+", "+amt+(np.Type?" ("+np.Type+")":"")).slice(0,200),"Agent":INVOICE_AGENT,"Status":"New","Gate":"Outward","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":np.url||c.url},
+      content:"Belle pressed “Make the invoice” on the client card in the office, "+stamp()+" (Manila).\n\nClient: "+(c.Client||"")+"\nBill to: "+(c["Signs and pays"]||"")+(c.Email?" ("+c.Email+")":"")+"\nPackage: "+(c.Package||"")+"\nThis invoice: "+amt+(np.Type?", "+np.Type:"")+", due "+due+"\nPayments row: "+(np.url||"")+"\nClient row: "+c.url+"\n\nWhat to do:\n1. Build the invoice in Figma, in the same layout as the last invoice we sent this client (Viable Works branding, invoice number, date, bill to, line item, amount in US$, due date, how to pay). Use only the amounts above and on the Payments row; never change a price.\n2. Put the Figma link in Output and a PDF export link in Feedback if you can export one.\n3. Set Status Needs Belle with the first Feedback line “YOUR MOVE: check the invoice for "+(c.Client||"")+" and send it”.\n\nNever send, email or share the invoice. Belle sends it herself. Don't change the Payments row until she says it was sent."}]});
+      invAsked.add(key);const k=await callMara();flash(k?"Mara is making the invoice now.":"Saved. Mara makes it on her next run.");refresh();drawRoom(true)}
+    catch(e){b.disabled=false;b.lastChild.textContent="Make the invoice";showMsg(errText(e,NOTION,"ask for the invoice"))}});
+  b.classList.add("cq-btn");return b}
 /* Payments: each client row links its Payments pages; read them with notion-fetch (no SQL) */
 const pays={},payAsk=new Set();
 const relIds=v=>{let a=v;if(typeof a==="string"){try{a=JSON.parse(a)}catch(e){a=a.split(",")}}return(Array.isArray(a)?a:[]).map(u=>String(u).replace(/-/g,"").match(/[0-9a-f]{32}/i)).filter(Boolean).map(m=>m[0].toLowerCase())};
@@ -3064,7 +3128,7 @@ ROOMS.clients=function(R){const b=roomHead(R,"brief","var(--good-soft)","var(--g
     const od=np&&np["date:Due:start"]&&String(np["date:Due:start"]).slice(0,10)<todayISO();
     const nextPay=np?{v:usd(np["Amount (US$)"]),s:(np["date:Due:start"]?(od?"overdue since ":"due ")+fmtDate(np["date:Due:start"]):np.Status==="Not issued"?"before launch · invoice not sent yet":"no due date")+(np.Type?" · "+np.Type:"")}:P.length?{v:"All paid",s:""}:{v:loaded.pay?"–":"…",s:""};
     const q=el("div","cl-quick");
-    [["Package",c.Package||"–",tot?usd(tot)+" in all"+(c["Monthly plan"]&&c["Monthly plan"]!=="None"?" · "+c["Monthly plan"]+" plan":""):"","brief",""],["Last paid",lastPaid.v,lastPaid.s,"wallet","ok"],["Next payment",nextPay.v,nextPay.s,"cal",od?"bad":""]].forEach(([k,v,sub,ic,tone])=>{const t=el("div","cq"+(tone?" "+tone:""));const top=el("span","cq-k");top.append(icon(ic),document.createTextNode(k));t.append(top,el("b",null,v));if(sub)t.append(el("span","cq-s",sub));q.append(t)});
+    [["Package",c.Package||"–",tot?usd(tot)+" in all"+(c["Monthly plan"]&&c["Monthly plan"]!=="None"?" · "+c["Monthly plan"]+" plan":""):"","brief",""],["Last paid",lastPaid.v,lastPaid.s,"wallet","ok"],["Next payment",nextPay.v,nextPay.s,"cal",od?"bad":""]].forEach(([k,v,sub,ic,tone])=>{const t=el("div","cq"+(tone?" "+tone:""));const top=el("span","cq-k");top.append(icon(ic),document.createTextNode(k));t.append(top,el("b",null,v));if(sub)t.append(el("span","cq-s",sub));if(k==="Next payment"&&np)t.append(invoiceBtn(c,np));q.append(t)});
     box.append(q);
     /* Belle, Dec 9: "the most important information about the client, like the link to their WordPress or the Figma link" */
     const web=safeUrl(c.Website),lk=[["Staging site",c["Staging site"],"screen"],["Live site",web,"screen"],[c.Platform==="WordPress"?"WordPress admin":"",web&&c.Platform==="WordPress"?web.replace(/\/+$/,"")+"/wp-admin":null,"lock"],["Figma",c.Figma,"pen"],["Design",c["Design link"],"star"],["Assets",c["Assets folder"],"brief"],["Drive folder",c["Drive folder"],"brief"]].filter(([l,u])=>l&&safeUrl(u));
