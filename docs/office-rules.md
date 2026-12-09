@@ -39,6 +39,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
   - "NO to: ..." means drop it.
   - "TWEAK: ..." means fix it and send it back the same run.
 - Belle's comments: before your Run Log row, act on every row with "New comment" ticked. Add one row to Lessons from Belle, then untick "New comment". Follow the Active lessons for you and for Everyone.
+- Long notes (Belle, Dec 9): when her Feedback line says "long note ... read it in full at the top of this page", her whole note is at the top of that Work Order's page body (or the row's page), under "Belle's note, <time>". Read it there and follow every part of it; the Feedback line is only a preview.
 - YES FIRST: a proposal waits for Belle's yes before anyone briefs, hands off or builds anything.
 - HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
 - CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.

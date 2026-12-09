@@ -828,7 +828,7 @@ h2{font-size:18px}
     <div class="brand"><div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5-9 5.5z"/><path d="m3 14.5 9 5.5 9-5.5"/></svg></div>Viable Office</div>
     <form class="ask" id="ask">
       <svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <textarea id="ask-in" rows="1" maxlength="1500" autocomplete="off" placeholder="Tell Mara an idea or a job" aria-label="Tell Mara an idea or a job"></textarea>
+      <textarea id="ask-in" rows="1" maxlength="8000" autocomplete="off" placeholder="Tell Mara an idea or a job" aria-label="Tell Mara an idea or a job"></textarea>
       <span id="ask-mic"></span>
       <button class="send" type="submit" aria-label="Send to Mara"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
     </form>
@@ -1249,12 +1249,12 @@ function woActs(w){
   if(w.Status==="Done")mk("\u21A9 Reopen","",async(b,l)=>{b.disabled=true;b.textContent="Saving\u2026";try{await setWO(w,{Status:"New"});const rk=w.Agent==="Manager"&&w["Requested by"]==="Belle"&&await callMara();redraw();flash(rk?"Reopened. Mara is starting on it now.":"Reopened. "+who+" picks it up next shift.")}catch(e){fail(e,"reopen it",b,l)}});
   mk("\uD83D\uDCAC Comment","",()=>{
     if(zone.querySelector("form")){zone.replaceChildren();return}
-    const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=600;ta.placeholder="Tell "+who+" what you think. They learn from it.";ta.setAttribute("aria-label","Comment for "+who);
+    const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=NOTE_MAX;ta.placeholder="Tell "+who+" what you think. They learn from it.";ta.setAttribute("aria-label","Comment for "+who);
     const ar=el("div","actions");const sv=el("button","btn primary","Send comment");sv.type="submit";ar.append(sv);
     let ch=null;if(w.Status==="Needs Belle"&&!yes(w.Approved)){ch=el("button","btn warn","Send + ask for changes");ch.type="button";ar.append(ch)}
     const send=async changes=>{const t=ta.value.trim();if(!t){ta.focus();return}sv.disabled=true;if(ch)ch.disabled=true;sv.textContent="Sending\u2026";
-      const props={Feedback:("Belle, "+stamp()+": "+t+"\n"+txt(w.Feedback)).trim().slice(0,1900),"New comment":"__YES__"};if(changes)props.Status="Changes asked";
-      try{await setWO(w,props);const ck=w.Agent==="Manager"&&await callMara();const kk=await kickOnCall(w.Agent);redraw();flash(kk?"Sent. "+who+" is reading it now.":ck?"Sent. Mara is reading it now and logs what she learned.":changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
+      try{const line=await fbLine(w,"Belle, "+stamp()+": ",t);const props={Feedback:(line+"\n"+txt(w.Feedback)).trim().slice(0,1900),"New comment":"__YES__"};if(changes)props.Status="Changes asked";
+      await setWO(w,props);const ck=w.Agent==="Manager"&&await callMara();const kk=await kickOnCall(w.Agent);redraw();flash(kk?"Sent. "+who+" is reading it now.":ck?"Sent. Mara is reading it now and logs what she learned.":changes?"Sent back with your comment. "+who+" fixes it next shift and logs the lesson.":"Comment saved. "+who+" reads it next shift and logs what they learned.")}
       catch(e){fail(e,"save the comment");sv.disabled=false;sv.textContent="Send comment";if(ch)ch.disabled=false}};
     f.addEventListener("submit",e=>{e.preventDefault();send(false)});if(ch)ch.onclick=()=>send(true);
     {const mb=micBtn(ta);if(mb)ar.append(mb)}
@@ -1297,6 +1297,15 @@ const PP_MAIN=/^(fix|change|the change|the test|proposed change|proposal|what ch
 const dueNext=()=>{const n=manilaNow();let k=(n.dow>=1&&n.dow<=5&&n.mins<735)?0:1;while(![1,2,3,4,5].includes((n.dow+k)%7))k++;return new Date(n.date.getTime()+k*864e5).toISOString().slice(0,10)};
 const dropProp=p=>{const f=x=>x!==p.x;ideas=ideas.filter(f);hudn=hudn.filter(f);decs=decs.filter(f)};
 /* a job for Mara that points back at the proposal (Output = its link) */
+/* Belle, Dec 9: "I need to be able to give long comments, because Juno will edit the content with my instructions".
+   Notion keeps about 2,000 characters in a Feedback cell, so a long note goes in full at the top of the Work Order page,
+   and Feedback gets a short line that points to it. */
+const LONG_NOTE=500,NOTE_MAX=8000;
+const noteChunks=t=>{const out=[];String(t||"").split(/\n{2,}/).forEach(p=>{p=p.trim();while(p.length>1800){let k=p.lastIndexOf(" ",1800);if(k<1200)k=1800;out.push(p.slice(0,k));p=p.slice(k).trim()}if(p)out.push(p)});return out.join("\n\n")};
+async function fbLine(w,head,note){if(note.length<=LONG_NOTE)return head+note;
+  const label="Belle's note, "+stamp();
+  await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(w),command:"insert_content",position:{type:"start"},content:"## "+label+"\n\n"+noteChunks(note)+"\n\n---\n"});
+  return head+"(long note, "+note.length+" characters: read it in full at the top of this page, under \""+label+"\") "+cut(note,280)}
 async function mgrJob(request,p,content){
   const pr={"Request":request.slice(0,1800),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"Output":p.x.url,"date:Due:start":dueNext(),"date:Due:is_datetime":0};
   await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:pr,content}]});
@@ -1334,10 +1343,10 @@ function propActs(p){
       try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(p.x),command:"update_properties",properties:up});dropProp(p);renderFloor();refresh();redraw();flash("Set aside. Nothing changes.")}catch(err){fail(err,"set it aside")}};
     const ar=el("div","actions");ar.append(y,n);c.append(ar);zone.replaceChildren(c);y.focus()});
   mk("💬 Ask or comment","","c",()=>{
-    const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=600;ta.placeholder="Ask Mara a question, or say what to change. The proposal stays here for your yes.";ta.setAttribute("aria-label","Question or comment for Mara");
+    const f=el("form","cform");const ta=el("textarea");ta.required=true;ta.maxLength=NOTE_MAX;ta.placeholder="Ask Mara a question, or say what to change. The proposal stays here for your yes.";ta.setAttribute("aria-label","Question or comment for Mara");
     const sv=el("button","btn primary","Send to Mara");sv.type="submit";const ar=el("div","actions");ar.append(sv);{const mb=micBtn(ta);if(mb)ar.append(mb)}f.append(ta,ar);
     f.addEventListener("submit",async e=>{e.preventDefault();const t=ta.value.trim();if(!t||sv.disabled)return;sv.disabled=true;sv.textContent="Sending…";
-      try{const ak=await mgrJob("Note from Belle: about the proposal: "+t+" (Proposal: "+cut(p.t,200)+")",p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+p.x.url+"\n\nAnswer in this Work Order's Feedback, starting \"Mara, <date>:\", and set it Done. If she asks for a change, rework the proposal row itself. Leave the proposal open for her yes.");
+      try{const ak=await mgrJob("Note from Belle: about the proposal: "+cut(t,300)+" (Proposal: "+cut(p.t,200)+")",p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+p.x.url+"\n\nHer note, in full:\n\n"+noteChunks(t)+"\n\nAnswer in this Work Order's Feedback, starting \"Mara, <date>:\", and set it Done. If she asks for a change, rework the proposal row itself. Leave the proposal open for her yes.");
         renderFloor();refresh();redraw();flash(ak?"Sent. Mara is on it now and answers here in a few minutes.":"Sent. Mara answers on her next shift"+when+".")}catch(err){fail(err,"send it")}});
     zone.replaceChildren(f);ta.focus()});
   const u=safeUrl(p.x.url);if(u){const a=el("a","mb","Open in Notion");a.href=u;a.target="_blank";a.rel="noopener";row.append(a)}
@@ -1839,11 +1848,12 @@ async function decNo(d){
 }
 async function decTweak(d,note){
   if(d.k==="lab"){const x=d.x,n=x.Experiment||"experiment";await labSet(x,null,note);
-    const k=await mgrJob("Note from Belle: about Lab: "+n+": "+cut(note,300),{x},"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this Lab experiment: "+x.url+"\n\n"+note+"\n\nPass it to Vincent on the shared desk (a Desk log row For Vincent), answer her in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. The experiment stays Ready for Belle until she says Pursue or Park.");
+    const k=await mgrJob("Note from Belle: about Lab: "+n+": "+cut(note,300),{x},"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this Lab experiment: "+x.url+"\n\n"+noteChunks(note)+"\n\nPass it to Vincent on the shared desk (a Desk log row For Vincent), answer her in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. The experiment stays Ready for Belle until she says Pursue or Park.");
     return k?"Mara has your note and passes it to Vincent now.":"Mara passes your note to Vincent on her next shift."}
-  if(d.k==="prop"){const ak=await mgrJob("Note from Belle: about the proposal: "+note+" (Proposal: "+cut(d.p.t,200)+")",d.p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+d.p.x.url+"\n\nRework the proposal row itself with her note, answer in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. Leave the proposal open for her yes. Brief nobody until she says yes.");refresh();return ak?"Mara has your note and reworks it now.":"Mara reworks it on her next shift."}
+  if(d.k==="prop"){const ak=await mgrJob("Note from Belle: about the proposal: "+cut(note,300)+" (Proposal: "+cut(d.p.t,200)+")",d.p,"Belle wrote this on the office screen, "+stamp()+" (Manila time), about this proposal: "+d.p.x.url+"\n\nHer note, in full:\n\n"+noteChunks(note)+"\n\nRework the proposal row itself with her note, answer in this Work Order's Feedback starting \"Mara, <date>:\", and set it Done. Leave the proposal open for her yes. Brief nobody until she says yes.");refresh();return ak?"Mara has your note and reworks it now.":"Mara reworks it on her next shift."}
   const w=d.w,who=nickOf(w.Agent);
-  await setWO(w,{Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": TWEAK: "+note+"\n"+txt(w.Feedback)).trim().slice(0,1900)});
+  const line=await fbLine(w,"Belle, "+stamp()+": TWEAK: ",note);
+  await setWO(w,{Status:"Changes asked","New comment":"__YES__",Feedback:(line+"\n"+txt(w.Feedback)).trim().slice(0,1900)});
   const fast=await afterYes(w);return fast?who+" has your note and starts on a new version now.":who+" brings a new version on the next shift.";
 }
 
@@ -1912,7 +1922,7 @@ function drawCard(){
   body.append(acts);
   const later=el("button","later");later.type="button";later.append(icon("clock","width:15px;height:15px"),document.createTextNode("Skip for now · ask me tomorrow"));
   later.onclick=()=>{snooze(d.key);queue.splice(qi,1);flash("Skipped. It comes back tomorrow.");renderAll();drawCard()};body.append(later);
-  const ta=el("textarea");ta.maxLength=600;ta.placeholder=d.k==="lab"?"Your note for Vincent. Type it, or tap the mic and say it.":"What should "+nick+" change? Type it, or tap the mic and say it.";ta.setAttribute("aria-label","Your note for "+nick);
+  const ta=el("textarea");ta.maxLength=NOTE_MAX;ta.placeholder=d.k==="lab"?"Your note for Vincent. Type it, or tap the mic and say it.":"What should "+nick+" change? Type it, or tap the mic and say it.";ta.setAttribute("aria-label","Your note for "+nick);
   const row=el("div","row");const mb=micBtn(ta);if(mb){mb.style.height="44px";mb.style.padding="0 16px";row.append(mb)}const sb=el("button","btn btn-main");sb.type="submit";sb.style.flex="1";sb.append(icon("arrow"),document.createTextNode(d.k==="lab"?"Send to Mara":"Send to "+nick));row.append(sb);
   tw.append(ta,row);body.append(tw,zone);
   tb.onclick=()=>{tw.hidden=!tw.hidden;tb.classList.toggle("on",!tw.hidden);if(!tw.hidden)ta.focus()};
@@ -2262,11 +2272,11 @@ const ROOMS={
     if(ps.found.length){body.append(el("h3",null,"What Remy found"));ps.found.slice(0,6).forEach(f=>{const r2=el("div","find");const fi=el("div","fi");fi.append(icon("search"));const t=el("div");t.append(el("b",null,f.t));if(f.d)t.append(el("p",null,f.d));t.append(starBtn(f.t));r2.append(fi,t);body.append(r2)})}
     if(ps.sug.length){body.append(el("h3",null,"What Remy suggests"));ps.sug.slice(0,6).forEach(s=>{const r2=el("div","find");const fi=el("div","fi");fi.style.cssText="background:var(--good-soft);color:var(--good)";fi.append(icon("bulb"));const t=el("div");t.style.minWidth="0";t.append(el("b",null,s.t));if(s.d)t.append(el("p",null,s.d));
       const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:6px";const cb=el("button","star");cb.type="button";cb.style.minWidth="0";cb.append(icon("chat"),document.createTextNode("Comment"));row.append(starBtn(s.t),cb);t.append(row);
-      const f=el("form","tweak");f.hidden=true;f.style.marginTop="8px";const ta=el("textarea");ta.maxLength=600;ta.placeholder="What should Remy change? He updates it, then you send it to Juno.";ta.setAttribute("aria-label","Comment for Remy");
+      const f=el("form","tweak");f.hidden=true;f.style.marginTop="8px";const ta=el("textarea");ta.maxLength=NOTE_MAX;ta.placeholder="What should Remy change? He updates it, then you send it to Juno.";ta.setAttribute("aria-label","Comment for Remy");
       const fr=el("div","row");const mb=micBtn(ta);if(mb)fr.append(mb);const sb=el("button","btn btn-main");sb.type="submit";sb.style.flex="1";sb.append(icon("arrow"),document.createTextNode("Send to Remy"));fr.append(sb);f.append(ta,fr);t.append(f);
       cb.onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()};
       f.addEventListener("submit",async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v){ta.focus();return}if(!(mcp&&r&&r.url)){flash("There's no research job to send this to yet.");return}sb.disabled=true;
-        try{await setWO(r,{Status:"Changes asked","New comment":"__YES__",Feedback:("Belle, "+stamp()+": About your suggestion \""+cut(s.t,120)+"\": "+v+"\n"+txt(r.Feedback)).trim().slice(0,1900)});const k=await kickOnCall("Researcher");flash(k?"Remy has your note and is updating it now.":"Remy updates it on his next shift.");drawRoom(true)}catch(err){sb.disabled=false;showMsg(errText(err,NOTION,"send your comment"))}});
+        try{const line=await fbLine(r,"Belle, "+stamp()+": About your suggestion \""+cut(s.t,120)+"\": ",v);await setWO(r,{Status:"Changes asked","New comment":"__YES__",Feedback:(line+"\n"+txt(r.Feedback)).trim().slice(0,1900)});const k=await kickOnCall("Researcher");flash(k?"Remy has your note and is updating it now.":"Remy updates it on his next shift.");drawRoom(true)}catch(err){sb.disabled=false;showMsg(errText(err,NOTION,"send your comment"))}});
       r2.append(fi,t);body.append(r2)})}
     if(!ps.found.length&&!ps.sug.length)body.append(el("p","sub",r?"Remy's page doesn't have findings in the new layout yet. Open it in Notion, or ask him to redo it as findings and suggestions.":"Nothing from Remy yet."));
     if(r&&(r.Status==="Changes asked"||yes(r["New comment"]))){const u=boxEl("warn");u.append(el("b",null,"Remy is updating it with your note"),el("p","small","It shows here once he's done."));body.append(u)}
@@ -2434,8 +2444,8 @@ function drawRoom(reset){const R=$("room");
 $("ask").addEventListener("submit",async e=>{e.preventDefault();micStop();const i=$("ask-in");const v=i.value.trim();if(!v){i.focus();return}
   if(!mcp){flash("Open this page in Claude to send Mara a job.");return}
   const sb=$("ask").querySelector(".send");sb.disabled=true;i.disabled=true;
-  try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Idea from Belle: "+v).slice(0,1800),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0},
-      content:"Belle sent this from the Ask Mara bar on the office screen, "+stamp()+" (Manila time).\n\n"+v+"\n\nPick ONE owner: the Live agent whose lane this is (or do it yourself if it is yours). Create a Work Order for them (Requested by Belle, Hand-offs 1) and start them right away (their on-call). If the idea changes the plan, spends money or goes out, ask the owner for a proposal first: nothing more until Belle says yes on the screen. Write \"Owner: <nick>\" as the first line of this Work Order's Feedback, then set it Done."}]});
+  try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Idea from Belle: "+cut(v,1500)),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0},
+      content:"Belle sent this from the Ask Mara bar on the office screen, "+stamp()+" (Manila time).\n\n"+noteChunks(v)+"\n\nPick ONE owner: the Live agent whose lane this is (or do it yourself if it is yours). Create a Work Order for them (Requested by Belle, Hand-offs 1) and start them right away (their on-call). If the idea changes the plan, spends money or goes out, ask the owner for a proposal first: nothing more until Belle says yes on the screen. Write \"Owner: <nick>\" as the first line of this Work Order's Feedback, then set it Done."}]});
     i.value="";askFit();sentJobs.unshift({Request:"Idea from Belle: "+v,Agent:"Manager",Status:"New","Requested by":"Belle",Created:new Date().toISOString(),Feedback:"",url:"",_local:true});renderJobs();
     const k=await callMara();flash(k?"Mara has it. She picks one owner, who starts right away.":"Saved for Mara. She picks one owner on her next shift.");refresh();if(current==="home")drawRoom(true)}
   catch(err){showMsg(errText(err,NOTION,"send it to Mara"))}finally{sb.disabled=false;i.disabled=false}});
@@ -2585,7 +2595,7 @@ function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
   const msg=el("p","small");msg.hidden=true;
   const canApprove=!["Scheduled","Posted","Changes requested"].includes(p.Status||"")&&(p.Status==="Needs your OK"||(p.Status==="Design ready"&&!p["date:Go given:start"])||!!ask);
   const acts=el("div","row");acts.style.cssText="flex-wrap:wrap;gap:8px";
-  let ans=null;if(canApprove&&ask){ans=el("textarea");ans.rows=2;ans.maxLength=600;ans.placeholder="Your answer (optional)";box.append(ans)}
+  let ans=null;if(canApprove&&ask){ans=el("textarea");ans.rows=2;ans.maxLength=NOTE_MAX;ans.placeholder="Your answer (optional)";box.append(ans)}
   if(canApprove){const lab=p.Status==="Design ready"?"Give the Go":p.Status==="Needs your OK"?"Approve":"Done, send my answer";
     const go=B(lab,"btn-main","check",async()=>{if(!mcp||postBusy)return;postBusy=true;go.disabled=true;go.lastChild.textContent="Saving…";
       try{const a=ans?ans.value.trim():"";const r=ask||(p.Status==="Design ready"?"Go":"OK on the idea");const d={"Needs Belle":""};
@@ -2594,10 +2604,10 @@ function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
         d["Your notes"]=noteLine(p["Your notes"],"Dashboard "+fdShort(manilaISO())+": done: "+cut(r,140)+(a?". Answer: "+a:""));
         await setRow(p,d);flash(p.Status==="Design ready"&&d["date:Go given:start"]?"That's your Go. The team schedules it in Metricool.":d.Status==="Ready for production"?"Approved. Fig designs it next.":"Done. The team has your answer.");drawRoom(true)}
       catch(e){go.disabled=false;go.lastChild.textContent=lab;showMsg(errText(e,NOTION,"save that"))}finally{postBusy=false}});acts.append(go)}
-  const f=el("form","tweak");f.hidden=true;const ta=el("textarea");ta.rows=3;ta.maxLength=800;ta.placeholder="What should change? The caption, the words on the image, the date…";f.append(ta);
+  const f=el("form","tweak");f.hidden=true;const ta=el("textarea");ta.rows=3;ta.maxLength=NOTE_MAX;ta.placeholder="What should change? The caption, the words on the image, the date…";f.append(ta);
   const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const mb=micBtn(ta);if(mb)fr.append(mb);const sb=el("button","btn btn-main sm");sb.type="submit";sb.append(icon("arrow"),document.createTextNode("Send my changes"));fr.append(sb);f.append(fr);
   f.addEventListener("submit",async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v){ta.focus();return}if(!mcp)return;sb.disabled=true;
-    try{await setRow(p,{Status:"Changes requested","Needs Belle":"","Your notes":noteLine(p["Your notes"],"Dashboard "+fdShort(manilaISO())+": "+v)});kickOnCall("Marketing manager");flash("Sent. The team redoes it and brings it back for your OK.");drawRoom(true)}
+    try{const ln=await fbLine(p,"Dashboard "+fdShort(manilaISO())+": ",v);await setRow(p,{Status:"Changes requested","Needs Belle":"","Your notes":noteLine(p["Your notes"],ln).slice(-1900)});kickOnCall("Marketing manager");flash("Sent. The team redoes it and brings it back for your OK.");drawRoom(true)}
     catch(err){sb.disabled=false;showMsg(errText(err,NOTION,"send your changes"))}});
   if(!["Posted"].includes(p.Status||""))acts.append(B("Ask for changes","sm","pencil",()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()}));
   acts.append(A("Open in Notion",p.url,"sm"));box.append(acts,f,msg);
@@ -2652,7 +2662,7 @@ function fbCard(x){const c=el("article","fb");
   const lr=el("div","row");lr.style.cssText="flex-wrap:wrap;gap:8px;margin-top:8px";if(safeUrl(x["Creative link"]))lr.append(A("Creative",x["Creative link"],"sm"));if(safeUrl(x["Ads Manager link"]))lr.append(A("Ads Manager",x["Ads Manager link"],"sm"));lr.append(A("Open in Notion",x.url,"sm"));d.append(lr);c.append(d);
   /* tweak it: a job on Nova's desk, she starts right away */
   const row=el("div","row");row.style.cssText="flex-wrap:wrap;gap:8px;padding:0 12px 12px";
-  const f=el("form","tweak");f.hidden=true;f.style.padding="0 12px 12px";const ta=el("textarea");ta.rows=3;ta.maxLength=700;ta.placeholder="What should Nova change in this ad?";f.append(ta);
+  const f=el("form","tweak");f.hidden=true;f.style.padding="0 12px 12px";const ta=el("textarea");ta.rows=3;ta.maxLength=NOTE_MAX;ta.placeholder="What should Nova change in this ad?";f.append(ta);
   const fr=el("div","row");fr.style.cssText="gap:8px;flex-wrap:wrap";const mb=micBtn(ta);if(mb)fr.append(mb);const sb=el("button","btn btn-main sm");sb.type="submit";sb.append(icon("arrow"),document.createTextNode("Send to Nova"));fr.append(sb);f.append(fr);
   f.addEventListener("submit",async e=>{e.preventDefault();micStop();const v=ta.value.trim();if(!v){ta.focus();return}if(!mcp)return;sb.disabled=true;
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Tweak ad: "+plain(x.Ad)).slice(0,200),"Agent":"Meta ads","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0},
@@ -2726,7 +2736,7 @@ function ottoDrop(d){const box=el("div","odrop");
     const modes=["Fill in what's missing","Sort into Tier A, B and C","Find more like these","Something else (say below)"];let mode=modes[0];
     const mrow=el("div","chips");mrow.setAttribute("role","radiogroup");mrow.setAttribute("aria-label","What should Otto do?");
     modes.forEach(m=>{const c=el("button","pick"+(m===mode?" on":""),m);c.type="button";c.setAttribute("role","radio");c.setAttribute("aria-checked",String(m===mode));c.onclick=()=>{mode=m;[...mrow.children].forEach(x=>{const on=x===c;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})};mrow.append(c)});
-    const ta=el("textarea");ta.rows=2;ta.maxLength=800;ta.placeholder="Anything else for Otto? e.g. “pelvic only, skip anyone we already emailed”";
+    const ta=el("textarea");ta.rows=2;ta.maxLength=NOTE_MAX;ta.placeholder="Anything else for Otto? e.g. “pelvic only, skip anyone we already emailed”";
     const nr=el("div","row");nr.style.gap="8px";const mb=micBtn(ta);if(mb)nr.append(mb);
     const batches=Math.ceil(Math.min(lk.n,300)/25);
     const go=B("Send to Otto, start now","btn-main","arrow");go.disabled=!mcp;const cancel=B("Cancel","sm",null,()=>{out.replaceChildren();inp.value=""});const st=el("div");
