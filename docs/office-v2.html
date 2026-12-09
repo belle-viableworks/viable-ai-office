@@ -3304,6 +3304,7 @@ function autoHealth(a){const st=plain(a.Status)||"On",t=trigLive[plain(a.Trigger
   const o={k:"ok",why:"",last:lf,next:nx,rep};
   if(st==="Paused"||st==="Retired")return Object.assign(o,{k:"off",why:st});
   if(t&&t.enabled===false&&!(t.ended_reason&&st==="One-time"))return Object.assign(o,{k:"bad",why:"Switched off"});
+  if(t&&t.suspension_reason)return Object.assign(o,{k:"bad",why:"Suspended by the scheduler"});
   if(t&&t.last_run&&/FAIL/i.test(String(t.last_run.status)))return Object.assign(o,{k:"bad",why:"Last run failed"});
   if(nx&&Date.parse(nx)<now-45*6e4&&st!=="One-time")return Object.assign(o,{k:"bad",why:"Late: it should have run at "+mnl(nx,true)});
   const gap=num(a["Max gap hours"]);if(gap&&plain(a.Kind)!=="On call"){if(lf&&now-Date.parse(lf)>gap*36e5)return Object.assign(o,{k:"warn",why:"Hasn't run since "+mnl(lf,true)});
