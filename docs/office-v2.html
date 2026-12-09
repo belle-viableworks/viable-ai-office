@@ -837,6 +837,9 @@ h2{font-size:18px}
 .lg-bar i{display:block;height:100%;border-radius:99px;background:var(--violet)}
 .lg-facts{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:14px;color:var(--muted,#667)}
 .lg-facts b{color:var(--ink,#111);font-size:16px}
+.tp-turn{display:flex;gap:8px;align-items:center;background:var(--violet-soft);color:var(--violet);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin:0}
+.tp-norep summary{cursor:pointer;font-size:14.5px;padding:4px 0}.tp-norep summary b{font-size:16px}.tp-norep .list{margin-top:8px}
+.tp-b{margin:0}
 /* Dec 9 Metricool cards, Vincent filters, invoice button */
 .mcs{display:flex;flex-direction:column;gap:10px}
 .mcs-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mcs-h .small{margin-left:auto}
@@ -2891,12 +2894,31 @@ function goalBar(){const w=el("div","lgoal");
   const fill=el("i");fill.style.width=Math.max(2,pct)+"%";bar.append(fill);w.append(bar);
   const f=el("div","lg-facts");[[G.v.toLocaleString(),"from Vincent"],[G.left?G.left.toLocaleString():"0","still needed"],[G.left?"~"+G.week.toLocaleString():"done","a week to make it"]].forEach(([a,b])=>{const c=el("span");c.append(el("b",null,a)," "+b);f.append(c)});w.append(f);
   return w}
+/* Belle, Dec 9: "the numbers here [should] tell me where exactly we are at... how many Tier A are left, and who [has not replied] (like 15 out of 400)". One card, no separate "Tier A in all" tile. */
+let noRepOpen=false;
+function tierAProgress(){const D=journeyData(),w=el("div","lgoal tprog");const n=D.A.length,s=D.sent.length,left=Math.max(0,n-s);
+  const noRep=D.sent.filter(x=>!D.rep.includes(x)).sort((a,c)=>String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9")));
+  const yourTurn=D.rep.filter(x=>x.Stage==="Replied");
+  const top=el("div","lg-top");const big=el("div","lg-big");big.append(el("b",null,s.toLocaleString()),el("span",null," of "+n.toLocaleString()+" Tier A emailed"));
+  top.append(el("span","lg-t","Tier A outreach"),big);w.append(top);
+  const bar=el("div","lg-bar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",String(n||1));bar.setAttribute("aria-valuenow",String(s));bar.setAttribute("aria-label","Tier A emailed");
+  const fill=el("i");fill.style.width=Math.max(2,n?Math.round(s/n*100):0)+"%";bar.append(fill);w.append(bar);
+  const f=el("div","lg-facts");
+  [[left.toLocaleString(),"left to email"+(left?" ("+Math.min(left,D.ready.length)+" ready, "+Math.max(0,left-D.ready.length)+" still need an owner email)":"")],[String(D.rep.length),"replied"]].forEach(([a,t])=>{const c=el("span");c.append(el("b",null,a)," "+t);f.append(c)});w.append(f);
+  if(yourTurn.length){const y=el("p","tp-turn");y.append(icon("chat","width:15px;height:15px"),document.createTextNode(yourTurn.length+" replied and are waiting on your answer: "+yourTurn.slice(0,3).map(x=>plain(x.Practice)).join(", ")+(yourTurn.length>3?"…":"")));w.append(y)}
+  if(noRep.length){const d=el("details","tp-norep");d.open=noRepOpen;d.ontoggle=()=>{noRepOpen=d.open};
+    const sm=el("summary");sm.append(el("b",null,String(noRep.length))," emailed, no reply yet");const nx=noRep.find(x=>x["date:Due:start"]);if(nx)sm.append(el("span","small"," · next follow-up "+fmtDate(nx["date:Due:start"])));d.append(sm);
+    const L=el("div","list");noRep.forEach(x=>{const sent=x["date:Email 1 sent:start"];L.append(liRow(plain(x.Practice)||"(practice)",[plain(x["Decision maker"])||plain(x.Contact),sent?"emailed "+fmtDate(sent):"",x.Stage==="Followed up"?"followed up":""].filter(Boolean).join(" · "),x["date:Due:start"]?"next "+fmtDate(x["date:Due:start"]):"",()=>{const u=safeUrl(x.url);if(u)window.open(u,"_blank","noopener")}))});
+    d.append(L);w.append(d)}
+  /* Tier B in one line, so both lists read the same way */
+  const B=D.B.length,inSeq=ap?ap.inSeq:null;if(B){const bl=el("p","small tp-b");bl.append(el("b",null,"Tier B: "),document.createTextNode((inSeq!=null?inSeq+" of "+B+" in Sammy's sequence":B+" practices")+"."));w.append(bl)}
+  return w}
 ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(--violet)","Outreach & lead lists","Otto finds them, Cleo writes, you send Tier A, Sammy sends Tier B");
   b.append(goalBar());
   guide(b,["Otto fills in each lead and sorts it. Tier A has the owner's own email, Tier B a named owner, Tier C is for later.","Tier A: you send each one from belle@ with a preview made for them. Tier B goes to Sammy's Apollo sequence once you approve the copy.","New list? Add the CSV at the bottom and tell Otto what to do. He works in batches of 25 and never emails anyone."]);
   decButtons(b,d=>["Outreach","Sales","Inbox"].includes(d.agent));
   ["A","B"].forEach(k=>hqWatch("t"+k.toLowerCase(),V_TIER[k],r=>{tiers[k]=r},300000));
-  if(loaded.j){const D=journeyData();b.append(tiles([["Tier A ready to send",String(D.ready.length),"previews built"],["Tier A emailed",String(D.sent.length),"from belle@"],["Tier A in all",String(D.A.length),""]]))}
+  if(loaded.j)b.append(tierAProgress());
   const seg=el("div","tiers");seg.setAttribute("role","tablist");["A","B"].forEach(k=>{const on=k===tierSel;const t=el("button","tierbtn"+(on?" on":""));t.type="button";t.setAttribute("role","tab");t.setAttribute("aria-selected",String(on));
     const ld=loaded["t"+k.toLowerCase()];t.append(el("b",null,TIER_T[k][0]+(ld?" · "+tiers[k].length:"")),el("span",null,TIER_T[k][1]));t.onclick=()=>{tierSel=k;leadQ="";drawRoom(true)};seg.append(t)});b.append(seg);
   const key="t"+tierSel.toLowerCase();const box=el("div","leadbox");b.append(box);
