@@ -806,7 +806,7 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .upd{font-size:12.5px;color:var(--muted);margin:0}
 @media (max-width:1240px){.main{grid-template-columns:320px minmax(0,1fr)}}
 @media (max-width:860px){.main{display:flex;flex-direction:column}.main>.stack,.main>.stage{display:contents}
-  #moves-card{order:1}#today{order:2}#repcard{order:3}#team{order:4}#journey{order:5}#upd{order:6}.inroom .room{order:0}}
+  #moves-card{order:1}#ideabank{order:2}#today{order:3}#repcard{order:3}#team{order:4}#journey{order:5}#upd{order:6}.inroom .room{order:0}}
 @media (max-width:600px){.topmeta .me{display:none}}
 @media (max-width:600px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.today{padding:16px}}
 /* ---- Dec 9 breathing room (Belle: "it makes me feel claustrophobic, make it more spacious and organized") ----
@@ -1004,22 +1004,36 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .wk-list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}.wk-list li:last-child{border-bottom:0}
 .wk-day{flex:none;width:52px;color:var(--muted);font-size:12px;padding-top:2px}
 .wk-fold summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0}
+.srch{flex:1 1 320px;min-width:0;position:relative}
+.srch .ask{width:100%}
+.search input[type=search]{padding:6px 0;-webkit-appearance:none;appearance:none}
+.search input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+.sr{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;max-height:min(70vh,520px);overflow:auto}
+.sr-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border:0;border-radius:12px;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sr-row.on,.sr-row:hover{background:var(--panel-2)}
+.sr-ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--violet-soft);color:var(--violet)}
+.sr-t{flex:1;min-width:0;display:flex;flex-direction:column}.sr-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-kind{flex:none;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sr-none{margin:0;padding:14px;color:var(--muted);font-size:14px}
+.ideabank{display:flex;flex-direction:column;gap:12px}
+.ideabank .ask{box-shadow:none;background:var(--panel-2);border-color:transparent;flex:none}
+.ideabank .jobs{margin-top:0}
 </style>
 <div class="wrap">
   <header class="top">
     <div class="brand"><div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5-9 5.5z"/><path d="m3 14.5 9 5.5 9-5.5"/></svg></div>Viable Office</div>
-    <form class="ask" id="ask">
-      <svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <textarea id="ask-in" rows="1" maxlength="8000" autocomplete="off" placeholder="Tell Mara an idea or a job" aria-label="Tell Mara an idea or a job"></textarea>
-      <span id="ask-mic"></span>
-      <button class="send" type="submit" aria-label="Send to Mara"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-    </form>
+    <div class="srch" id="srch">
+      <form class="ask search" id="search" role="search">
+        <svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-in" type="search" autocomplete="off" placeholder="Search leads, clients, tasks, anything" aria-label="Search the office">
+      </form>
+      <div class="sr" id="sr" hidden role="listbox"></div>
+    </div>
     <div class="topmeta">
       <button class="oncall" id="oncall" type="button" hidden><span class="oc-dot"></span><span id="oncall-t"></span><span class="oc-act" id="oncall-a"></span></button>
       <span class="when" id="when"></span><div class="me" aria-label="Belle">B</div>
     </div>
   </header>
-  <div class="jobs" id="jobs" hidden></div>
   <nav class="roomtabs" id="tabs" aria-label="Rooms"></nav>
   <div id="msg" hidden></div>
 
@@ -1035,6 +1049,16 @@ details.au-row>summary::-webkit-details-marker{display:none}
         </div>
         <button class="btn btn-main wide" id="start" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Walk me through them</button>
         <div class="moves" id="moves"></div>
+      </section>
+      <section class="card pad ideabank" id="ideabank">
+        <div class="sec-title"><h2>Idea bank</h2></div>
+        <form class="ask" id="ask">
+          <svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <textarea id="ask-in" rows="1" maxlength="8000" autocomplete="off" placeholder="Give Mara an idea or a job" aria-label="Give Mara an idea or a job"></textarea>
+          <span id="ask-mic"></span>
+          <button class="send" type="submit" aria-label="Send to Mara"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        </form>
+        <div class="jobs" id="jobs" hidden></div>
       </section>
       <section class="card pad repcard" id="repcard"></section>
     </aside>
@@ -2722,6 +2746,38 @@ $("ask-in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.i
 /* jobs Belle sent Mara from the bar, newest first: Sent > Mara working > Done (given to an owner) */
 let sentJobs=[];
 function jobStage(w){if(w.Status==="Done")return 3;if(w.Status==="Working"||/mara on call[^\n]*working on it/i.test(txt(w.Feedback)))return 2;return 1}
+/* Belle, Dec 9 4:18 PM: "turn it into a smart search bar... wherever it is, it will pop up" */
+function srcItems(){const out=[];const add=(kind,ic,title,sub,hay,open)=>{if(title)out.push({kind,ic,title:String(title),sub:sub||"",hay:(String(title)+" "+(hay||"")+" "+(sub||"")).toLowerCase(),open})};
+  TABS.forEach(t=>add("Room",t[1],t[2],"Open the "+t[2]+" tab","",()=>openRoom(t[0])));
+  const ds=decisions();
+  wos.forEach(w=>{const d=ds.find(z=>z.k==="wo"&&z.w===w);add(d?"Needs you":"Task",d?"alert":"brief",plain(w.Request),[NICK[agentOfWO(w.Agent)]||w.Agent,w.Status].filter(Boolean).join(" · "),txt(w.Feedback).slice(0,400),()=>d?startWalk(d):itemDrawer("Task",plain(w.Request),[["Who",NICK[agentOfWO(w.Agent)]||w.Agent],["Status",w.Status],["Due",w["date:Due:start"]?fdShort(String(w["date:Due:start"]).slice(0,10)):""],["Latest",cut(txt(w.Feedback).split("\n")[0]||"",220)]],w.url))});
+  const seen=new Set();[...leads,...(tiers.A||[]),...(tiers.B||[])].forEach(x=>{if(!x||seen.has(x.url))return;seen.add(x.url);
+    add("Lead","users",x.Practice,[x.Contact||x["Decision maker"],[x.City,x.State].filter(Boolean).join(", "),x.Tier?"Tier "+x.Tier:"",x.Stage].filter(Boolean).join(" · "),[x.Email,x.Website,x.Niche,x["Decision maker"]].join(" "),()=>itemDrawer("Lead",x.Practice,[["Owner",x["Decision maker"]||x.Contact],["Email",x.Email],["Phone",x.Phone],["Where",[x.City,x.State].filter(Boolean).join(", ")],["Tier",x.Tier],["Stage",x.Stage],["Next step",x["Next step"]],["Website",x.Website]],x.url))});
+  clients.forEach(c=>add("Client","brief",c.Client,plain(c.Package||c.Status||""),"",()=>openRoom("clients")));
+  [...vOpen,...vDone].forEach(t=>add("Vincent","users",plain(t.Task),t.Status,plain(t.Notes||""),()=>openRoom("vincent")));
+  autos.forEach(a=>add("Automation","clock",plain(a.Automation),plain(a.When),plain(a["What it does"]),()=>openRoom("auto")));
+  postsAll.forEach(x=>add("Post","pen",plain(x.Post),x.Status,"",()=>openRoom("content")));
+  reports.forEach(x=>add("Report","report",txt(x.Headline)||x.Report,fdShort(String(x["date:Date:start"]||"").slice(0,10)),txt(x.Done)+" "+txt(x.Next),()=>openDrawer(teamDid)));
+  return out}
+function itemDrawer(kind,title,rows,url){openDrawer(d=>{head(d,cut(title,90),kind);const l=el("div","list");rows.filter(r=>r[1]).forEach(([k,v])=>l.append(liRow(k,cut(String(plain(v)),240))));d.append(l);cardFoot(d,url)})}
+let srHits=[],srSel=0;
+function runSearch(){const q=$("search-in").value.trim().toLowerCase();const box=$("sr");if(q.length<2){box.hidden=true;box.replaceChildren();return}
+  const words=q.split(/\s+/);const its=srcItems().filter(x=>words.every(w=>x.hay.includes(w)));
+  const sc=x=>{const t=x.title.toLowerCase();return(t.startsWith(q)?0:t.includes(q)?1:2)+(x.kind==="Needs you"?-1.5:x.kind==="Room"?-0.3:0)};
+  srHits=its.sort((a,b)=>sc(a)-sc(b)).slice(0,8);srSel=0;box.replaceChildren();
+  if(!srHits.length){box.append(el("p","sr-none","Nothing found for “"+cut(q,40)+"”"));box.hidden=false;return}
+  srHits.forEach((x,i)=>{const b=el("button","sr-row"+(i===0?" on":""));b.type="button";b.setAttribute("role","option");
+    const ic=el("span","sr-ic");ic.append(icon(x.ic,"width:16px;height:16px"));const t=el("div","sr-t");t.append(el("b",null,cut(x.title,90)),el("span",null,x.sub?cut(x.sub,90):""));
+    b.append(ic,t,el("span","sr-kind",x.kind));b.onmousedown=e=>e.preventDefault();b.onclick=()=>pickHit(i);box.append(b)});
+  box.hidden=false}
+function pickHit(i){const x=srHits[i];if(!x)return;$("sr").hidden=true;$("search-in").value="";$("search-in").blur();x.open()}
+$("search-in").addEventListener("input",runSearch);
+$("search-in").addEventListener("focus",runSearch);
+$("search-in").addEventListener("blur",()=>setTimeout(()=>{$("sr").hidden=true},150));
+$("search-in").addEventListener("keydown",e=>{const rows=[...document.querySelectorAll(".sr-row")];
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!rows.length)return;srSel=(srSel+(e.key==="ArrowDown"?1:-1)+rows.length)%rows.length;rows.forEach((r,k)=>r.classList.toggle("on",k===srSel))}
+  else if(e.key==="Enter"){e.preventDefault();pickHit(srSel)}else if(e.key==="Escape"){$("sr").hidden=true;e.target.blur()}});
+$("search").addEventListener("submit",e=>{e.preventDefault();pickHit(srSel)});
 function renderJobs(){const box=$("jobs");if(!box)return;const now=Date.now();
   const mine=wos.filter(w=>w.Agent==="Manager"&&w["Requested by"]==="Belle"&&/^(idea|job|note) from belle/i.test(w.Request||"")&&w.Status!=="Dropped");
   sentJobs=sentJobs.filter(l=>!mine.some(w=>plain(w.Request).slice(0,80)===plain(l.Request).slice(0,80))&&now-Date.parse(l.Created)<10*6e4);
