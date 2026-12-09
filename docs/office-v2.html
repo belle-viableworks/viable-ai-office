@@ -906,6 +906,7 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .mcs-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mc{background:var(--panel);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
 .mc small{color:var(--muted,#667);font-weight:600}.mc b{font-size:28px;line-height:1.1}.mc span{font-size:13px;color:var(--muted,#667)}
+.mc-split{display:flex;flex-direction:column;gap:2px;margin-top:2px}.mc-net{font-size:12.5px;color:var(--muted,#667);display:flex;align-items:center;gap:6px}.mc .mc-net{display:flex;flex-direction:row;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;box-shadow:none;width:auto;font-size:12.5px;color:var(--muted,#667)}.mc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}.mc-net.ig .mc-dot{background:#C13584}.mc-net.fb .mc-dot{background:#1877F2}
 @media (max-width:700px){.mcs-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mc b{font-size:24px}}
 .vfilt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}
 .fchip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;min-height:32px}
@@ -2848,20 +2849,26 @@ const METRICOOL="Metricool Social Media Management",MC_BRAND="8466660",MC_DAYS=3
 let mcs=null,mcsErr=false,mcsAt=0,mcsBusy=false;
 async function loadMetricool(force){if(!mcp||mcsBusy||(!force&&Date.now()-mcsAt<30*6e4))return;mcsBusy=true;mcsAt=Date.now();
   const iso=d=>d.toISOString().slice(0,19)+"+00:00",to=new Date(),from=new Date(Date.now()-MC_DAYS*864e5);
-  try{const r=await mcp.callTool(METRICOOL,"getAnalyticsDataByMetrics",{brandId:MC_BRAND,from:iso(from),to:iso(to),metrics:["IGEV01","IGEV37","IGEV06","IGEV38","IGEV42","IGEV43"]});
-    const P=jp(r&&r.payload);const rows=Array.isArray(P&&P.rows)?P.rows:null;if(!rows)throw new Error("no data");
-    const n=v=>{const x=Number(v);return isFinite(x)?x:0},sum=i=>rows.reduce((a,row)=>a+n(row[i]),0);
-    const fol=rows.filter(row=>row[0]!=null).sort((a,b)=>String(b[6]).localeCompare(String(a[6])))[0];
-    mcs={followers:fol?n(fol[0]):null,posts:sum(1),reach:sum(2),interactions:sum(3),engaged:sum(4),gained:sum(5),at:Date.now()};mcsErr=false}
-  catch(e){mcsErr=true}
+  const n=v=>{const x=Number(v);return isFinite(x)?x:0};
+  const pull=async ms=>{const r=await mcp.callTool(METRICOOL,"getAnalyticsDataByMetrics",{brandId:MC_BRAND,from:iso(from),to:iso(to),metrics:ms});const P=jp(r&&r.payload);const rows=Array.isArray(P&&P.rows)?P.rows:null;if(!rows)throw new Error("no data");return rows};
+  const last=(rows,i)=>{const r=rows.filter(x=>x[i]!=null).sort((a,b)=>String(b[b.length-1]).localeCompare(String(a[a.length-1])))[0];return r?n(r[i]):null};
+  const sum=(rows,i)=>rows.reduce((a,row)=>a+n(row[i]),0);
+  /* Belle, Dec 9 3:49 PM: "Why is it just Instagram? We also need Facebook." */
+  const [ig,fb]=await Promise.allSettled([pull(["IGEV01","IGEV37","IGEV06","IGEV38","IGEV42","IGEV43"]),pull(["FBEV17","FBEV33","FBEV49","FBEV34","FBEV47"])]);
+  const o={at:Date.now()};
+  if(ig.status==="fulfilled"){const r=ig.value;o.ig={followers:last(r,0),posts:sum(r,1),seen:sum(r,2),interactions:sum(r,3),gained:sum(r,5)}}
+  if(fb.status==="fulfilled"){const r=fb.value;o.fb={followers:last(r,0),posts:sum(r,1),seen:sum(r,2),interactions:sum(r,3),gained:sum(r,4)}}
+  if(o.ig||o.fb){mcs=o;mcsErr=false}else mcsErr=true;
   mcsBusy=false;if(current==="content")drawRoom()}
-function mcCards(){const box=el("div","mcs");const hd=el("div","mcs-h");hd.append(el("b",null,"Instagram, last "+MC_DAYS+" days"));
+function mcCards(){const box=el("div","mcs");const hd=el("div","mcs-h");hd.append(el("b",null,"Instagram and Facebook, last "+MC_DAYS+" days"));
   const rf=B("Refresh","sm",null,()=>{loadMetricool(true);rf.disabled=true});rf.setAttribute("aria-label","Refresh the Metricool numbers");
   hd.append(el("span","small",mcs?"From Metricool · "+new Date(mcs.at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"}):mcsErr?"Can't reach Metricool right now":"Loading from Metricool…"),rf);box.append(hd);
-  const g=el("div","mcs-g");const f=v=>mcs?Number(v).toLocaleString("en-US"):"…";
-  [["Posts published",f(mcs&&mcs.posts),"feed posts and reels"],["People reached",f(mcs&&mcs.reach),"saw our posts"],["Showed interest",f(mcs&&mcs.engaged),mcs?f(mcs.interactions)+" likes, comments, saves, shares":"liked, commented, saved"],["Followers",mcs&&mcs.followers!=null?f(mcs.followers):"…",mcs?"+"+f(mcs.gained)+" new":"" ]]
-    .forEach(([k,v,sub])=>{const t=el("div","mc");t.append(el("small",null,k),el("b",null,v));if(sub)t.append(el("span",null,sub));g.append(t)});
-  box.append(g);return box}
+  const g=el("div","mcs-g");const f=v=>v==null?"–":Number(v).toLocaleString("en-US");
+  const tot=k=>!mcs?"…":(mcs.ig||mcs.fb)?f((mcs.ig&&mcs.ig[k]||0)+(mcs.fb&&mcs.fb[k]||0)):"–";
+  const split=k=>{if(!mcs)return null;const w=el("div","mc-split");[["ig","Instagram"],["fb","Facebook"]].forEach(([id,nm])=>{const d=el("div","mc-net "+id);d.append(el("em","mc-dot"),document.createTextNode(nm+" "+(mcs[id]?f(mcs[id][k]):"can't read")));w.append(d)});return w};
+  [["Posts published","posts"],["Seen","seen"],["Interactions","interactions"],["Followers","followers"]].forEach(([lab,k])=>{const t=el("div","mc");if(k==="seen")t.title="People reached on Instagram plus content views on Facebook";if(k==="interactions")t.title="Likes, comments, saves and shares";t.append(el("small",null,lab),el("b",null,tot(k)));const sp=split(k);if(sp)t.append(sp);g.append(t)});
+  box.append(g);
+  return box}
 ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--good)","Social and content","Your posts for the month, like Marketing HQ, and Juno's team");
   guide(b,["The team drafts the month's posts in Notion. Juno checks every one before you see it.","Tap a post on the calendar to see it as it will look. Approve it, give the Go, or ask for changes.","Approved posts go to Metricool and publish on their date, 9 AM US Eastern."]);
   const C=["Marketing manager","Copywriter","Figma designer","SEO/AEO specialist","Editor"];const n=decButtons(b,d=>C.includes(d.agent));
