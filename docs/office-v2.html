@@ -750,6 +750,14 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .cl-new{grid-template-columns:minmax(0,1fr) auto;cursor:default;padding:6px 2px}
 .cl-open{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;min-width:0}
 @media (max-width:600px){.cl-quick{grid-template-columns:minmax(0,1fr)}.cq{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cq-k{width:100%}.cq b{font-size:17px}}
+.vgrp{display:flex;align-items:center;gap:10px;margin:18px 0 2px}
+.vg-i{width:22px;height:22px;border-radius:50%;background:var(--aqua-soft);color:var(--aqua);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.vgrp:first-child{margin-top:2px}
+.vg-n{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14.5px}.vg-n svg{width:16px;height:16px;color:var(--aqua)}
+.vg-c{font-size:12.5px;color:var(--muted);flex:1}
+.k-dim{background:var(--panel-2);color:var(--muted)}
+.vg-c{white-space:nowrap}
+@media (max-width:600px){.vrow>.kind{display:none}.vgrp{flex-wrap:wrap}}
 /* Belle, Dec 9: tick a goal off and it goes away */
 .tg.tickable{grid-template-columns:38px minmax(0,1fr) auto auto}
 @media (max-width:600px){.tg.tickable{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}.tg.tickable .ck{display:none}}
@@ -2346,8 +2354,16 @@ const ROOMS={
   /* Belle, Dec 9: most urgent first, a Done tick that hides the row, parked work folded away. Mara cleans this list every weekday. */
   const vPr=t=>{const dd=t["date:Due:start"];if(dd&&dd<today)return 0;return({"Doing":1,"This week":2,"Backlog":3}[t.Status]||4)};
   const live=vOpen.filter(t=>!vGone.has(t.url)&&t.Status!=="Waiting"),parked=vOpen.filter(t=>!vGone.has(t.url)&&t.Status==="Waiting");
-  live.slice().sort((a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"))).forEach(t=>vl.append(vRow(t,today)));
-  deskV.slice(0,5).forEach(r=>{const dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",()=>owedCard(r,"desk")))});
+  /* Belle, Dec 9: "group this according to priorities, like website updates, portal updates, SEO updates", so she sees what matters most per area. Groups come from the task's words; the group with the most urgent item comes first. */
+  const byDue=(a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"));
+  const items=[...live.map(t=>({t,kind:"task",txt:t.Task,pr:vPr(t),due:t["date:Due:start"]})),...deskV.slice(0,5).map(r=>({t:r,kind:"desk",txt:r.Summary,pr:r["date:Due:start"]&&r["date:Due:start"]<today?0:2,due:r["date:Due:start"]}))];
+  const groups={};items.forEach(it=>{const g=vArea(it.txt,it.t.Channel);(groups[g]=groups[g]||[]).push(it)});
+  const order=Object.keys(groups).map(g=>{const L=groups[g].sort((a,c)=>a.pr-c.pr||String(a.due||"9").localeCompare(String(c.due||"9")));return{g,L,top:L[0].pr,due:L[0].due}}).sort((a,c)=>a.top-c.top||String(a.due||"9").localeCompare(String(c.due||"9")));
+  order.forEach(({g,L,top},gi)=>{const late=L.filter(x=>x.pr===0).length,doing=L.filter(x=>x.pr===1).length;
+    const gh=el("div","vgrp");const nm=el("span","vg-n");nm.append(icon(V_AREA_IC[g]||"flag"),document.createTextNode(g));gh.append(el("span","vg-i",String(gi+1)),nm,el("span","vg-c",L.length+(L.length===1?" item":" items")));
+    if(late)gh.append(kindChip(late+" overdue","k-money"));else if(doing)gh.append(kindChip("in progress","k-pick"));else if(top===2)gh.append(kindChip("this week","k-plan"));else gh.append(kindChip("later","k-dim"));
+    vl.append(gh);
+    L.forEach(it=>{if(it.kind==="task")vl.append(vRow(it.t,today));else{const r=it.t,dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",()=>owedCard(r,"desk")))}})});
   if(!live.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));vb.append(vl);
   if(parked.length){const pk=el("details","about");pk.append(el("summary",null,"Parked for later ("+parked.length+")"));const pl=el("div","list");parked.forEach(t=>pl.append(vRow(t,today,true)));pk.append(pl);vb.append(pk)}
   b.append(vb);
@@ -2826,7 +2842,7 @@ function owedCard(t,kind,quiet){openDrawer(d=>{const today=manilaISO();const dd=
 function doneCard(t){openDrawer(d=>{cardTop(d,"Done","k-approve",cut(plain(t.Task)||"(task)",160),"Vincent finished this");const n=plain(t.Notes);if(n)d.append(el("p",null,cut(n,1200)));if(t["Done when"]){const b=boxEl(null,"Done when");b.append(el("p",null,plain(t["Done when"])));d.append(b)}cardFoot(d,t.url)})}
 function vRow(t,today,quiet){const dd=t["date:Due:start"];const late=!quiet&&dd&&dd<today;const pushed=Number(t["Times pushed"])||0;
   const r=el("div","li vrow");const a=el("button","vmain");a.type="button";a.onclick=()=>owedCard(t,"task",quiet);
-  a.append(el("b",null,cut(plain(t.Task)||"(task)",100)),el("span",null,[t.Status==="Doing"?"Started":quiet?"Parked":"",dd?"due "+fmtDate(dd):"",pushed>1?"pushed "+pushed+"x":""].filter(Boolean).join(" · ")));r.append(a);
+  a.append(el("b",null,cut(plain(t.Task)||"(task)",100)),el("span",null,[t.Status==="Doing"?"Started":quiet?"Parked":"",dd?(late?"overdue since ":"due ")+fmtDate(dd):"",pushed>1?"pushed "+pushed+"x":""].filter(Boolean).join(" · ")));r.append(a);
   if(late)r.append(kindChip("Overdue","k-money"));
   if(mcp&&!quiet){const ok=el("button","vdone");ok.type="button";ok.title="Mark done";ok.setAttribute("aria-label","Mark done: "+plain(t.Task||"task"));ok.append(icon("check"),document.createTextNode("Done"));
     ok.onclick=async()=>{ok.disabled=true;try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(t),command:"update_properties",properties:{Status:"Done"}});vGone.add(t.url);flash("Done. It's off Vincent's list.");drawRoom(false);refresh()}catch(e){ok.disabled=false;showMsg(errText(e,NOTION,"mark it done"))}};r.append(ok)}
@@ -2841,6 +2857,10 @@ function vincentText(){const today=manilaISO();const open=vOpen.filter(t=>!vGone
   L.push("","Tick things off or answer on the shared desk: "+DESK_URL,"Your to-do list: "+VINCENT_TODO,"","Thanks,","Belle");return L.join("\n")}
 let vMail=false;
 const VINCENT_GUIDE=["Vincent posts updates and asks on the shared desk in Notion. Each ask for you becomes one decision here.","Copy his list or email it to him in one tap. Mara also sends him one reminder every Friday.","He ticks tasks done in Notion, and they show under Done this week."];
+/* Vincent's areas (Belle, Dec 9): checked in this order, first match wins */
+const V_AREAS=[["Client portal",/portal|client resources|subscriber/i],["Email & leads",/mailerlite|newsletter|lead list|round \d|leads?\b|apollo|preview hosting|lead form|email/i],["Tracking & data",/analytics|dashboard|pixel|tracking|connect google/i],["SEO",/seo|search console|bing|index|sitemap|schema|speed test|blog|link|llms|rich results/i],["Website",/terms|privacy|page live|guide page|landing page|website v1\d|home page|json-ld|footer|nav\b|design|copy/i]];
+const V_AREA_IC={"Client portal":"lock","Email & leads":"mail","Tracking & data":"chart","Website":"screen","SEO":"search","Ads":"mega","Other":"flag"};
+const vArea=(txt,ch)=>{const t=String(txt||"");for(const[n,re]of V_AREAS)if(re.test(t))return n;return /ads/i.test(ch||"")?"Ads":/seo|website/i.test(ch||"")?"Website":/email|outreach/i.test(ch||"")?"Email & leads":"Other"};
 const vincentBase=ROOMS.vincent;
 ROOMS.vincent=function(R){vincentBase(R);const b=R.querySelector(".room-body");if(!b)return;const anchor=b.firstChild;
   const g=el("div");guide(g,VINCENT_GUIDE);
