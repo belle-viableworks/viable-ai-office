@@ -983,6 +983,27 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .rp-item>summary{cursor:pointer;display:flex;gap:12px;align-items:baseline;list-style:none}.rp-item>summary::-webkit-details-marker{display:none}
 .rp-item[open]>summary{margin-bottom:14px}
 .rp-date{flex:none;font-size:12.5px;font-weight:700;color:var(--muted);min-width:52px}.rp-hl{font-weight:700;font-size:14.5px;line-height:1.4}
+.k-late{background:var(--stop-soft);color:var(--stop)}.k-today{background:var(--warn-soft);color:var(--warn)}
+.move.urgent{box-shadow:inset 3px 0 0 var(--stop)}
+.teamdid{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:8px 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}.teamdid:hover{color:var(--ink)}
+#repcard[hidden]{display:none!important}
+.qlinks{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 4px}
+.qlink{flex:1 1 0;min-width:max-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel-2);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.qlink:hover{background:var(--violet-soft);color:var(--violet)}
+@media (max-width:560px){.qlinks{flex-wrap:nowrap;gap:8px}.qlink{min-width:0;padding:0 8px;font-size:13px}}
+.qa-list{display:flex;flex-direction:column;gap:8px}
+.qa-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel-2);transition:opacity .2s}
+.qa-row.gone{opacity:.35;pointer-events:none}
+.qa-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.qa-t b{font-size:14px;line-height:1.35}.qa-t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-acts{display:flex;gap:8px;flex:none}
+.qa-ok,.qa-x,.qa-open{min-width:44px;height:44px;border-radius:12px;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:700;font-size:13px}
+.qa-ok{background:var(--good-soft);color:var(--good);gap:6px;padding:0 14px}.qa-x{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.qa-open{padding:0 14px;background:var(--violet-soft);color:var(--violet)}
+.qa-none{color:var(--muted);font-size:14px;margin:0}
+.wk-h{font-size:15px;margin:8px 0 0}
+.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wk-list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}.wk-list li:last-child{border-bottom:0}
+.wk-day{flex:none;width:52px;color:var(--muted);font-size:12px;padding-top:2px}
+.wk-fold summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1585,6 +1606,27 @@ function repView(x,withMore){const v=el("div","rp-view");const P=repParts(x);
   if(withMore&&P.more.length){const dt=el("details","rp-fold");dt.append(el("summary",null,"More from this report"));P.more.forEach(([k,L])=>{const p=el("p");p.append(el("b",null,k+": "),document.createTextNode(cut(L.join(" · "),400)));dt.append(p)});v.append(dt)}
   if(!a&&!b&&!(withMore&&P.more.length))v.append(el("p","small","Nothing else in this one."));return v}
 function repDay(x){const d=String(x["date:Date:start"]||"").slice(0,10);return d===manilaISO()?"Today":fdShort(d)}
+/* Belle, Dec 9 4:13 PM: "Quick links to approve and to X things... just a list of the major things we did weekly, and it refreshes per week." */
+function weekDone(from,to){const seen=new Set(),out=[];reports.filter(x=>{const d=String(x["date:Date:start"]||"").slice(0,10);return d>=from&&d<=to}).forEach(x=>{const day=String(x["date:Date:start"]||"").slice(0,10);
+  repParts(x).done.forEach(t=>{const k=t.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,60);if(!k||seen.has(k))return;seen.add(k);out.push([day,t])})});return out}
+function doneList(L){const ul=el("ul","wk-list");L.forEach(([day,t])=>{const li=el("li");li.append(el("span","wk-day",day===manilaISO()?"Today":fdShort(day)),el("span",null,cut(t,150)));ul.append(li)});return ul}
+function teamDid(dd){head(dd,"This week","What needs your OK, then what the team got done.");
+  const ds=decisions();if(ds.length){const box=el("div","qa-list");
+    ds.forEach(d=>{const r=el("div","qa-row");const t=el("div","qa-t");t.append(el("b",null,cut(decQ(d),110)),el("span",null,(NICK[d.agent]||d.agent)+" · "+decFrom(d)));r.append(t);
+      const [kl]=decKind(d);const simple=d.k!=="wo"||(!(yourMove(d.w)||{}).opts?.length&&!["Costs money","Outward"].includes(d.w.Gate));
+      const acts=el("div","qa-acts");
+      if(simple){const ok=el("button","qa-ok");ok.type="button";ok.title="Approve";ok.setAttribute("aria-label","Approve: "+cut(decQ(d),80));ok.append(icon("check","width:16px;height:16px"),document.createTextNode("OK"));
+        ok.onclick=async()=>{ok.disabled=true;answered.add(d.key);r.classList.add("gone");try{const m=await decYes(d,null);flash(m||"Approved.");renderAll()}catch(e){answered.delete(d.key);r.classList.remove("gone");ok.disabled=false;showMsg(errText(e,NOTION,"approve it"))}};acts.append(ok)}
+      else{const op=el("button","qa-open",kl==="Pick one"?"Pick":"Look");op.type="button";op.onclick=()=>{closeDrawer();startWalk(d)};acts.append(op)}
+      const x=el("button","qa-x");x.type="button";x.title="Not interested: close it";x.setAttribute("aria-label","Close: "+cut(decQ(d),80));x.append(icon("x","width:15px;height:15px"));x.onclick=()=>{r.classList.add("gone");decDismiss(d)};acts.append(x);
+      r.append(acts);box.append(r)});dd.append(box)}
+  else dd.append(el("p","qa-none","Nothing needs your OK."));
+  const ql=el("div","qlinks");ql.append(prLink());dd.append(ql);
+  if(!loaded.p){dd.append(el("p","note","Loading…"));return}
+  const mon=mondayISO(),today=manilaISO(),pmon=addDays(mon,-7),pend=addDays(mon,-1);
+  const h=el("h3","wk-h","Done this week");dd.append(h);const W=weekDone(mon,today);
+  dd.append(W.length?doneList(W):el("p","qa-none","Nothing logged yet this week."));
+  const P=weekDone(pmon,pend);if(P.length){const f=el("details","wk-fold");f.append(el("summary",null,"Last week · "+P.length));f.append(doneList(P));dd.append(f)}}
 function reportsSection(d){
   if(!loaded.p){d.append(el("p","note",errs.p?"Can't read Mara's reports right now.":"Loading Mara's reports…"));return}
   if(!reports.length){d.append(el("p","note","No reports yet. Mara files one after her weekday shift."));return}
@@ -1960,8 +2002,11 @@ function decisions(){
   /* Dec 9: Ideas Inbox, huddle and decision-log proposals are off (CLAUDE.md), so they no longer count as decisions */
   if(loaded.lab)labReady().forEach(x=>out.push({k:"lab",x,agent:"Vincent"}));
   const rank=d=>{if(d.k==="prop")return 5;if(d.k==="lab")return 4.5;const w=d.w,y=yourMove(w);return isJunoProp(w)?0:y&&y.opts&&y.opts.length?1:w.Gate==="Costs money"?2:w.Gate==="Outward"?3:4};
-  out.forEach(d=>d.key=decKey(d));const open=out.filter(d=>!answered.has(d.key));snzN=open.filter(d=>isSnoozed(d.key)).length;return open.filter(d=>!isSnoozed(d.key)).sort((a,b)=>rank(a)-rank(b));
+  /* Belle, Dec 9 4:03 PM: show what needs her NOW first: overdue, then due today, then the rest */
+  out.forEach(d=>{d.key=decKey(d);d.u=decUrg(d)});const open=out.filter(d=>!answered.has(d.key));snzN=open.filter(d=>isSnoozed(d.key)).length;return open.filter(d=>!isSnoozed(d.key)).sort((a,b)=>a.u-b.u||rank(a)-rank(b));
 }
+function decUrg(d){if(d.k!=="wo")return 2;const due=String(d.w["date:Due:start"]||"").slice(0,10);if(!due)return 2;const t=manilaISO();return due<t?0:due===t?1:2}
+function urgChip(d){return d.u===0?kindChip("Overdue","k-late"):d.u===1?kindChip("Today","k-today"):null}
 function decKind(d){if(d.k==="prop")return[d.p.tag,"k-plan"];if(d.k==="lab")return["Lab idea","k-pick"];const w=d.w,y=yourMove(w);
   if(isJunoProp(w))return["Plan change","k-plan"];if(y&&y.opts&&y.opts.length)return["Pick one","k-pick"];if(isReel(w))return["Watch it","k-approve"];if(isFind(w))return["Report","k-pick"];
   if(w.Gate==="Costs money")return["Costs money","k-money"];if(w.Gate==="Outward")return["Goes out","k-approve"];return["Approve","k-approve"]}
@@ -2116,12 +2161,16 @@ function renderLeft(){
   {const ap=autoProblems(),ls=loopsStuck();if(ap.length||ls.length){const bad=ap.some(r=>r.h.k==="bad");const f=el("button","au-flag"+(bad?" bad":""));f.type="button";f.append(icon("alert","width:16px;height:16px"));
     const tx=[ap.length?ap.length+" automation"+(ap.length>1?"s":"")+" need"+(ap.length>1?"":"s")+" a look":"",ls.length?ls.length+" follow-up"+(ls.length>1?"s":"")+" stuck or late":""].filter(Boolean).join(" · ");
     f.append(el("span",null,tx));f.append(icon("chev","width:15px;height:15px;margin-left:auto"));f.title=ap.map(r=>plain(r.a.Automation)+": "+r.h.why).join("\n");f.onclick=()=>openRoom("auto");m.append(f)}}
-  ds.slice(0,3).forEach(d=>{const wr=el("div","mvwrap");const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,kindChip(kl,kc));b.onclick=()=>startWalk(d);
+  ds.slice(0,3).forEach(d=>{const wr=el("div","mvwrap");const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,urgChip(d)||kindChip(kl,kc));if(d.u<2)b.classList.add("urgent");b.onclick=()=>startWalk(d);
     /* Belle, Dec 9: "an option to X things quickly if I'm not interested" */
     const x=el("button","mx");x.type="button";x.title="Not interested: close it";x.setAttribute("aria-label","Not interested, close: "+cut(decQ(d),80));x.append(icon("x","width:14px;height:14px"));x.onclick=e=>{e.stopPropagation();decDismiss(d)};
     wr.append(b,x);m.append(wr)});
   if(n>3)m.append(el("p","moremoves","+ "+(n-3)+" more in the walkthrough"));
   if(snzN){const sb=el("button","later");sb.type="button";sb.append(icon("clock","width:14px;height:14px"),document.createTextNode(snzN+" skipped till tomorrow · show "+(snzN>1?"them":"it")+" now"));sb.onclick=unsnoozeAll;m.append(sb)}
+  /* Belle, Dec 9 4:03 PM: "I don't need to know done here". Done lives behind one quiet link. */
+  if(loaded.p&&reports.length){const q=el("button","teamdid");q.type="button";const x=reports[0],day=String(x["date:Date:start"]||"").slice(0,10);
+    q.append(icon("report","width:15px;height:15px"),el("span",null,"This week: quick OKs and what got done"),icon("chev","width:14px;height:14px;margin-left:auto"));
+    q.onclick=()=>openDrawer(teamDid);m.append(q)}
   renderRepCard();
 }
 /* Remy's research: the newest "Research:" Work Order (Output = his page). Older research rows count too. */
@@ -2138,7 +2187,7 @@ function renderFresh(){
   f.append(B("Read and mark what's valuable","btn-ghost wide","book",()=>openRoom("research")));
 }
 function renderRepCard(){
-  const c=$("repcard");c.replaceChildren();const st=el("div","sec-title");st.append(el("h2",null,"From Mara"));c.append(st);
+  const c=$("repcard");c.replaceChildren();c.hidden=true;return;/* Dec 9 4:03 PM: card retired from home; kept for rollback */const st=el("div","sec-title");st.append(el("h2",null,"From Mara"));c.append(st);
   if(!loaded.p){c.append(el("p","skel",errs.p?"Can't read Mara's reports right now.":"Loading…"));return}
   const x=reports[0];if(!x){c.append(el("p","small","No report yet. Mara files one after her weekday shift."));return}
   const today=manilaISO(),day=String(x["date:Date:start"]||"").slice(0,10),old=day<today;
@@ -2237,7 +2286,9 @@ async function loadApollo(force){if(!mcp||(!force&&Date.now()-apAt<5*6e4))return
     const base=!st?(today===SEQ_START?0:cur):st.date!==today?Math.min(cur,st.last):st.base;
     try{localStorage.setItem("vw-apollo",JSON.stringify({date:today,base,last:cur}))}catch(e){}
     const cs=c.contact_statuses||{};
-    ap={active:!!c.active,cap:Number(c.max_emails_per_day)||15,today:Math.max(0,cur-base),total:cur,inSeq:Number(cs.active)||0,replied:Number(c.unique_replied)||0,bounced:Number(c.unique_bounced)||0,url:safeUrl(c.sequence_url||P.sequence_url)};apErr=false}
+    /* Belle, Dec 9 4:06 PM: scheduled is not sent. Count them apart, straight from Apollo. */
+    let sched=null;try{const m=jp((await mcp.callTool(APOLLO,"apollo_emailer_messages_search",{emailer_campaign_id:SAMMY_SEQ,display_mode:"metadata_mode"})).payload);const sc=(m&&m.status_counts)||[];const g=k=>{const z=sc.find(x=>x.status===k);return z?Number(z.count)||0:0};sched=g("scheduled")+g("delayed")}catch(e){}
+    ap={active:!!c.active,cap:Number(c.max_emails_per_day)||15,today:Math.max(0,cur-base),total:cur,sched,inSeq:Number(cs.active)||0,replied:Number(c.unique_replied)||0,bounced:Number(c.unique_bounced)||0,url:safeUrl(c.sequence_url||P.sequence_url)};apErr=false}
   catch(e){apErr=true}
   renderToday()}
 async function startApollo(b){b.disabled=true;b.lastChild.textContent="Starting…";
@@ -2263,7 +2314,7 @@ function renderToday(){
   }
   if(ap){let extra=null;if(!ap.active&&mcp){extra=B("Start","btn-main sm go","play");extra.onclick=()=>startApollo(extra)}
     list.append(tgRow({id:"apollo",cls:ap.active&&ap.today>=ap.cap?"ok":"auto",ic:"users",t:rest?"Sammy's Tier B emails":"Sammy's Tier B emails today",
-      s:(ap.active?"Sending on its own in Apollo · "+ap.inSeq+" practices in it":"Switched off in Apollo. Press Start to send.")+(ap.bounced?" · "+ap.bounced+" bounced":"")+(ap.replied?" · "+ap.replied+" replied":""),done:Math.min(ap.today,ap.cap),of:ap.cap,extra}))}
+      s:(ap.active?ap.total+" sent so far"+(ap.sched!=null?" · "+ap.sched+" scheduled, not sent yet":"")+" · "+ap.inSeq+" practices":"Switched off in Apollo. Press Start to send.")+(ap.bounced?" · "+ap.bounced+" bounced":"")+(ap.replied?" · "+ap.replied+" replied":""),done:Math.min(ap.today,ap.cap),of:ap.cap,extra}))}
   else list.append(tgRow({cls:"auto",ic:"users",t:"Sammy's Tier B sequence",s:apErr?"Runs by itself in Apollo, up to 15 emails a day. (Can't reach Apollo from here right now.)":"Checking Apollo…",n:O.inB,u:"practices in it"}));
   /* hide what Belle ticked off today */
   const tk=goalsTicked(),rows=[...list.children],kept=rows.filter(r=>!(r._id&&tk[r._id]));const nDone=Object.keys(tk).length;
@@ -2315,6 +2366,15 @@ function renderJourney(){
 
 /* ---------- right panel: rooms ---------- */
 let current="home";
+/* Belle, Dec 9 4:03 PM: quick links to her inbox, her drafts (belle@) and Apollo */
+/* Belle, Dec 9 4:12 PM: "Give quick links to merge PRs." Rule changes reach the agents only after she merges. */
+const PRS_URL="https://github.com/belle-viableworks/viable-ai-office/pulls";
+function prLink(){const a=el("a","qlink prlink");a.href=PRS_URL;a.target="_blank";a.rel="noopener";a.append(icon("check","width:16px;height:16px"),el("span",null,"PRs to merge"));return a}
+const BELLE_MAIL="belle@viable-works.com";
+function quickLinks(){const q=el("div","qlinks");
+  [["Inbox","mail","https://mail.google.com/mail/u/"+BELLE_MAIL+"/#inbox"],["My drafts","pencil","https://mail.google.com/mail/u/"+BELLE_MAIL+"/#drafts"],["Apollo","users",(ap&&ap.url)||"https://app.apollo.io/#/sequences/"+SAMMY_SEQ]].forEach(([t,ic,u])=>{
+    const a=el("a","qlink");a.href=u;a.target="_blank";a.rel="noopener";a.append(icon(ic,"width:16px;height:16px"),el("span",null,t));q.append(a)});
+  return q}
 function roomHead(R,ic,bg,fg,title,sub,closable){const h=el("div","room-head");const a=el("div","ava");a.style.cssText="background:"+bg+";color:"+fg+";border-radius:12px";a.append(icon(ic));const t=el("div");t.style.minWidth="0";const h2=el("h2",null,title);t.append(h2,el("div","small",sub));h.append(a,t);
   if(closable!==false){const x=el("button","close");x.type="button";x.setAttribute("aria-label","Back to the office");x.append(icon("x","width:15px;height:15px"));x.onclick=()=>openRoom(current.startsWith("studio:")?"editing":"home");h.append(x)}R.append(h);const b=el("div","room-body");R.append(b);return b}
 function boxEl(cls,title){const b=el("div","box"+(cls?" "+cls:""));if(title)b.append(el("b",null,title));return b}
@@ -3120,6 +3180,7 @@ function leadLog(b){b.append(el("h3",null,"Otto's lead lists"));
 let leadOpen=false;
 ROOMS.outreach=function(R){const b=roomHead(R,"mail","var(--violet-soft)","var(--violet)","Outreach & lead lists","Otto finds them, Cleo writes, you send Tier A, Sammy sends Tier B");
   hqWatch("lgo",V_LGOALS,r=>{lgoals=r},600000);hqWatch("lli",V_LLISTS,r=>{llists=r},600000);
+  b.append(quickLinks());
   b.append(goalBar());
   guide(b,["Otto fills in each lead and sorts it. Tier A has the owner's own email, Tier B a named owner, Tier C is for later.","Tier A: you send each one from belle@ with a preview made for them. Tier B goes to Sammy's Apollo sequence once you approve the copy.","New list? Add the CSV at the bottom and tell Otto what to do. He works in batches of 25 and never emails anyone."]);
   decButtons(b,d=>["Outreach","Sales","Inbox"].includes(d.agent));
@@ -3417,7 +3478,7 @@ function loopsCard(b){const open=loops.filter(x=>plain(x.Status)!=="Closed");con
     const r=liRow(plain(x.Loop)||"(loop)",[plain(x.Agent),plain(x["Last check"])].filter(Boolean).join(" · "),stk?"Stuck":x["date:Next check:start"]?(late?"check was due ":"next check ")+fdShort(x["date:Next check:start"]):"",u?()=>window.open(u,"_blank","noopener"):null);
     if(late||stk)r.classList.add(stk?"au-li-bad":"au-li-warn");L.append(r)});b.append(L)}
 function changesCard(b){const fresh=tchg.filter(x=>(plain(x.Review)||"New")==="New"&&!tcGone.has(x.url)).sort((x,y)=>String(y["date:Date:start"]||"").localeCompare(String(x["date:Date:start"]||"")));
-  b.append(el("h3",null,"Changed by the team"));const sm=el("p","au-sum");sm.append(el("b",null,String(fresh.length))," to review");if(!fresh.length)sm.append(" · nothing new");b.append(sm);
+  b.append(el("h3",null,"Changed by the team"));{const ql=el("div","qlinks");ql.append(prLink());b.append(ql)}const sm=el("p","au-sum");sm.append(el("b",null,String(fresh.length))," to review");if(!fresh.length)sm.append(" · nothing new");b.append(sm);
   fresh.slice(0,5).forEach(x=>{const c=el("div","tc-item");const top=el("div","fl-top");top.append(el("b",null,plain(x.Change)||"(change)"));if(plain(x.Area))top.append(kindChip(plain(x.Area),"k-pick"));c.append(top);
     c.append(el("div","fl-meta",[plain(x.Agent),x["date:Date:start"]?fdShort(x["date:Date:start"]):"",plain(x["Came from"])].filter(Boolean).join(" · ")));if(plain(x.Why))c.append(el("p","fl-why",plain(x.Why)));
     const acts=el("div","fl-acts");const u=safeUrl(plain(x.Link));if(u)acts.append(A("See it",u,"sm","arrow"));
