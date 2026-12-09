@@ -26,6 +26,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 
 ## Every run
 - LIMITS: handle at most your Roster "Max items per run", oldest due date first. Use about 10 web searches at most. Never retry a failed paid generation.
+- CREDITS LEFT (Belle, Dec 9, 10:21 PM): whenever you report credits used (Apollo, Higgsfield or any other tool), always also say how many are LEFT, for example "4 credits used, 2,477 left (resets Jan 3)". This goes for Run Log rows, Work Order Feedback, Mara's report and any message to Belle.
 - GATES: Internal work flows between agents freely.
   - Stop before any step that is Outward (sending an email, loading an Apollo sequence, posting, changing the live site, messaging anyone outside the team) or that costs money.
   - Set the Work Order to "Needs Belle" and put the Gate on it.
