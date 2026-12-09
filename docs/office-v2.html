@@ -99,6 +99,11 @@ h3{font-size:15px;font-weight:700}
 .due .num{font-size:28px;font-weight:800;color:var(--violet);font-variant-numeric:tabular-nums;min-width:28px;text-align:center}
 /* Belle, Dec 9: "add a checkmark if there's nothing for me just so I feel more accomplished" */
 .due.clear{background:var(--good-soft)}
+#due-t{font-size:17px}.jline{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px 3px 8px;border-radius:99px;background:var(--panel,#fff);color:var(--violet);font-weight:600;font-size:12.5px}
+.mvwrap{display:flex;gap:6px;align-items:center}.mvwrap .move{flex:1;min-width:0}
+.mx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
+.mx:hover{border-color:var(--bad,#c0392b);color:var(--bad,#c0392b)}
+.toast-undo{margin-left:12px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .due.clear .num{width:40px;height:40px;min-width:40px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 .due.clear .num svg{width:22px;height:22px;stroke-width:3}
 .due.clear b{color:var(--good)}
@@ -1897,6 +1902,15 @@ async function decYes(d,choice){
   if(w.Agent==="Meta ads"&&w.Gate==="Costs money"){await kickOnCall(w.Agent);return"Approved. Turn the ad on yourself in Ads Manager. Nova starts watching the results."}
   const fast=await afterYes(w);return fast?who+" got your yes and starts now.":who+" got your yes and takes it from here next shift.";
 }
+/* X on a decision: closes it without making anyone redo it. Undo for a few seconds. */
+async function decDismiss(d){if(!mcp)return;const k=d.key;answered.add(k);renderAll();
+  try{if(d.k==="lab"){await labSet(d.x,"Parked","Not interested (closed with X on the office).");undoToast("Closed. Vincent's idea is parked.",null);return}
+    const w=d.w,prev={Status:w.Status,Feedback:w.Feedback||""};
+    await setWO(w,{Status:"Dropped",Feedback:("Belle, "+stamp()+": not interested, closed with X on the office. Nothing more to do.\n"+txt(w.Feedback)).trim().slice(0,1900)});
+    undoToast("Closed. Nobody works on it.",async()=>{try{await setWO(w,{Status:prev.Status,Feedback:String(prev.Feedback).slice(0,1900)});answered.delete(k);renderAll();flash("It's back.")}catch(e){showMsg(errText(e,NOTION,"bring it back"))}})}
+  catch(e){answered.delete(k);renderAll();showMsg(errText(e,NOTION,"close it"))}}
+function undoToast(text,undo){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=el("div","toast",text);t.setAttribute("role","status");
+  if(undo){const u=el("button","toast-undo","Undo");u.type="button";u.onclick=()=>{t.remove();undo()};t.append(u)}document.body.append(t);setTimeout(()=>t.remove(),7000)}
 async function decNo(d){
   if(d.k==="lab"){await labSet(d.x,"Parked","Park.");return"Parked. Mara lets Vincent know on her next shift."}
   if(d.k==="prop"){const up={Status:d.p.k==="decision"?"Retired":"Parked"};await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(d.p.x),command:"update_properties",properties:up});dropProp(d.p);renderAll();refresh();return"Set aside. Nothing changes."}
@@ -1995,11 +2009,15 @@ function renderLeft(){
   const clear=loaded.w&&!n,dn=$("due-n");dn.parentElement.classList.toggle("clear",clear);
   if(clear){if(!dn.querySelector("svg")){dn.replaceChildren(icon("check"));dn.setAttribute("aria-label","All done")}}else{dn.removeAttribute("aria-label");dn.textContent=loaded.w?String(n):"–"}
   $("start").hidden=clear;
-  $("due-t").textContent=!loaded.w?(errs.w?"Can't read Work Orders right now.":mcp?"Loading the office…":"Open this page in Claude to see your office."):n===1?"decision needs you":n?"decisions need you":"All clear. Nothing needs you";
-  $("due-s").textContent=!loaded.w?"":n?"About "+Math.max(1,Math.ceil(n*.8))+" minute"+(n>1?"s":"")+"."+(nj?" Juno is checking "+nj+" more first.":""):nj?"Juno is checking "+nj+" draft"+(nj>1?"s":"")+" before they reach you.":"The team is on it.";
+  /* Belle, Dec 9: "simplify it: 8 · Need you", Juno's line with a small icon, no minutes estimate */
+  $("due-t").textContent=!loaded.w?(errs.w?"Can't read Work Orders right now.":mcp?"Loading the office…":"Open this page in Claude to see your office."):n===1?"Needs you":n?"Need you":"All clear. Nothing needs you";
+  const dsx=$("due-s");dsx.replaceChildren();if(loaded.w){if(nj){const j=el("span","jline");j.append(icon("search","width:13px;height:13px"),document.createTextNode("Juno is checking "+nj+" first"));dsx.append(j)}else if(!n)dsx.append(document.createTextNode("The team is on it."))}
   $("start").disabled=!n;
   const m=$("moves");m.replaceChildren();
-  ds.slice(0,3).forEach(d=>{const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,kindChip(kl,kc));b.onclick=()=>startWalk(d);m.append(b)});
+  ds.slice(0,3).forEach(d=>{const wr=el("div","mvwrap");const b=el("button","move");b.type="button";const t=el("div");t.style.minWidth="0";t.append(el("div","t",cut(decQ(d),110)),el("div","k",(NICK[d.agent]||d.agent)+" · "+decFrom(d)));const [kl,kc]=decKind(d);b.append(face(d.agent),t,kindChip(kl,kc));b.onclick=()=>startWalk(d);
+    /* Belle, Dec 9: "an option to X things quickly if I'm not interested" */
+    const x=el("button","mx");x.type="button";x.title="Not interested: close it";x.setAttribute("aria-label","Not interested, close: "+cut(decQ(d),80));x.append(icon("x","width:14px;height:14px"));x.onclick=e=>{e.stopPropagation();decDismiss(d)};
+    wr.append(b,x);m.append(wr)});
   if(n>3)m.append(el("p","moremoves","+ "+(n-3)+" more in the walkthrough"));
   if(snzN){const sb=el("button","later");sb.type="button";sb.append(icon("clock","width:14px;height:14px"),document.createTextNode(snzN+" skipped till tomorrow · show "+(snzN>1?"them":"it")+" now"));sb.onclick=unsnoozeAll;m.append(sb)}
   renderRepCard();
