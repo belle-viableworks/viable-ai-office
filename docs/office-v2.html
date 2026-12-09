@@ -1,5 +1,5 @@
 <title>Viable Office</title>
-<meta name="claude:search" content="The Viable Works AI office home screen. Shows the decisions waiting for the owner, today's outreach goals with progress bars, weekly outreach numbers, the Tier A outreach journey, and the AI team on an office floor plan. Also called the office dashboard or marketing HQ.">
+<meta name="claude:search" content="The Viable Works AI office home screen. Shows the decisions waiting for the owner, today's outreach goals with progress bars, weekly outreach numbers, the Q4 2026 and Q1 2027 goals with progress and blockers, and the AI team on an office floor plan. Also called the office dashboard or marketing HQ.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -725,7 +725,7 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 @media (max-width:700px){.rarrow{display:none}.rstep{min-width:92px}}
 
 /* ---- Dec 9 clean-up (Belle: "too overwhelming"; ADHD friendly) ----
-   Home = two columns: what needs you on the left; today's outreach goals, where outreach stands and the team on the right.
+   Home = two columns: what needs you on the left; today's outreach goals, the Q4/Q1 goals board and the team on the right.
    No explainers, no paused rooms, no weekly quest. */
 .main{grid-template-columns:360px minmax(0,1fr)}
 body:not(.inroom) .room{display:none}
@@ -806,7 +806,7 @@ button.tg{cursor:pointer}button.tg:hover{border-color:var(--violet-mid)}
 .upd{font-size:12.5px;color:var(--muted);margin:0}
 @media (max-width:1240px){.main{grid-template-columns:320px minmax(0,1fr)}}
 @media (max-width:860px){.main{display:flex;flex-direction:column}.main>.stack,.main>.stage{display:contents}
-  #moves-card{order:1}#ideabank{order:2}#today{order:3}#repcard{order:3}#team{order:4}#journey{order:5}#upd{order:6}.inroom .room{order:0}}
+  #moves-card{order:1}#ideabank{order:2}#today{order:3}#repcard{order:3}#goals{order:3}#team{order:4}#upd{order:6}.inroom .room{order:0}}
 @media (max-width:600px){.topmeta .me{display:none}}
 @media (max-width:600px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.today{padding:16px}}
 /* ---- Dec 9 breathing room (Belle: "it makes me feel claustrophobic, make it more spacious and organized") ----
@@ -1018,6 +1018,71 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .ideabank{display:flex;flex-direction:column;gap:12px}
 .ideabank .ask{box-shadow:none;background:var(--panel-2);border-color:transparent;flex:none}
 .ideabank .jobs{margin-top:0}
+/* ---- Q4 + Q1 goals card (Dec 9, replaces "Where outreach stands") ---- */
+.card.goals{padding:28px 30px;display:flex;flex-direction:column}
+.gq-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gq-seg{display:inline-flex;background:var(--panel-2);border-radius:99px;padding:3px;gap:2px}
+.gq-seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);padding:7px 14px;border-radius:99px;cursor:pointer;min-height:34px}
+.gq-seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(20,16,40,.14)}
+.gq-star{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:14px 18px;border:0;border-radius:16px;background:var(--violet-soft);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.gq-star .st-ic{width:38px;height:38px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;flex:none}
+.gq-star .st-ic svg{width:18px;height:18px}
+.gq-star b{display:block;font-size:15px;line-height:1.3}
+.gq-star .small{display:block;margin-top:2px}
+.gq-dots{display:flex;gap:6px;margin-left:auto;flex:none;align-items:center}
+.gq-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--violet);display:block}
+.gq-dots i.on{background:var(--violet)}
+.gq-dots em{font-style:normal;color:var(--muted);margin:0 2px}
+.gq-list{display:flex;flex-direction:column;margin-top:6px}
+.gq-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 2px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.gq-row:last-child{border-bottom:0}
+.gq-row:hover b,.gq-row:focus-visible b{color:var(--violet)}
+.gq-row .ava{width:32px;height:32px;font-size:13px}
+.gq-row b{display:block;font-size:15px;line-height:1.3}
+.gq-row .nx{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gq-row.you .nx{color:var(--warn)}.gq-row.blocked .nx{color:var(--stop)}
+.gq-bar{height:6px;border-radius:99px;background:var(--panel-2);margin-top:8px;overflow:hidden}
+.gq-bar i{display:block;height:100%;background:var(--violet);border-radius:99px}
+.gq-row.done .gq-bar i,.gq-sum.done .gq-bar i{background:var(--good)}
+.gq-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:78px}
+.gq-pct{font-size:15px;font-weight:700}
+.gq-tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.gq-tag.blocked{background:var(--stop-soft);color:var(--stop)}.gq-tag.you,.gq-tag.late{background:var(--warn-soft);color:var(--warn)}.gq-tag.ok,.gq-tag.done{background:var(--good-soft);color:var(--good)}.gq-tag.idle{background:var(--panel-2);color:var(--muted)}
+.gq-foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.gq-mine{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.gq-draft{font-size:12.5px;color:var(--muted)}
+.gq-sum{display:flex;flex-direction:column;gap:6px}
+.gq-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gq-big b{font-size:30px;line-height:1}
+.gq-big span:not(.gq-tag){color:var(--ink-2);font-size:14px}
+.gs-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.gs-list{display:flex;flex-direction:column}
+.gs{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.gs:last-child{border-bottom:0}
+.gs .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);color:var(--muted)}
+.gs .dot svg{width:13px;height:13px}
+.gs.done .dot{background:var(--good-soft);color:var(--good)}.gs.blocked .dot{background:var(--stop-soft);color:var(--stop)}.gs.you .dot{background:var(--warn-soft);color:var(--warn)}.gs.doing .dot{background:var(--violet-soft);color:var(--violet)}
+.gs b{font-size:14px;font-weight:600;line-height:1.35;display:block}
+.gs.done b{color:var(--muted);font-weight:500}
+.gs .m{font-size:12.5px;color:var(--muted);margin-top:3px;display:block;line-height:1.35}
+.gs.late .m:first-of-type{color:var(--warn)}
+.gs .why{font-size:12.5px;color:var(--stop);margin-top:3px;display:block}
+.gs-a{display:flex;gap:6px;align-items:center}
+.gs-a .btn{min-height:34px}
+.gs-done summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:8px 0;list-style:none}
+.gs-done summary::-webkit-details-marker{display:none}
+.gs-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gs-nums div{background:var(--panel-2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.gs-nums b{font-size:20px}
+.gs-nums span{font-size:13px;color:var(--ink-2)}
+.gs-nums small{font-size:12px;color:var(--muted);line-height:1.35}
+.gs-nums.big b{font-size:26px}
+.gq-ask{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.gq-ask label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.gq-ask textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink);resize:vertical}
+.gq-ask .btn{align-self:flex-start}
+.gq-nl{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+@media (max-width:600px){.card.goals{padding:20px}.gq-row{align-items:start}.gq-star{flex-wrap:wrap}.gq-dots{margin-left:52px}.gq-row{grid-template-columns:28px minmax(0,1fr) auto;gap:10px}.gq-row .nx{white-space:normal}.gs-nums{grid-template-columns:1fr}.gq-ask .btn{align-self:stretch}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1065,10 +1130,10 @@ details.au-row>summary::-webkit-details-marker{display:none}
 
     <section class="stage">
       <section class="card today" id="today" aria-live="polite"></section>
+      <section class="card goals" id="goals" aria-live="polite"></section>
       <section class="card team" id="team"><div class="sec-title"><h2>Your team</h2><span class="small" id="team-s"></span></div>
       <div class="crew" id="floor"></div>
       </section>
-      <div class="card journey" id="journey"></div>
       <p class="upd" id="upd">Live from Notion.</p>
     </section>
 
@@ -1922,7 +1987,7 @@ function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
     if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["ol","cl","clog","lgo","lli","au","lo","tc","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["gq","gs","ol","cl","clog","lgo","lli","au","lo","tc","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -2388,6 +2453,108 @@ function renderJourney(){
   const steps=el("div","steps");S.forEach((s,i)=>{const c=el("div","step"+(i<now?" done":i===now?" now":""));const dt=el("div","dot");dt.append(icon(s[1]));const sp=el("span");sp.append(el("span","n",String(s[2]))," "+s[3]);c.append(dt,el("b",null,s[0]),sp);steps.append(c)});j.append(steps);
 }
 
+/* ---------- Q4 2026 + Q1 2027 goals (Belle, Dec 9: "instead of where outreach stands, tier A, on the main page office, we need here our Q4 and Q1 2027 goals... I also want to be able to see where we are at... what the blockers are") ---------- */
+const V_GQ="view://42939dee-8f06-81f0-ba0b-000c43ff0e80",V_GSTEPS="view://43139dee-8f06-81fa-921b-000cba914b53",GSTEPS_DS="43139dee-8f06-8151-b4f7-000bca5e29ea";
+const GQ_URL="https://app.notion.com/p/42939dee8f06811bb00be1bbbd23e66c",GSTEPS_URL="https://app.notion.com/p/43139dee8f0681ffbf05c9bb1419538c";
+let gq=[],gsteps=[],gqTab=null;
+try{gqTab=localStorage.getItem("vw-gq")}catch(e){}
+const GQ_TABS=[["Q4 2026","Q4 · Dec"],["Q1 2027","Q1 · Jan to Mar"]];
+const GQ_AG={Mara:"Manager",Juno:"Marketing manager",Otto:"Outreach",Ivy:"Inbox",Cleo:"Copywriter",Sage:"SEO/AEO specialist",Lex:"Legal",Belle:null,Vincent:"Vincent"};
+const gqQuarter=()=>gqTab||(todayManila()<"2027-01-01"?"Q4 2026":"Q1 2027");
+const gqLive=()=>gq.filter(g=>g.Status!=="Dropped");
+const gsState=s=>s.Status==="Done"?"done":s.Status==="Blocked"?"blocked":s.Status==="Waiting on Belle"?"you":s.Status==="Doing"?"doing":"todo";
+const gsLate=s=>s.Status!=="Done"&&!!s["date:Due:start"]&&s["date:Due:start"]<todayManila();
+const gsRank={you:0,blocked:1,doing:2,todo:3,done:4};
+function stepsOf(g){const id=pg(g.url);return gsteps.filter(s=>s.Status!=="Dropped"&&String(s.Goal||"").replace(/-/g,"").toLowerCase().includes(id)).sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99))}
+/* live funnel numbers from the Leads table (+ Sammy's Apollo sends). Scheduled isn't sent. */
+const SENT_ST=["Emailed","Followed up","Replied","Preview sent","Map sent","Audit sent","Call booked","Proposal sent","Won"];
+function funnelNow(){if(!loaded.j)return null;
+  const inApollo=x=>x.Tier==="B"&&x["Sequence step"]==="In Apollo sequence";
+  const mine=leads.filter(x=>!inApollo(x)&&(has(x["date:Email 1 sent:start"])||SENT_ST.includes(x.Stage)));
+  const rep=leads.filter(x=>has(x["Reply type"])||["Replied","Call booked","Proposal sent","Won"].includes(x.Stage));
+  return{emailed:mine.length+(ap?ap.total:0),replies:rep.length+(ap?ap.replied:0),calls:leads.filter(x=>["Call booked","Proposal sent","Won"].includes(x.Stage)).length,proposals:leads.filter(x=>["Proposal sent","Won"].includes(x.Stage)).length}}
+function gqProgress(g){const cf=g["Count from"]||"Steps",tgt=Number(g.Target)||0,cur=Number(g.Current)||0;
+  if(cf==="Steps"){const S=stepsOf(g);const d=S.filter(s=>s.Status==="Done").length;return{done:d,of:S.length,label:S.length?d+" of "+S.length+" steps":"No steps yet"}}
+  if(cf==="Leads total"){const n=loaded.j?leadGoal().n:cur;return{done:n,of:tgt,label:n.toLocaleString()+" of "+tgt.toLocaleString()}}
+  const F=funnelNow();const key={"Leads emailed":"emailed",Replies:"replies",Calls:"calls",Proposals:"proposals"}[cf];
+  const n=F&&key?Math.max(F[key],cur):cur;return{done:n,of:tgt,label:n+" of "+tgt}}
+/* one tag per goal: what she needs to know first */
+function gqFlag(g){const S=stepsOf(g),P=gqProgress(g);
+  if(g.Health==="Done"||(P.of&&P.done>=P.of))return["done","Done"];
+  if(S.some(s=>s.Status==="Waiting on Belle"))return["you","Your move"];
+  if(S.some(s=>s.Status==="Blocked")||g.Health==="Blocked")return["blocked","Blocked"];
+  if(S.some(gsLate)||g.Health==="At risk")return["late",S.some(gsLate)?"Late":"At risk"];
+  if(!P.done&&!S.some(s=>s.Status==="Doing"))return["idle","Not started"];
+  return["ok","On track"]}
+function gqNext(g){const open=stepsOf(g).filter(s=>s.Status!=="Done").sort((a,b)=>gsRank[gsState(a)]-gsRank[gsState(b)]||(Number(a.Order)||99)-(Number(b.Order)||99));const s=open[0];if(!s)return"";
+  const st=gsState(s);const who=s.Who==="Belle"?"you":s.Who||"";
+  if(st==="you")return"Your move: "+plain(s.Step);
+  if(st==="blocked")return"Blocked: "+plain(s.Step)+(s["Blocked by"]?" · waiting on "+plain(s["Blocked by"]):"");
+  return"Next: "+plain(s.Step)+(who?" · "+who:"")+(s["date:Due:start"]?" · "+fmtDate(s["date:Due:start"]):"")}
+function gqFace(name){const ag=GQ_AG[name];if(ag===null||!name){const s=el("span","ava","B");s.style.background="var(--warn)";s.setAttribute("aria-hidden","true");return s}
+  if(ag==="Vincent"){const s=el("span","ava","V");s.style.background=AV.Vincent.c;s.setAttribute("aria-hidden","true");return s}return face(ag,32)}
+function gqBar(done,of,label){const b=el("div","gq-bar");b.setAttribute("role","progressbar");b.setAttribute("aria-valuemin","0");b.setAttribute("aria-valuemax",String(of||1));b.setAttribute("aria-valuenow",String(done));b.setAttribute("aria-label",label);const i=el("i");i.style.width=(of?Math.max(done?3:0,Math.min(100,Math.round(done/of*100))):0)+"%";b.append(i);return b}
+function renderGoals(){const q=$("goals");if(!q)return;q.replaceChildren();
+  const hd=el("div","gq-head");const h=el("div");h.append(el("h2",null,"Goals"));hd.append(h);
+  const seg=el("div","gq-seg");seg.setAttribute("role","tablist");seg.setAttribute("aria-label","Quarter");const cur=gqQuarter();
+  GQ_TABS.forEach(([k,l])=>{const b=el("button",k===cur?"on":"",l);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===cur));b.onclick=()=>{gqTab=k;try{localStorage.setItem("vw-gq",k)}catch(e){}renderGoals()};seg.append(b)});hd.append(seg);q.append(hd);
+  if(!mcp){q.append(el("p","small","Open the office in Claude to see the goals."));return}
+  if(!loaded.gq){q.append(el("p","skel",errs.gq?"Can't read the goals right now.":"Loading the goals…"));return}
+  const G=gqLive();
+  /* the finish line, always on top */
+  const star=G.filter(g=>g.Quarter==="North star"&&g.Type!=="Number");
+  if(star.length){const b=el("button","gq-star");b.type="button";const ic=el("span","st-ic");ic.append(icon("trophy"));const t=el("div");t.style.minWidth="0";
+    t.append(el("b",null,"By Mar 31: "+star.map(g=>plain(g.Goal)).join(" + ")),el("span","small",(()=>{const F=funnelNow();return F?F.emailed+" emailed · "+F.replies+" replies · "+F.calls+" call"+(F.calls===1?"":"s")+" · "+F.proposals+" proposal"+(F.proposals===1?"":"s"):"Counting the funnel…"})()));
+    const dots=el("div","gq-dots");star.forEach((g,gi)=>{const n=Number(g.Target)||0,c=Number(g.Current)||0;if(gi)dots.append(el("em",null,"·"));for(let i=0;i<n;i++)dots.append(el("i",i<c?"on":""))});
+    b.append(ic,t,dots);b.setAttribute("aria-label","North star: "+star.map(g=>(Number(g.Current)||0)+" of "+(Number(g.Target)||0)+" "+plain(g.Goal)).join(", ")+". Open.");b.onclick=()=>openDrawer(d=>gqStarDrawer(d));q.append(b)}
+  const rows=G.filter(g=>g.Quarter===cur&&g.Type!=="Number").sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99));
+  const L=el("div","gq-list");
+  if(!rows.length)L.append(el("p","small","No goals set for this quarter yet."));
+  rows.forEach(g=>{const P=gqProgress(g),[fk,fl]=gqFlag(g);const r=el("button","gq-row "+fk);r.type="button";r.onclick=()=>openDrawer(d=>gqDrawer(d,g));
+    const m=el("div");m.style.minWidth="0";m.append(el("b",null,plain(g.Goal)));m.append(gqBar(P.done,P.of,plain(g.Goal)));const nx=gqNext(g);if(nx)m.append(el("span","nx",nx));
+    const rr=el("div","gq-r");rr.append(el("span","gq-pct",P.of?Math.min(100,Math.round(P.done/P.of*100))+"%":"–"),el("span","gq-tag "+fk,fl));
+    r.append(gqFace(g.Lead),m,rr);r.setAttribute("aria-label",plain(g.Goal)+", "+P.label+", "+fl+". Led by "+(g.Lead||"Mara")+". Open.");L.append(r)});
+  q.append(L);
+  /* one quiet footer: what waits on her across all goals */
+  const mine=gsteps.filter(s=>s.Status==="Waiting on Belle");const ft=el("div","gq-foot");
+  if(mine.length){const b=B(mine.length+(mine.length>1?" steps wait":" step waits")+" on you","sm",null,()=>openDrawer(d=>gqMineDrawer(d)));b.classList.add("gq-mine");ft.append(b)}
+  if(G.some(g=>g.Status==="Draft")){ft.append(el("span","gq-draft","Draft: Mara and Juno are still setting these with you"))}
+  if(ft.children.length)q.append(ft)}
+function gsRow(s,opts){const st=gsState(s);const r=el("div","gs "+st+(gsLate(s)?" late":""));const dt=el("span","dot");dt.append(icon({done:"check",blocked:"lock",you:"flag",doing:"clock",todo:"arrow"}[st]));
+  const m=el("div");m.style.minWidth="0";m.append(el("b",null,plain(s.Step)));
+  const meta=[s.Who==="Belle"?"You":s.Who,s["date:Due:start"]?(gsLate(s)?"was due ":"due ")+fmtDate(s["date:Due:start"]):"",opts&&opts.goal?opts.goal:""].filter(Boolean).join(" · ");if(meta)m.append(el("span","m",meta));
+  if(st==="blocked"&&s["Blocked by"])m.append(el("span","why","Waiting on "+plain(s["Blocked by"])));
+  if(s.Note&&st!=="done")m.append(el("span","m",plain(s.Note)));
+  const act=el("div","gs-a");const u=safeUrl(s.Link);
+  if(u&&st!=="done"){const a=A("Open",u,"btn-ghost sm");act.append(a)}
+  if(st==="you"&&mcp){const b=B("Done","btn-main sm","check",async()=>{b.disabled=true;try{await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(s),command:"update_properties",properties:{Status:"Done"}});s.Status="Done";flash("Ticked off. Mara sees it on Monday.");refresh();renderGoals();redraw()}catch(e){b.disabled=false;flash("Couldn't save that. Try again.")}});act.append(b)}
+  r.append(dt,m,act);return r}
+function gsGroups(d,S,opts){const grp=[["you","Your move"],["blocked","Blocked"],["doing","In progress"],["todo","To do"]];
+  grp.forEach(([k,t])=>{const xs=S.filter(s=>gsState(s)===k);if(!xs.length)return;d.append(el("div","gs-h",t+" · "+xs.length));const l=el("div","gs-list");xs.forEach(s=>l.append(gsRow(s,opts&&opts(s))));d.append(l)});
+  const dn=S.filter(s=>s.Status==="Done");if(dn.length){const det=el("details","gs-done");const sm=el("summary",null,"Done · "+dn.length);det.append(sm);const l=el("div","gs-list");dn.forEach(s=>l.append(gsRow(s)));det.append(l);d.append(det)}}
+function gqAsk(d,g){/* "you can ask me... lead the way": a missing step goes to Mara, who adds it and works it */
+  if(!mcp)return;const w=el("div","gq-ask");const lab=el("label",null,"Missing a step or a blocker? Tell Mara");const ta=el("textarea");ta.rows=2;ta.maxLength=2000;ta.placeholder="e.g. We still need a booking page for the 15-minute call";const id="gqa"+pg(g?g.url:"x");ta.id=id;lab.htmlFor=id;
+  const send=B("Send to Mara","btn-main","send",async()=>{const v=ta.value.trim();if(!v){ta.focus();return}send.disabled=true;
+    try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":"Goal step from Belle: "+(g?plain(g.Goal)+": ":"")+cut(v,1500),"Agent":"Manager","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":new Date(Date.now()+2*864e5).toISOString().slice(0,10),"date:Due:is_datetime":0},
+      content:"Belle's note on the goals board"+(g?" (goal: "+plain(g.Goal)+")":"")+":\n\n"+v+"\n\nMara: add it as a row in Goal steps ("+GSTEPS_URL+") under this goal, with Who and Due, then work it or hand it to its owner."}]});
+      const ok=await callMara();ta.value="";flash(maraNow(ok));refresh()}catch(e){flash("Couldn't send that. Try again.")}send.disabled=false});
+  w.append(lab,ta,send);d.append(w)}
+function gqDrawer(d,g){const P=gqProgress(g),[fk,fl]=gqFlag(g);
+  head(d,plain(g.Goal),[(g.Quarter||"")+(g["date:Due:start"]?" · by "+fmtDate(g["date:Due:start"]):""),"Lead: "+(g.Lead||"Mara")].filter(Boolean).join(" · "));
+  const top=el("div","gq-sum");const big=el("div","gq-big");big.append(el("b",null,P.of?Math.min(100,Math.round(P.done/P.of*100))+"%":"–"),el("span",null,P.label),el("span","gq-tag "+fk,fl));top.append(big,gqBar(P.done,P.of,plain(g.Goal)));if(g.Why)top.append(el("p","small",plain(g.Why)));d.append(top);
+  const S=stepsOf(g);if(S.length)gsGroups(d,S);else d.append(el("p","small","No steps yet. Mara adds them at her next check."));
+  gqAsk(d,g);const u=safeUrl(g.url);if(u){const nl=el("a","gq-nl","Open in Notion");nl.href=u;nl.target="_blank";nl.rel="noopener";d.append(nl)}}
+function gqStarDrawer(d){const G=gqLive();const star=G.filter(g=>g.Quarter==="North star"&&g.Type!=="Number");
+  head(d,"The finish line · Mar 31, 2027","Proof that the system works, and the numbers to plan Q2");
+  const t=el("div","gs-nums big");star.forEach(g=>{const c=el("div");c.append(el("b",null,(Number(g.Current)||0)+" / "+(Number(g.Target)||0)),el("span",null,plain(g.Goal)));if(g["How we count"])c.append(el("small",null,plain(g["How we count"])));t.append(c)});d.append(t);
+  const nums=G.filter(g=>g.Quarter==="North star"&&g.Type==="Number").sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99));
+  if(nums.length){d.append(el("div","gs-h","How we get there"));const n=el("div","gs-nums");nums.forEach(g=>{const P=gqProgress(g);const c=el("div");c.append(el("b",null,P.done.toLocaleString()),el("span",null,plain(g.Goal)+" · goal "+(Number(g.Target)||0).toLocaleString()),gqBar(P.done,P.of,plain(g.Goal)));n.append(c)});d.append(n)}
+  const S=[...new Map(star.flatMap(stepsOf).map(s=>[s.url,s])).values()];if(S.length){d.append(el("div","gs-h","Still missing"));gsGroups(d,S.filter(s=>s.Status!=="Done").concat(S.filter(s=>s.Status==="Done")))}
+  gqAsk(d,star[0]||null)}
+function gqMineDrawer(d){head(d,"Steps that wait on you","Tick one off when it's done. Mara updates the goals.");
+  const gname=s=>{const g=gq.find(x=>String(s.Goal||"").replace(/-/g,"").toLowerCase().includes(pg(x.url)));return g?plain(g.Goal):""};
+  const S=gsteps.filter(s=>s.Status==="Waiting on Belle").sort((a,b)=>String(a["date:Due:start"]||"9").localeCompare(String(b["date:Due:start"]||"9")));
+  const l=el("div","gs-list");S.forEach(s=>l.append(gsRow(s,{goal:gname(s)})));d.append(l);if(!S.length)d.append(el("p","small","Nothing waits on you. 🎉"))}
 /* ---------- right panel: rooms ---------- */
 let current="home";
 /* Belle, Dec 9 4:03 PM: quick links to her inbox, her drafts (belle@) and Apollo */
@@ -2804,7 +2971,7 @@ function micBtn(ta,label){if(!dict)return null;const b=el("button","mic");b.type
 function renderAll(){renderTabs();
   const n=manilaNow();const h=n.date.getUTCHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Belle";
   $("when").textContent=new Date().toLocaleString("en-US",{timeZone:"Asia/Manila",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-  renderLeft();renderToday();renderJourney();drawRoom(false);renderCall();renderJobs();
+  renderLeft();renderToday();renderGoals();drawRoom(false);renderCall();renderJobs();
 }
 function renderFloor(){renderAll()}
 const MAX_WAIT=12000;
@@ -2824,6 +2991,7 @@ renderAll();setInterval(renderAll,60000);
   watch(V_TASKS,"t",r=>{tasks=r.slice().sort((a,b)=>String(a["date:Due:start"]||"9").localeCompare(String(b["date:Due:start"]||"9")))},300000);
   watch(V_REPORTS,"p",r=>{reports=r.slice().sort((a,b)=>String(b["date:Date:start"]||"").localeCompare(String(a["date:Date:start"]||"")))});
   watch(V_LEADS,"j",r=>{leads=r},300000);
+  watch(V_GQ,"gq",r=>{gq=r},300000);watch(V_GSTEPS,"gs",r=>{gsteps=r},300000);
   watch(V_ADS,"a",r=>{adsRows=r.slice().sort((a,b)=>(Number(a.Order)||99)-(Number(b.Order)||99))},300000);
   /* Belle, Dec 9 3:50 PM: "make sure that for automations, there are flags that will happen if something is off" -> load them at start, not only in the tab */
   watch(V_AUTOS,"au",r=>{autos=r;loadTriggers(false)},300000);watch(V_LOOPS,"lo",r=>{loops=r},300000);watch(V_TCHG,"tc",r=>{tchg=r},300000);hqOn.au=hqOn.lo=hqOn.tc=1;
