@@ -2163,8 +2163,11 @@ async function decYes(d,choice){
   if(isReel(w)){let rg=false;try{rg=await goForReel(w)}catch(e){}if(rg)return"The reel is set to Go. It gets scheduled in Metricool for its post date."}
   if(isFind(w)){const fk=await callMara();return fk?"Mara is on it now: a task for each fix"+(findVincent(w)?", and Vincent's email":"")+".":"Mara turns each fix into a task on her next shift."}
   if(w.Agent==="Meta ads"&&w.Gate==="Costs money"){await kickOnCall(w.Agent);return"Approved. Turn the ad on yourself in Ads Manager. Nova starts watching the results."}
+  /* Belle, Dec 10 3:08 AM: an approved preview batch should become Gmail drafts right away, not at the next 11:47 AM autopilot run */
+  if(/^approve preview batch/i.test(String(w.Request||""))&&!/^not these/i.test(String(choice||""))&&mcp&&canShift){try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:AUTOPILOT});return"Your Email 1 drafts are being made now. They land in Gmail Drafts in about 30 minutes."}catch(e){}}
   const fast=await afterYes(w);return fast?who+" got your yes and starts now.":who+" got your yes and takes it from here next shift.";
 }
+const AUTOPILOT="trig_01WGDhbySoj22wzD9ACEX9wZ";/* Tier A outreach autopilot: approved batch -> Email 1 drafts */
 /* X on a decision: closes it without making anyone redo it. Undo for a few seconds. */
 async function decDismiss(d){if(!mcp)return;const k=d.key;answered.add(k);renderAll();
   try{if(d.k==="lab"){await labSet(d.x,"Parked","Not interested (closed with X on the office).");undoToast("Closed. Vincent's idea is parked.",null);return}
