@@ -63,6 +63,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - The Activity Log
 - Findings reports: list fixes as Marketing Tasks instead
 - Social posting, the Content Planner and Meta ads work, while they are paused
+- Dec 9 (Belle): the social calendar was cleared for a restructure. Every unposted Content Planner row is Status Archived: off the calendar, kept as an idea. Never schedule, design or move an Archived row unless Belle picks it. The office Social room shows a feed grid (posted posts plus archived ideas she can drag in to preview); a row's picture there is its "Grid preview" (an asset url on the Viable Office artifact).
 
 ## Legal check (Dec 5)
 - Lex reviews these items before they reach Belle: Terms, Privacy, offers and price wording, proposals and contracts, email footers, and health or results claims.

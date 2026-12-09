@@ -832,6 +832,28 @@ h2{font-size:18px}
 .lg-bar i{display:block;height:100%;border-radius:99px;background:var(--violet)}
 .lg-facts{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:14px;color:var(--muted,#667)}
 .lg-facts b{color:var(--ink,#111);font-size:16px}
+/* Dec 9 feed grid (drag to preview) */
+.gsec{display:flex;flex-direction:column;gap:12px}
+.gwrap{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:28px;align-items:start}
+.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--panel);border-radius:6px;overflow:hidden}
+.gt{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(150deg,#6E4AD8,#A47EED);touch-action:manipulation;cursor:grab;user-select:none;-webkit-user-select:none}
+.gt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.gt .gtt{position:absolute;inset:0;display:flex;align-items:center;padding:12px;color:#fff;font-size:13px;line-height:1.3}
+.gt .gb{position:absolute;left:6px;bottom:6px;background:rgba(20,20,43,.72);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:99px}
+.gt .gr{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.gt.locked{cursor:default}.gt.locked .gb{background:rgba(31,140,92,.85)}
+.gt.idea{outline:2px dashed var(--violet);outline-offset:-2px}
+.gt.armed{transform:scale(.94);transition:transform .12s}
+.gt:focus-visible{outline:3px solid var(--violet);outline-offset:-3px}
+.gt.lifting{opacity:.35}
+.gt.drop-before{box-shadow:inset 5px 0 0 var(--violet)}
+.gghost{position:fixed;width:100px;z-index:90;pointer-events:none;border-radius:8px;box-shadow:0 14px 30px rgba(20,20,43,.35);transform:rotate(-3deg)}
+.gside{display:flex;flex-direction:column;gap:8px}
+.gtray{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:12px;border:2px dashed var(--line);border-radius:14px;min-height:130px;align-content:start}
+.gtray .gt{border-radius:8px}.gtray.over{border-color:var(--violet);background:var(--violet-soft)}
+.gtray .gempty{grid-column:1/-1;align-self:center}
+@media (max-width:800px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.gt .gb{font-size:9.5px;padding:2px 5px;left:4px;bottom:4px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden}.gt .gtt{font-size:10.5px;padding:7px}.gt .gtt b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gtray{padding:8px;gap:6px}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -2542,7 +2564,7 @@ const tierLink=k=>V_TIER[k].replace("https://www.notion.so/","https://app.notion
 const VINCENT_TODO="https://app.notion.com/p/42939dee8f06812ca9aeee6cbd0ccd5b?v=42b39dee8f06814bbc3e000ccc475428";
 const ADS_PLAN="https://app.notion.com/p/42a39dee8f06814e95b3e81911d0ce10",ADS_DB="https://app.notion.com/p/42a39dee8f0681ef9e9cdf4e655c85c6";
 const MC_PLANNER="https://app.metricool.com/planner?blogId=8466660";
-let posts=[],tools=[],tiers={A:[],B:[],C:[]};const hqOn={};
+let posts=[],postsAll=[],tools=[],tiers={A:[],B:[],C:[]};const hqOn={};
 function hqWatch(key,view,apply,ms){if(!mcp||hqOn[key])return;hqOn[key]=1;watch(view,key,apply,ms||300000)}
 const peso=n=>"₱"+Math.round(Number(n)||0).toLocaleString("en-US");
 const fdShort=iso=>{const d=new Date(String(iso).slice(0,10)+"T12:00:00Z");return isNaN(d)?String(iso||""):d.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})};
@@ -2624,11 +2646,70 @@ function postDetail(p){const box=el("div","pdetail box");const t=postTone(p);
   acts.append(A("Open in Notion",p.url,"sm"));box.append(acts,f,msg);
   const sd=el("details","about");sd.append(el("summary",null,"Talk it through in a new chat"),el("p","small","Opens a new Claude chat that already knows this post, so you can go back and forth on the caption or design. It writes the result back for your OK here."),studioRow(postBrief(p),"Start the chat"));box.append(sd);
   return box}
+/* ---------------- Dec 9 (Belle): the feed grid. Posted posts stay put; planned posts and archived ideas can be dragged
+   around to see how the Instagram grid would look. The order lives in this browser only: nothing posts or moves in Notion. */
+const GRID_KEY="vw-grid";let gDrag=null,gCtx=null,gHooked=false;
+const gridSrc=p=>{const v=String(plain(p["Grid preview"])||"").trim();return /^\/_blob\/[0-9a-f]{32}$/i.test(v)?v:safeUrl(v)};
+const gId=p=>pid(p);
+function gridState(){let a=[];try{a=JSON.parse(localStorage.getItem(GRID_KEY)||"null")}catch(e){}
+  const planned=posts.filter(p=>p.Status!=="Posted").sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
+  const live=new Set(postsAll.filter(p=>!["Posted","Dropped"].includes(p.Status)).map(gId));
+  if(!Array.isArray(a))a=planned.map(gId);
+  a=a.filter(id=>live.has(id));planned.forEach(p=>{if(!a.includes(gId(p)))a.unshift(gId(p))});return a}
+const gridSave=a=>{try{localStorage.setItem(GRID_KEY,JSON.stringify(a))}catch(e){}};
+function gridTile(p,kind){const t=el("div","gt "+kind);t.dataset.id=gId(p);t.title=postName(p)+(postDay(p)?" · "+fdShort(postDay(p)):"");
+  const src=gridSrc(p);if(src){const im=document.createElement("img");im.src=src;im.alt=postName(p);im.loading="lazy";im.draggable=false;t.append(im)}
+  else{const tx=el("div","gtt");tx.append(el("b",null,cut(plain(p.Hook)||postName(p),90)));t.append(tx)}
+  if(/reel/i.test(p.Format||"")){const r=el("span","gr");r.append(icon("play","width:14px;height:14px"));t.append(r)}
+  t.append(el("span","gb",kind==="locked"?"Posted "+fdShort(postDay(p)):kind==="idea"?"Idea":"Planned"));
+  if(kind!=="locked"){t.tabIndex=0;t.setAttribute("role","button");t.setAttribute("aria-label",postName(p)+". Drag to move, or use the arrow keys. Delete puts it back in the archive.")}
+  return t}
+function feedGrid(){const box=el("div","gsec");
+  const hd=el("div","sec-title");hd.append(el("h3",null,"Your feed"));const rs=B("Reset","sm",null,()=>{try{localStorage.removeItem(GRID_KEY)}catch(e){}drawRoom(true)});hd.append(rs);box.append(hd);
+  if(!loaded.po){box.append(el("p","skel",errs.po?"Can't read the Content Planner right now.":"Loading your feed…"));return box}
+  const byId={};postsAll.forEach(p=>byId[gId(p)]=p);let order=gridState();
+  const posted=postsAll.filter(p=>p.Status==="Posted").sort((x,y)=>String(postDay(y)).localeCompare(String(postDay(x))));
+  const wrap=el("div","gwrap");const feed=el("div","feed");feed.setAttribute("aria-label","Your Instagram grid, newest first");
+  order.forEach(id=>{const p=byId[id];if(p)feed.append(gridTile(p,p.Status==="Archived"?"idea":"plan"))});posted.forEach(p=>feed.append(gridTile(p,"locked")));
+  if(!feed.children.length)feed.append(el("p","small","Nothing posted yet."));
+  const side=el("div","gside");side.append(el("b",null,"Archived ideas"),el("p","small","Drag one into the grid to see how it would look. Drag it back here to take it out."));
+  const tray=el("div","gtray");postsAll.filter(p=>p.Status==="Archived"&&!order.includes(gId(p))).sort((x,y)=>String(postDay(x)).localeCompare(String(postDay(y)))).forEach(p=>tray.append(gridTile(p,"idea")));
+  if(!tray.children.length)tray.append(el("span","small gempty","All ideas are in the grid."));side.append(tray);
+  wrap.append(feed,side);box.append(wrap,el("p","small",(matchMedia("(pointer:coarse)").matches?"Press and hold a post to move it. ":"")+"Only a preview in this browser. Nothing posts and nothing changes in Notion."));
+  const commit=a=>{order=a;gridSave(a);drawRoom(true)};
+  const moveTo=(id,beforeId,toTray)=>{let a=order.filter(x=>x!==id);if(!toTray){const i=beforeId?a.indexOf(beforeId):-1;if(i<0)a.push(id);else a.splice(i,0,id)}commit(a)};
+  /* pointer drag (mouse and touch); the window listeners are added once and use the grid drawn last */
+  const clear=()=>box.querySelectorAll(".drop-before,.over").forEach(x=>x.classList.remove("drop-before","over"));
+  const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;const tr=e.closest(".gtray");if(tr&&box.contains(tr))return{tray:true,el:tr};
+    const t=e.closest(".gt");if(t&&feed.contains(t))return{el:t,id:t.dataset.id,locked:t.classList.contains("locked")};const f=e.closest(".feed");if(f===feed)return{end:true,el:feed};return null};
+  gCtx={box,clear,targetAt,moveTo};
+  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".gt");if(!t||t.classList.contains("locked")||e.button>0)return;const touch=e.pointerType==="touch";
+    const d={t,id:t.dataset.id,x:e.clientX,y:e.clientY,on:false,ready:!touch};gDrag=d;
+    if(touch)d.timer=setTimeout(()=>{if(gDrag===d){d.ready=true;t.classList.add("armed");try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}},280)});
+  if(!gHooked){gHooked=true;
+    window.addEventListener("pointermove",e=>{const d=gDrag,c=gCtx;if(!d||!c||!c.box.isConnected)return;if(!d.ready){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){clearTimeout(d.timer);gDrag=null}return}if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;
+        const g=d.t.cloneNode(true);g.className="gt gghost";document.body.append(g);d.g=g;d.t.classList.add("lifting")}
+      e.preventDefault();d.g.style.left=(e.clientX-50)+"px";d.g.style.top=(e.clientY-65)+"px";c.clear();const tg=c.targetAt(e.clientX,e.clientY);
+      if(tg&&tg.tray)tg.el.classList.add("over");else if(tg&&tg.id&&!tg.locked&&tg.id!==d.id)tg.el.classList.add("drop-before")},{passive:false});
+    const end=e=>{const d=gDrag,c=gCtx;gDrag=null;if(d){clearTimeout(d.timer);d.t.classList.remove("armed")}if(!d||!d.on||!c||!c.box.isConnected)return;if(d.g)d.g.remove();c.clear();
+      const tg=e.type==="pointercancel"?null:c.targetAt(e.clientX,e.clientY);if(!tg)return drawRoom(true);if(tg.tray)return c.moveTo(d.id,null,true);
+      if(tg.id&&!tg.locked&&tg.id!==d.id)return c.moveTo(d.id,tg.id,false);if(tg.locked||tg.end)return c.moveTo(d.id,null,false);drawRoom(true)};
+    window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+    window.addEventListener("touchmove",e=>{if(gDrag&&gDrag.ready)e.preventDefault()},{passive:false})}
+  /* keyboard */
+  box.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest(".gt");if(!t||t.classList.contains("locked"))return;const id=t.dataset.id;const inTray=!!t.closest(".gtray");
+    if(inTray&&(e.key==="Enter"||e.key===" ")){e.preventDefault();return commit([id,...order])}
+    if(inTray)return;const i=order.indexOf(id);
+    if(e.key==="ArrowLeft"&&i>0){e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(i-1,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})}
+    else if(e.key==="ArrowRight"&&i<order.length-1){e.preventDefault();const a=order.slice();a.splice(i,1);a.splice(i+1,0,id);commit(a);requestAnimationFrame(()=>{const n=document.querySelector('.feed .gt[data-id="'+id+'"]');if(n)n.focus()})}
+    else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();moveTo(id,null,true)}});
+  return box}
 ROOMS.content=function(R){const b=roomHead(R,"pen","var(--good-soft)","var(--good)","Social and content","Your posts for the month, like Marketing HQ, and Juno's team");
   guide(b,["The team drafts the month's posts in Notion. Juno checks every one before you see it.","Tap a post on the calendar to see it as it will look. Approve it, give the Go, or ask for changes.","Approved posts go to Metricool and publish on their date, 9 AM US Eastern."]);
   const C=["Marketing manager","Copywriter","Figma designer","SEO/AEO specialist","Editor"];const n=decButtons(b,d=>C.includes(d.agent));
-  hqWatch("po",V_POSTS,r=>{posts=r.filter(p=>p.Status!=="Dropped")},120000);
+  hqWatch("po",V_POSTS,r=>{postsAll=r;posts=r.filter(p=>!["Dropped","Archived"].includes(p.Status))},120000);
   if(!postMonth)postMonth=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}).slice(0,7);
+  if(mcp)b.append(feedGrid());
   const m=postMonth;const sec=el("div","social");b.append(sec);
   const nav=el("div","mnav");const pv=B("","sm icon-only","left",()=>{postMonth=addMonth(m,-1);selPost=null;drawRoom(true)});pv.setAttribute("aria-label","Previous month");
   const nx=B("","sm icon-only","right",()=>{postMonth=addMonth(m,1);selPost=null;drawRoom(true)});nx.setAttribute("aria-label","Next month");
