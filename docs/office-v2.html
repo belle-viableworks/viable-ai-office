@@ -950,6 +950,19 @@ details.au-row>summary::-webkit-details-marker{display:none}
 .seg button.on{background:var(--violet);color:#fff}
 @media (max-width:800px){.gwrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.gt .gb{font-size:9.5px;padding:2px 5px;left:4px;bottom:4px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden}.gt .gtt{font-size:10.5px;padding:7px}.gt .gtt b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gstats b{font-size:19px}}
+/* Belle, Dec 9 3:52 PM: "Button looks a bit funky... UI/UX cleanup... proportional alignment, negative spacing... clean" (every pop-up card) */
+.drawer{width:min(560px,100%);padding:28px 32px 32px;gap:18px}
+.drawer>.row:first-child{gap:16px;padding-bottom:2px}
+.drawer .x{width:36px;height:36px}
+.drawer .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.drawer .acts>.btn{flex:1 1 0;min-width:max-content;min-height:48px;padding:0 22px;font-size:15px;white-space:nowrap}
+.drawer .acts>.btn svg{width:18px;height:18px}
+.drawer .dfoot{margin-top:auto;padding-top:14px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-3);text-decoration:none}
+.drawer .dfoot:hover{color:var(--ink)}
+.drawer .dfoot svg{width:14px;height:14px}
+.drawer .acts>.btn-main:first-child:nth-last-child(n+3){flex-basis:100%}
+.drawer .box{padding:16px 18px;gap:6px}.drawer .box>p{margin:0;line-height:1.5}.drawer .box>b{font-size:14px}
+@media (max-width:560px){.drawer{padding:20px 18px 28px;gap:16px}.drawer .acts{flex-direction:column}.drawer .acts>.btn{flex:none;width:100%;min-width:0}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -3192,7 +3205,7 @@ function deskQs(text){const t=plain(text||"");const parts=t.split(/\s*\((\d)\)\s
 function cardTop(d,chip,chipCls,title,sub){const r=el("div","row");r.style.cssText="justify-content:space-between;align-items:flex-start;gap:10px";const t=el("div");t.style.cssText="display:flex;flex-direction:column;gap:8px;min-width:0";
   const c=kindChip(chip,chipCls);c.style.alignSelf="flex-start";const h=el("div","q",title);h.id="d-title";h.style.fontSize="21px";t.append(c,h);if(sub)t.append(el("div","small",sub));
   const x=el("button","x","✕");x.type="button";x.setAttribute("aria-label","Close");x.onclick=closeDrawer;r.append(t,x);d.append(r)}
-function cardFoot(d,url){const u=safeUrl(url);if(!u)return;const a=el("a","small",null);a.href=u;a.target="_blank";a.rel="noopener";a.textContent="Open in Notion";a.style.cssText="align-self:flex-start;color:var(--ink-3);margin-top:4px";d.append(a)}
+function cardFoot(d,url){const u=safeUrl(url);if(!u)return;const a=el("a","dfoot",null);a.href=u;a.target="_blank";a.rel="noopener";a.append(document.createTextNode("Open in Notion"),icon("arrow"));d.append(a)}
 function recBoxEl(who,t){const b=el("div","rec");const g=el("div","gic");g.append(icon("check"));const tx=el("div");tx.append(el("b",null,who+" recommends"),el("p",null,t));b.append(g,tx);return b}
 function doneMsg(d,msg){[...d.children].slice(1).forEach(n=>n.remove());const s=el("div","sent fade");const big=el("div","big");big.append(icon("check"));s.append(big,el("h2",null,msg));const bk=B("Back to Vincent's desk","btn-main",null,closeDrawer);s.append(bk);d.append(s);bk.focus()}
 /* an ask from Vincent (or his agent) that waits for Belle */
