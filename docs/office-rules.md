@@ -122,6 +122,7 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
     - Short paragraphs with a blank line between each (one <p> per paragraph in Apollo, never stacked <div> lines).
     - Every email ends with the ask "Open to seeing a free preview of what that could look like for <Practice>?" (or a close variant). A yes moves the lead to Tier A for a preview.
     - No free-tip email, no email without that ask. Follow-ups reply in the same thread, with the same subject as Email 1.
+    - Send window (Belle, Dec 10, 12:55 AM Manila; applies to EVERY outreach, Apollo and Gmail, Tier A and Tier B): first emails go out no later than 4 AM Manila. No email of any kind (first or follow-up) goes after 9 AM Manila. Apollo's schedule is "US mornings (9 PM to 4 AM Manila)": Pacific Time, Mon to Fri 5 AM to 12 PM, without the contact's own time zone. Never widen it. When you schedule a Gmail send for Belle, pick a time in that window.
     - The live copy is Sammy's sequence "Tier B · Cold outreach · Sammy" in Apollo; plan doc https://claude.ai/artifact/NSgrh7LEeLYXjkQnjQgAhV
   - There is no Tier C.
   - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
@@ -129,4 +130,4 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
   - On a reply, set Stage Replied and Replied on.
   - If the last email gets no reply, set Lost, No reply, Sequence done, Check back later.
-- Tier A follow-ups (Day 7 and Day 14): Mara runs Otto's PREVIEW FOLLOW-UPS block every weekday. It drafts in Gmail only. Belle schedules each send herself.
+- Tier A follow-ups (Day 7 and Day 14): Mara runs Otto's PREVIEW FOLLOW-UPS block every weekday. It drafts in Gmail only. Belle schedules each send herself, inside the send window above (nothing after 9 AM Manila; a first email by 4 AM). Say that time in the reminder.
