@@ -108,10 +108,11 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 This wins over every older line in this repo and in any skill (viable-copy, mktg, front-desk-map, preview-pelvic) until Belle saves the updated skills. It applies to every outreach email (Tier A and Tier B), social post, ad, reel, website line and free resource.
 - Why: US practices already have scheduling platforms, answering services and AI reception tools, and simple auto-replies already answer a 9 PM text. "A front desk that replies after hours" alone is not worth buying and is NOT our pitch.
 - What we sell is ONE all-in-one system:
-  1. We fine-tune their website so it works as their front desk, with everything a patient needs on it.
+  1. We fine-tune their website so it works as their online front desk, with everything a patient needs on it.
   2. A smart front desk flow that answers questions, books, follows up, checks in, sends reminders before visits and makes sure payments are made.
   3. Mapped to THEIR workflow: it speaks in the practice's voice and follows their own instructions on how to reply and what to do. Never one-size-fits-all.
   4. We do all of it (website, automations, back end). They tell us their flow and what they want to achieve in 2027; we build it; they focus on patients.
+  5. We HELP their front desk team do their job; we never replace them (Belle, Dec 10, 11:26 PM). Never say or imply the system replaces the front desk person, a receptionist or any staff: no "hand off your front desk", "instead of hiring", "no need for a receptionist". Say it works alongside their team and takes the repetitive jobs off their plate, so they have more time for patients. Emphasize this in captions, emails and site copy.
 - Any example (a booking, a reminder, a question at 7 PM) is one case only. Say so: everything is tweaked to their flow. Emphasize the customization every time.
 - Never lead with: after-hours or missed-call replies, "texts back", "when nobody can pick up", "voicemail pile", night receptionists (not common in US practices), or a generic "AI front desk". Still never "AI receptionist", "24/7" or "HIPAA compliant"; still win back time, never save money; never name a competitor.
 - Nothing goes out in the old angle. Before you draft, send-check or queue any email, post or page, check it against this list.
