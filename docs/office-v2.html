@@ -368,7 +368,7 @@ details.more p a{color:var(--violet);text-decoration:underline;text-underline-of
 .oncall.fail .oc-dot{background:var(--stop)}
 .oc-act{color:var(--violet);font-weight:800}
 .oc-act:empty{display:none}
-#msg{margin-top:12px}
+#msg{margin-top:12px}.msgbar{display:flex;align-items:flex-start;gap:10px}.msgbar>span{flex:1;min-width:0;overflow-wrap:anywhere}.msg-x{flex:none;width:32px;height:32px;margin:-6px -6px -6px 0;border:0;border-radius:10px;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}.msg-x:hover{background:rgba(0,0,0,.06)}
 .upd{font-size:12.5px;color:var(--muted);margin:0}
 .skel{color:var(--muted);font-size:14px;padding:6px 0}
 .goal .gc{background:var(--panel);padding:0;cursor:pointer}
@@ -1459,7 +1459,9 @@ function micInit(d){dict=d;
   if(!$("drawer").hidden&&!chatBusy&&![...$("drawer").querySelectorAll("textarea")].some(t=>t.value))redraw()}
 document.addEventListener("submit",micStop,true);
 
-function showMsg(text){const m=$("msg");if(!text){m.hidden=true;return}m.className="err";m.textContent=text;m.hidden=false}
+/* Belle, Dec 10: "option to mark x" on the error banner */
+let msgFrom=null;
+function showMsg(text,from){const m=$("msg");msgFrom=text?(from||null):null;if(!text){m.hidden=true;return}m.className="err msgbar";m.textContent="";const t=el("span",null,text);const x=el("button","msg-x");x.type="button";x.setAttribute("aria-label","Close this message");x.textContent="×";x.onclick=()=>showMsg("");m.append(t,x);m.hidden=false}
 
 /* drawer */
 let lastFocus=null,curBuild=null,chatCtl=null;
@@ -1992,7 +1994,7 @@ function errText(e,server,what){
   if(c==="server_not_connected")return"Add the "+server+" connector in claude.ai Settings → Connectors to "+what+" from here.";
   if(c==="not_in_manifest"||c==="approval_required")return"This page needs your OK to use "+server+". Allow it when claude.ai asks, then try again.";
   if(c==="blocked_by_policy")return"Your organization blocks this "+server+" action.";
-  if(c==="tool_error"){const m=String(e.message||"");if(/usage_limit|allowance/i.test(m))return"Notion's query allowance for this workspace is used up for now. It resets within the hour.";return"Couldn't "+what+": "+m.slice(0,200)}
+  if(c==="tool_error"){const m=String(e.message||"");if(/usage_limit|allowance/i.test(m))return"Notion's query allowance for this workspace is used up for now. It resets within the hour.";if(what==="read the office"&&/validation/i.test(m))return"Notion didn't answer one part of the office just now. It tries again by itself.";return"Couldn't "+what+": "+m.slice(0,200)}
   if(c==="server_unavailable")return server+" didn't answer. Try again in a minute.";
   return"Couldn't "+what+" right now ("+(c||"unknown error")+").";
 }
@@ -2004,9 +2006,9 @@ const PAGED=new Set(["j"]);
 async function morePages(view,cur,acc){for(let n=0;cur&&n<15;n++){try{const r=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100,start_cursor:cur}});const p=r&&r.payload;if(!p||!Array.isArray(p.results))break;acc.push(...p.results);cur=p.has_more?p.next_cursor:null}catch(e){break}}return acc}
 function watch(view,key,apply,every){
   mcp.watchTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:view,page_size:100}},ev=>{
-    if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
+    if(ev.type==="data"){const r=rows(ev);const pl=ev.result.payload;if(r&&PAGED.has(key)&&pl.has_more&&pl.next_cursor){morePages(view,pl.next_cursor,r.slice()).then(all=>{apply(all);loaded[key]=true;errs[key]=null;renderFloor()});return}if(r){apply(r);loaded[key]=true;errs[key]=null;if(msgFrom===key)showMsg("");const s=ev.result.cache&&ev.result.cache.storedAt;$("upd").textContent="Live from Notion · updated "+new Date(s||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}}
     else{const c=ev.error&&ev.error.code;errs[key]=c;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){if(key==="w")wos=[];if(key==="l")runs=[];if(key==="p")reports=[]}
-      if(!["gq","gs","ol","cl","clog","lgo","lli","au","lo","tc","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"))}
+      if(!["gq","gs","ol","cl","clog","lgo","lli","au","lo","tc","t","g","j","a","vo","vd","dv","db","lab","po","to","ta","tb","tc"].includes(key))showMsg(errText(ev.error,NOTION,"read the office"),key)}
     renderFloor();
   },{refetchInterval:every||60000});
 }
@@ -3465,6 +3467,8 @@ function flagItem(f){const x=f.x,it=el("div","fl-item");const why=f.r.map(r=>r[1
     try{await setRow(x,props);undoToast(msg,async()=>{try{await setRow(x,prev);flagGone.delete(x.url);drawRoom(false);flash(undoMsg)}catch(e){showMsg(errText(e,NOTION,"undo it"))}})}
     catch(e){flagGone.delete(x.url);drawRoom(false);showMsg(errText(e,NOTION,"save it"))}};
   acts.append(B("Looks right","sm","check",()=>act({Flag:"OK · Belle "+stamp()},"Marked as right. It stays on the list.","It's back on the check list.")));
+  /* Belle, Dec 10 2:52 PM: "there should be an option to move to tier b". Tier B = Sammy's Apollo sequence (Otto qualifies and enrolls it; no preview). */
+  if(x.Tier==="A")acts.append(B("Move to Tier B","sm","arrow",()=>act({Tier:"B","Next step":"Send email 1",Flag:"OK · Belle "+stamp()+": moved to Tier B"},"Moved to Tier B. Otto adds it to Sammy's Apollo list, no preview.","It's back in Tier A.")));
   acts.append(B("Not a fit","sm","x",()=>act({Stage:"Not a fit",Flag:("Not a fit · Belle "+stamp()+": "+why).slice(0,1900)},"Closed as not a fit. Nobody contacts them.","It's back on the check list.")));
   acts.append(B("Otto, fix it","sm","flag",async()=>{if(!mcp)return;lock(true);flagGone.add(x.url);drawRoom(false);
     try{await mcp.callTool(NOTION,"notion-create-pages",{parent:{type:"data_source_id",data_source_id:WO_DS},pages:[{properties:{"Request":("Fix lead: "+(plain(x.Practice)||"lead")+" · "+f.r.map(r=>FLAG_K[r[0]]).join(", ")).slice(0,200),"Agent":"Outreach","Status":"New","Gate":"Internal","Requested by":"Belle","Hand-offs":0,"date:Due:start":manilaISO(),"date:Due:is_datetime":0,"Output":x.url},
