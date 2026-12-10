@@ -499,8 +499,8 @@ details.rep .rd{margin-left:auto;font-size:12px;color:var(--muted);font-weight:6
 .mic.rec svg{animation:blink 1.2s ease-in-out infinite}
 .mic span{white-space:nowrap}
 @media (max-width:860px){.drawer{padding-left:16px;padding-right:16px}.oncall{order:3;width:100%;justify-content:center}}
-.acts.two{grid-template-columns:1fr 1fr}
-@media (max-width:860px){.acts.two{grid-template-columns:1fr}}
+.acts.two{grid-template-columns:1fr 1fr}.acts.four{grid-template-columns:1fr 1.2fr 1.35fr 1fr}.acts.four .act{white-space:nowrap;gap:6px;padding:14px 8px}.act.done{border-color:var(--good);color:var(--good)}.act.done:hover{background:var(--good-soft)}
+@media (max-width:860px){.acts.two{grid-template-columns:1fr}.acts.four{grid-template-columns:1fr 1fr}}
 
 /* walkthrough: anchored near the top so the sheet never jumps between steps */
 .scrim{align-items:start;padding-top:min(8vh,72px)}
@@ -2179,6 +2179,10 @@ async function decDismiss(d){if(!mcp)return;const k=d.key;answered.add(k);render
   catch(e){answered.delete(k);renderAll();showMsg(errText(e,NOTION,"close it"))}}
 function undoToast(text,undo){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=el("div","toast",text);t.setAttribute("role","status");
   if(undo){const u=el("button","toast-undo","Undo");u.type="button";u.onclick=()=>{t.remove();undo()};t.append(u)}document.body.append(t);setTimeout(()=>t.remove(),7000)}
+/* Belle did it herself: the row closes, and the agent gets a line so it can check it worked and close its own loop */
+async function decDone(d){const w=d.w,who=nickOf(w.Agent);
+  await setWO(w,{Status:"Done",Approved:"__YES__","New comment":"__YES__",Feedback:("Belle, "+stamp()+": DONE: I did this myself. Nothing to do on it, only check it worked and close your open loop.\n"+txt(w.Feedback)).trim().slice(0,1900)});
+  return"Marked done. "+who+" sees it and closes the loop."}
 async function decNo(d){
   if(d.k==="lab"){await labSet(d.x,"Parked","Park.");return"Parked. Mara lets Vincent know on her next shift."}
   if(d.k==="prop"){const up={Status:d.p.k==="decision"?"Retired":"Parked"};await mcp.callTool(NOTION,"notion-update-page",{page_id:pid(d.p.x),command:"update_properties",properties:up});dropProp(d.p);renderAll();refresh();return"Set aside. Nothing changes."}
@@ -2271,10 +2275,13 @@ function drawCard(){
     if((isJunoProp(w)||!y)&&mcp&&w.url&&gistOf(cleanNote(note)).length<2&&!opts.length&&!isReel(w)&&!isFind(w)){const id=pid(w);pageText(id,t=>{if(!area.isConnected||!t)return;paintGist(t);if(!recOf(note))paintRec(t)})}
   }
   if(note&&d.k==="wo"){const dd=el("details","more");const sm=el("summary");sm.append(icon("chev","width:15px;height:15px"),document.createTextNode("Full note from "+nick));dd.append(sm,linkify(el("p"),String(note).replace(/<br\s*\/?>/gi,"\n").replace(/\\([\[\]|])/g,"$1").slice(0,1600)));body.append(dd)}
-  /* the three buttons */
-  if(!opts.length){const yb=el("button","act yes");yb.type="button";yb.append(icon("up"),document.createTextNode(d.k==="lab"?"Pursue":"I like it"));yb.onclick=()=>yes(null);acts.append(yb)}
-  const nb=el("button","act no");nb.type="button";nb.append(icon("down"),document.createTextNode(d.k==="lab"?"Park":"Not this"));nb.onclick=()=>run(()=>decNo(d));acts.append(nb);
-  const tb=el("button","act tw");tb.type="button";tb.append(icon(d.k==="lab"?"chat":"pencil"),document.createTextNode(d.k==="lab"?"Comment":"Tweak it"));acts.append(tb);
+  /* the buttons. Belle, Dec 10 3:10 PM: "instead of these - say done, approve, not approved, tweak" */
+  const lab=d.k==="lab";let nAct=0;
+  if(d.k==="wo"&&!opts.length){const db=el("button","act done");db.type="button";db.append(icon("check"),document.createTextNode("Done"));db.title="You already did it yourself";db.onclick=()=>run(()=>decDone(d),"Done");acts.append(db);nAct++}
+  if(!opts.length){const yb=el("button","act yes");yb.type="button";yb.append(icon("up"),document.createTextNode(lab?"Pursue":"Approve"));yb.onclick=()=>yes(null);acts.append(yb);nAct++}
+  const nb=el("button","act no");nb.type="button";nb.append(icon("down"),document.createTextNode(lab?"Park":"Not approved"));nb.onclick=()=>run(()=>decNo(d));acts.append(nb);
+  const tb=el("button","act tw");tb.type="button";tb.append(icon(lab?"chat":"pencil"),document.createTextNode(lab?"Comment":"Tweak"));acts.append(tb);
+  if(nAct===2)acts.classList.add("four");
   if(opts.length)acts.classList.add("two");
   body.append(acts);
   const later=el("button","later");later.type="button";later.append(icon("clock","width:15px;height:15px"),document.createTextNode("Skip for now · ask me tomorrow"));
