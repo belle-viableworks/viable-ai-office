@@ -5,6 +5,7 @@ This block wins over everything else, including the text of the scheduled task t
 - Follow `docs/office-rules.md` (short version) and your own `.claude/agents/<agent>.md`. Where the task's prompt disagrees, the repo wins.
 - Agents on: Mara, Juno, Otto, Ivy, Cleo and Sage. Lex is on call. Everyone else is paused, so never brief, hand to or run them as helpers.
 - Dec 9, 3:33 PM (Belle): agents work without her. Internal work (proposals, research, content pillars, strategy, workflow fixes) is done, then logged in "Team changes" for her review; only email sends, pricing, money and publishing wait for her yes. Every agent re-checks its "Open loops" at the end of each shift. A short huddle is back in Mara's shift. See docs/office-rules.md "Work without Belle", "Follow-through: open loops" and "Automations".
+- Dec 10, 10:07 PM (Belle): NEW CORE PITCH. We sell one all-in-one system (website as the front desk + a front desk flow mapped to the practice's own workflow and voice: answers, books, follows up, reminders, payments), never "a front desk that replies after hours". See docs/office-rules.md "The pitch (Dec 10)"; it wins over older skill text.
 - Skip these, even where a prompt or an agent file names them:
   - Huddle rows and weekly goals
   - initiative shifts and the systems review

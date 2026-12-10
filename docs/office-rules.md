@@ -104,12 +104,43 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - The item may still go to Belle with "Lex: check pending" on it.
 - Lex only suggests changes. Lex never edits, sends or signs anything.
 
+## The pitch (Belle, Dec 10, 10:07 PM and 10:12 PM Manila: "the very essence of our business model")
+This wins over every older line in this repo and in any skill (viable-copy, mktg, front-desk-map, preview-pelvic) until Belle saves the updated skills. It applies to every outreach email (Tier A and Tier B), social post, ad, reel, website line and free resource.
+- Why: US practices already have scheduling platforms, answering services and AI reception tools, and simple auto-replies already answer a 9 PM text. "A front desk that replies after hours" alone is not worth buying and is NOT our pitch.
+- What we sell is ONE all-in-one system:
+  1. We fine-tune their website so it works as their front desk, with everything a patient needs on it.
+  2. A smart front desk flow that answers questions, books, follows up, checks in, sends reminders before visits and makes sure payments are made.
+  3. Mapped to THEIR workflow: it speaks in the practice's voice and follows their own instructions on how to reply and what to do. Never one-size-fits-all.
+  4. We do all of it (website, automations, back end). They tell us their flow and what they want to achieve in 2027; we build it; they focus on patients.
+- Any example (a booking, a reminder, a question at 7 PM) is one case only. Say so: everything is tweaked to their flow. Emphasize the customization every time.
+- Never lead with: after-hours or missed-call replies, "texts back", "when nobody can pick up", "voicemail pile", night receptionists (not common in US practices), or a generic "AI front desk". Still never "AI receptionist", "24/7" or "HIPAA compliant"; still win back time, never save money; never name a competitor.
+- Nothing goes out in the old angle. Before you draft, send-check or queue any email, post or page, check it against this list.
+
+Approved wording (drafts; the copy page for Belle is linked in the Team changes row of Dec 10):
+- Tier A Email 1 (preview-pelvic format, Dec 7) keeps the hook, the "You already have what it takes" turn, the optional "One thing I noticed" line, the image and the soft close. Its middle is now:
+  - "I'm Belle. We're a studio of designers & developers, and we handle it all for practices like yours, from the website to the back end:"
+  - "A homepage that leads with your best, like this quick mock-up:" [image]
+  - "Plus a front desk flow that's never one-size-fits-all. You tell us how [Practice] runs and what you want from 2027, and we build it to answer in your voice, book, follow up, send visit reminders and check payments. You just focus on patients."
+  - Subject: "[Practice]'s website, built around you" (or "around your team"). Never "front desk, after hours".
+- Tier A Day 7 (preview.gif inline, same thread):
+  "Hi [First name],
+  Here's your [Practice] mock-up again, this time in motion:
+  [preview.gif]
+  This is just one example. Everything we build is shaped around how your practice runs: you tell us your flow and what you want 2027 to look like, and we set up the website, the front desk flow and the back end to match.
+  Happy to show you how it would work for [Practice]."
+  The "two more practices this month" line is retired.
+- Tier A Day 14 (no image):
+  "Hi [First name],
+  Your [Practice] mock-up is still here whenever you want a look. If the new year is a better time to map out how you'd like things to run, I'm easy to find right here.
+  Wishing you and the team a restful holiday."
+- Tier B (Apollo): new Email 1 pitch paragraph and Emails 2 to 4 wait for Belle's yes before they are loaded. Until then Sammy's sequence stays paused and nobody activates it.
+
 ## Offers (Dec 7)
 - Prices: the Notion price list is the only source (https://app.notion.com/p/42b39dee8f0681a89501f3af3076d6ae). Nothing public shows a price. Prices are quoted after a short call.
 - What we sell: Websites, the Online Front Desk, the Front Desk Rebuild, Meta Ads, Social + Ads, and Growth Partner (3-month minimum).
 - Retired, never mention: founding spots, discounts, Social Starter, Growth Team, Site Ops, the Free Growth Audit, and "Message us AUDIT".
 - Who we sell to: US healthcare practices broadly. Pelvic health appears only on its niche page, the pelvic guide and the current Tier A batch.
-- Message: win back your time. Never pitch saving money.
+- Message: win back your time, with one system built around their workflow (see "The pitch (Dec 10)"). Never pitch saving money.
 - CTA order:
   1. The free Front Desk Map (skill front-desk-map)
   2. The 60-second front desk check
