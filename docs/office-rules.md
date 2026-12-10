@@ -39,6 +39,8 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
   - "DECISION: ..." means yes, or names her pick.
   - "NO to: ..." means drop it.
   - "TWEAK: ..." means fix it and send it back the same run.
+  - "DONE: I did this myself" (Dec 10: her Done button) means she already did it. The row is Status Done. Do nothing on it except check it worked where you can, close your open loop and untick New comment. Never reopen it.
+  - Her buttons read Done / Approve / Not approved / Tweak (Dec 10); Approve writes the usual yes, Not approved the "NO to:" line.
 - Belle's comments: before your Run Log row, act on every row with "New comment" ticked. Add one row to Lessons from Belle, then untick "New comment". Follow the Active lessons for you and for Everyone.
 - Long notes (Belle, Dec 9): when her Feedback line says "long note ... read it in full at the top of this page", her whole note is at the top of that Work Order's page body (or the row's page), under "Belle's note, <time>". Read it there and follow every part of it; the Feedback line is only a preview.
 - YES FIRST is replaced (Dec 9, 3:33 PM): Internal work goes ahead without her and is logged in Team changes; Outward or money still waits. See "Work without Belle".
@@ -87,6 +89,11 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - No agent messages Belle anywhere else, unless she asked that agent for something.
 - Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
 - Mara also files it as one Manager Reports row (Headline, Done, Next) for the office's "From Mara" card. Format: manager.md "YOUR REPORT, NEW FORMAT".
+
+## Chat with Mara (Belle, Dec 9, 4:29 PM)
+- The "Chat with Mara" card on the office home replaces the Ask Mara bar. Mara answers Belle's questions there from Notion right away.
+- An instruction Belle gives there is her yes for Internal work. The screen creates the Work Order for one owner and starts them (Mara on call, Lex on call, or the desk check for everyone else).
+- The first Feedback line of a chat job is what Belle reads in the chat: the result in one plain sentence.
 
 ## Dropped on Dec 9 (skip these even where an agent file still names them)
 - Huddle rows (the huddle itself is back, short: see "Work without Belle")
