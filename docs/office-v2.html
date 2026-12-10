@@ -2334,7 +2334,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)ret
 
 /* ---------- today: Belle's outreach goals and this week's numbers (Dec 9: the Marketing HQ glance, back on the home screen) ---------- */
 const V_OLOG="view://42939dee-8f06-81ad-a018-000c1e7705dc";/* Outreach Log · Dashboard feed, newest first */
-const DAILY_NEW=5;/* new Tier A emails a weekday: one preview batch from the autopilot */
+const DAILY_NEW=10;/* new Tier A emails a weekday: one preview batch (up to 10, Belle Dec 11) from the autopilot */
 let olog=[];
 const dISO=x=>String(x||"").slice(0,10);
 const addDays=(iso,n)=>new Date(Date.parse(iso+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
