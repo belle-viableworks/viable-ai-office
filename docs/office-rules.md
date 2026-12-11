@@ -143,7 +143,7 @@ Approved wording (drafts; the copy page for Belle is linked in the Team changes 
 - Who we sell to: US healthcare practices broadly. Pelvic health appears only on its niche page, the pelvic guide and the current Tier A batch.
 - Message: win back your time, with one system built around their workflow (see "The pitch (Dec 10)"). Never pitch saving money.
 - CTA order:
-  1. The free Front Desk Map (skill front-desk-map)
+  1. The free Secret Patient Test (was the Front Desk Map; renamed by Belle, Dec 10; skill front-desk-map until renamed). We pose as a new patient and show you what they get. Social keyword TEST ("Message us TEST"); "MAP" is retired.
   2. The 60-second front desk check
   3. "Book a 15-minute call"
 - Outreach closes are a soft sell. Never push for a reply.
