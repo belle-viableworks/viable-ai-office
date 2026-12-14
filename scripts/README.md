@@ -34,7 +34,7 @@ Secrets (repo Actions settings; only the repo owner can add them):
 - `GOOGLE_SA_JSON`: the whole JSON key of the read-only service account "office-numbers" (Viewer in GA4, Restricted in Search Console). Never put it in Notion, the Desk log or an email to a group.
 - `GA4_PROPERTY_ID`: the numeric GA4 property id.
 - `GSC_SITE`: the Search Console property, e.g. `sc-domain:viable-works.com` or `https://www.viable-works.com/`.
-- `NOTION_TOKEN`: as above.
+- `NOTION_WEBSITE_TOKEN`: a Notion internal integration ("Viable office numbers") connected ONLY to the Website numbers table. Kept apart from `NOTION_TOKEN` on purpose: adding `NOTION_TOKEN` would also switch on the old housekeeping jobs in `office.yml`.
 
 First run: Actions, "Website numbers", Run workflow, weeks = 8 (fills the sparklines). Without the secrets the job skips quietly.
 Try without writing: `python3 website_numbers.py --dry-run --weeks 2`. Tests: `python3 tests/test_website_numbers.py`.
