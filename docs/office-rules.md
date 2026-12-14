@@ -125,7 +125,7 @@ This wins over every older line in this repo and in any skill (viable-copy, mktg
 - Nothing goes out in the old angle. Before you draft, send-check or queue any email, post or page, check it against this list.
 
 Approved wording (drafts; the copy page for Belle is linked in the Team changes row of Dec 10):
-- Tier A Email 1 (preview-pelvic format, Dec 7) keeps the hook, the "You already have what it takes" turn, the optional "One thing I noticed" line, the image and the soft close. Its middle is now:
+- Tier A Email 1: replaced by "Cold email style (Dec 14)" below; kept here as history. (Old: preview-pelvic format, Dec 7) keeps the hook, the "You already have what it takes" turn, the optional "One thing I noticed" line, the image and the soft close. Its middle is now:
   - "I'm Belle. We're a studio of designers & developers, and we handle it all for practices like yours, from the website to the back end:"
   - "A homepage that leads with your best, like this quick mock-up:" [image]
   - "Plus a front desk flow that's never one-size-fits-all. You tell us how [Practice] runs and what you want from 2027, and we build it to answer in your voice, book, follow up, send visit reminders and check payments. You just focus on patients."
@@ -141,7 +141,24 @@ Approved wording (drafts; the copy page for Belle is linked in the Team changes 
   "Hi [First name],
   Your [Practice] mock-up is still here whenever you want a look. If the new year is a better time to map out how you'd like things to run, I'm easy to find right here.
   Wishing you and the team a restful holiday."
-- Tier B (Apollo): new Email 1 pitch paragraph and Emails 2 to 4 wait for Belle's yes before they are loaded. Until then Sammy's sequence stays paused and nobody activates it.
+- Tier B (Apollo): Belle approved the Dec 10 copy on Dec 10 and it is loaded. Since Dec 14, Email 1 follows "Cold email style (Dec 14)" below.
+
+## Cold email style (Belle, Dec 14, 4:02 PM Manila)
+Belle chose this as THE first-email style for Tier A (preview emails from belle@) and Tier B (Sammy's Apollo sequence). It wins over the Email 1 wording in "The pitch (Dec 10)" above and in the preview-pelvic skill. The pitch rules (custom system, help the team, never replace it, win back time) still apply. Samples and reasoning: https://claude.ai/artifact/MUyeQJ95UUqhsuxMUaJtRc
+- Subject: "<First name> - <short hook>", hook under 6 words. Follow-ups reply in the same thread with "Re: <same subject>".
+- Greeting: "Hi <First name> -" (space, hyphen), never "Hi <First name>,". Use it on follow-ups too.
+- Line 1 is about THEM: what their focus means for their day (or for their patient's), built on one true, checkable detail from their site. Don't just repeat their site back, and don't open with a compliment.
+- Line 2: who we are in one plain sentence tied to that pain. Tier A: "I'm Belle. We build practice websites and the system behind them, set up around how <Practice> already runs." (or a close variant). Tier B: "I'm Sammy, with Viable Works. ..." in the same spirit.
+- Line 3: "You do the <their work>, we handle the <our work>." Never "we handle your front desk" or anything that reads as replacing staff: say "we take the repeat work off your team" or similar.
+- One small proof ask, never a call:
+  - Tier A: the homepage mock-up sits inline before line 3, and the ask is "Want the clickable version?"
+  - Tier B: "Open to seeing a free preview of what that could look like for <Practice>?" (or "Can I send you a free preview...").
+- 50 to 90 words, not counting greeting, sign-off and footer.
+- Sign-off: Tier A "Belle, Viable Works". Apollo "Sammy, Viable Works" (it goes from Sammy's inbox). The opt-out line and the Phoenix postal address stay under it.
+- No em or en dashes, no links in Email 1, no prices, no tool or competitor names, no Secret Patient Test or Front Desk Map as the cold ask.
+- Three angles; pick the one the lead's detail supports best and rotate across a batch: Pain (the extra calls and questions their setup creates), Time (where the owner's day goes), Patient experience (what a new patient goes through on the site).
+- Log the angle: Outreach Log Notes start with "Style Dec 14 · angle: <Pain|Time|Patient experience>". Compare replies by angle around Dec 28 (Mara's report).
+- Apollo: write the full Email 1 per contact as a step override (not only the Observation line). After any copy change to enrolled contacts, pause and resume the sequence (steps unchanged) so queued drafts rebuild. The shared templates still hold the older text as a fallback; every contact must have overrides.
 
 ## Offers (Dec 7)
 - Prices: the Notion price list is the only source (https://app.notion.com/p/42b39dee8f0681a89501f3af3076d6ae). Nothing public shows a price. Prices are quoted after a short call.
