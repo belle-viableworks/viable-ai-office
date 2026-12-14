@@ -147,7 +147,12 @@ Approved wording (drafts; the copy page for Belle is linked in the Team changes 
 Belle chose this as THE first-email style for Tier A (preview emails from belle@) and Tier B (Sammy's Apollo sequence). It wins over the Email 1 wording in "The pitch (Dec 10)" above and in the preview-pelvic skill. The pitch rules (custom system, help the team, never replace it, win back time) still apply. Samples and reasoning: https://claude.ai/artifact/MUyeQJ95UUqhsuxMUaJtRc
 - Subject: "<First name> - <short hook>", hook under 6 words. Follow-ups reply in the same thread with "Re: <same subject>".
 - Greeting: "Hi <First name> -" (space, hyphen), never "Hi <First name>,". Use it on follow-ups too.
-- Line 1 is about THEM: what their focus means for their day (or for their patient's), built on one true, checkable detail from their site. Don't just repeat their site back, and don't open with a compliment.
+- Line 1 is about THEM, built only on what we SAW: one true, checkable detail from their site, Google profile or reviews (use the lead's Notion "Observation" when it has one). Don't just repeat their site back, and don't open with a compliment.
+- Line 1 never guesses (Belle, Dec 15, after OrthoPelvic replied "absolutely not true and a horrible sales pitch"):
+  - Never state as fact what their patients think, feel, ask or do, or how their team spends its day. Banned shapes: "patients aren't sure / don't know which...", "most call to check...", "every new mom asks...", "that call lands on your team", "your front desk is juggling...", "takes a big part of your team's day".
+  - Never tie their name, specialty mix or service list to confusion or a problem.
+  - Any pain goes in as a question ("Do most new patients know which visit to book, or does that get sorted out on the phone?") or as a general pattern with no "you" in it ("For a lot of multi-service practices, ..."), never as a claim about them.
+  - Self-check before every Email 1, Tier A and Tier B: "Could the owner read line 1 and say 'that's not true'?" If maybe, rewrite it as a question or drop it. Second check: "Would I say this to their face?"
 - Line 2: who we are in one plain sentence tied to that pain. Tier A: "I'm Belle. We build practice websites and the system behind them, set up around how <Practice> already runs." (or a close variant). Tier B: "I'm Sammy, with Viable Works. ..." in the same spirit.
 - Line 3: "You do the <their work>, we handle the <our work>." Never "we handle your front desk" or anything that reads as replacing staff: say "we take the repeat work off your team" or similar.
 - One small proof ask, never a call:
@@ -156,7 +161,7 @@ Belle chose this as THE first-email style for Tier A (preview emails from belle@
 - 50 to 90 words, not counting greeting, sign-off and footer.
 - Sign-off: Tier A "Belle, Viable Works". Apollo "Sammy, Viable Works" (it goes from Sammy's inbox). The opt-out line and the Phoenix postal address stay under it.
 - No em or en dashes, no links in Email 1, no prices, no tool or competitor names, no Secret Patient Test or Front Desk Map as the cold ask.
-- Three angles; pick the one the lead's detail supports best and rotate across a batch: Pain (the extra calls and questions their setup creates), Time (where the owner's day goes), Patient experience (what a new patient goes through on the site).
+- Three angles; pick the one the lead's detail supports best and rotate across a batch: Pain (asked as a question, never stated: what their setup might mean for calls and questions), Time (where the owner's day goes), Patient experience (what a new patient goes through on the site).
 - Log the angle: Outreach Log Notes start with "Style Dec 14 · angle: <Pain|Time|Patient experience>". Compare replies by angle around Dec 28 (Mara's report).
 - Apollo: write the full Email 1 per contact as a step override (not only the Observation line). After any copy change to enrolled contacts, pause and resume the sequence (steps unchanged) so queued drafts rebuild. The shared templates still hold the older text as a fallback; every contact must have overrides.
 
