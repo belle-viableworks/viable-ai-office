@@ -21,7 +21,7 @@ jobs:
         with: {python-version: "3.12"}
       - name: Pull GA4 and Search Console into Notion
         run: |
-          if [ -z "$GOOGLE_SA_JSON" ] || [ -z "$NOTION_TOKEN" ]; then echo "GOOGLE_SA_JSON or NOTION_TOKEN is not set yet. Skipping."; exit 0; fi
+          if [ -z "$GOOGLE_SA_JSON" ] || [ -z "$NOTION_TOKEN" ]; then echo "GOOGLE_SA_JSON or NOTION_WEBSITE_TOKEN is not set yet. Skipping."; exit 0; fi
           pip install --quiet google-auth requests
           python scripts/website_numbers.py --weeks "${WEEKS:-2}"
         env:
@@ -29,4 +29,4 @@ jobs:
           GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GSC_SITE: ${{ secrets.GSC_SITE }}
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_WEBSITE_TOKEN }}  # its own key: only the Website numbers table; NOTION_TOKEN would also switch on office.yml
