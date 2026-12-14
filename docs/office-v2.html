@@ -2056,6 +2056,8 @@ const V_DESKB="https://www.notion.so/42b39dee8f0681d5ae7dfabf6377f4e3?v=42b39dee
 const V_LAB="https://www.notion.so/42b39dee8f06814081f0c5bad30fc785?v=42b39dee8f0681acaa11000c98879825";
 const DESK_URL="https://app.notion.com/p/42b39dee8f068159abbaf3e457b7e267";
 let vDone=[],vOpen=[],deskV=[],deskB=[],lab=[];
+/* Belle, Dec 14: "why are we still seeing items he already said he finished?" A desk row that links a Marketing Tasks row is the same job as that task, so the task row stands for it (shown once) and a desk row whose task is closed never lingers. Only desk rows with no task show on their own. */
+const deskOwn=()=>deskV.filter(r=>!/[0-9a-f]{32}/.test(String(r.Task||"")));
 const labReady=()=>lab.filter(x=>x.Status==="Ready for Belle");
 
 const IC={
@@ -2889,7 +2891,7 @@ const ROOMS={
   const live=vOpen.filter(t=>!vGone.has(t.url)&&t.Status!=="Waiting"),parked=vOpen.filter(t=>!vGone.has(t.url)&&t.Status==="Waiting");
   /* Belle, Dec 9: "group this according to priorities, like website updates, portal updates, SEO updates", so she sees what matters most per area. Groups come from the task's words; the group with the most urgent item comes first. */
   const byDue=(a,c)=>vPr(a)-vPr(c)||String(a["date:Due:start"]||"9").localeCompare(String(c["date:Due:start"]||"9"));
-  const items=[...live.map(t=>({t,kind:"task",txt:t.Task,pr:vPr(t),due:t["date:Due:start"]})),...deskV.slice(0,5).map(r=>({t:r,kind:"desk",txt:r.Summary,pr:r["date:Due:start"]&&r["date:Due:start"]<today?0:2,due:r["date:Due:start"]}))];
+  const items=[...live.map(t=>({t,kind:"task",txt:t.Task,pr:vPr(t),due:t["date:Due:start"]})),...deskOwn().slice(0,5).map(r=>({t:r,kind:"desk",txt:r.Summary,pr:r["date:Due:start"]&&r["date:Due:start"]<today?0:2,due:r["date:Due:start"]}))];
   /* Belle, Dec 9: "add filters so that it's less overwhelming". Opens on Now (overdue, started, this week); Later and areas are one tap away. */
   const WHEN=[["now","Now",x=>x.pr<=2],["later","Later",x=>x.pr>2],["all","All",()=>true]];
   const wf=(WHEN.find(w=>w[0]===vFilt.when)||WHEN[0])[2];const byWhen=items.filter(wf);
@@ -2909,7 +2911,7 @@ const ROOMS={
     if(late)gh.append(kindChip(late+" overdue","k-money"));else if(doing)gh.append(kindChip("in progress","k-pick"));else if(top===2)gh.append(kindChip("this week","k-plan"));else gh.append(kindChip("later","k-dim"));
     vl.append(gh);
     L.forEach(it=>{if(it.kind==="task")vl.append(vRow(it.t,today));else{const r=it.t,dd=r["date:Due:start"];vl.append(liRow(cut(r.Summary||"(note)",100),[r.Type,"on the desk"].filter(Boolean).join(" · "),dd?fmtDate(dd):"",()=>owedCard(r,"desk")))}})});
-  if(!live.length&&!deskV.length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));vb.append(vl);
+  if(!live.length&&!deskOwn().length)vl.append(el("p","small",loaded.vo?"Nothing open for Vincent.":"Loading…"));vb.append(vl);
   if(parked.length){const pk=el("details","about");pk.append(el("summary",null,"Parked for later ("+parked.length+")"));const pl=el("div","list");parked.forEach(t=>pl.append(vRow(t,today,true)));pk.append(pl);vb.append(pk)}
   b.append(vb);
   /* 3. done this week: folded away so finished work doesn't crowd the screen */
@@ -3701,8 +3703,8 @@ function vincentText(){const today=manilaISO();const open=vOpen.filter(t=>!vGone
   const line=t=>"- "+plain(t.Task||"(task)")+(t["date:Due:start"]?" (due "+fdShort(t["date:Due:start"])+")":"")+(num(t["Times pushed"])>1?", pushed "+num(t["Times pushed"])+"x":"")+(t["Done when"]?". Done when: "+cut(plain(t["Done when"]),90):"");
   const L=["Hi Vincent,","","Here's your list from the shared desk ("+fdShort(today)+"):"];
   if(late.length)L.push("","Overdue:",...late.map(line));if(rest.length)L.push("",late.length?"Next:":"Open:",...rest.slice(0,10).map(line));
-  if(deskV.length)L.push("","On the desk for you:",...deskV.slice(0,5).map(r=>"- "+plain(r.Summary||"(note)")+(r["date:Due:start"]?" (by "+fdShort(r["date:Due:start"])+")":"")));
-  if(!late.length&&!rest.length&&!deskV.length)L.push("","Nothing open right now. Thank you!");
+  if(deskOwn().length)L.push("","On the desk for you:",...deskOwn().slice(0,5).map(r=>"- "+plain(r.Summary||"(note)")+(r["date:Due:start"]?" (by "+fdShort(r["date:Due:start"])+")":"")));
+  if(!late.length&&!rest.length&&!deskOwn().length)L.push("","Nothing open right now. Thank you!");
   L.push("","Tick things off or answer on the shared desk: "+DESK_URL,"Your to-do list: "+VINCENT_TODO,"","Thanks,","Belle");return L.join("\n")}
 let vMail=false;
 const VINCENT_GUIDE=["Vincent posts updates and asks on the shared desk in Notion. Each ask for you becomes one decision here.","Copy his list or email it to him in one tap. Mara also sends him one reminder every Friday.","He ticks tasks done in Notion, and they show under Done this week."];
