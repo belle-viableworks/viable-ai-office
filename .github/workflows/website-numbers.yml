@@ -1,0 +1,32 @@
+name: Website numbers (GA4 + Search Console)
+# Plain Python, no Claude usage. Fills the Notion "Website numbers" table that the office Website tab reads.
+# Times are UTC: 21:23 UTC = 5:23 AM Manila, every day. Skips quietly until the secrets are added.
+on:
+  schedule:
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: "Weeks to refresh, newest first (first run: 8)"
+        default: "2"
+permissions:
+  contents: read
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Pull GA4 and Search Console into Notion
+        run: |
+          if [ -z "$GOOGLE_SA_JSON" ] || [ -z "$NOTION_TOKEN" ]; then echo "GOOGLE_SA_JSON or NOTION_TOKEN is not set yet. Skipping."; exit 0; fi
+          pip install --quiet google-auth requests
+          python scripts/website_numbers.py --weeks "${WEEKS:-2}"
+        env:
+          WEEKS: ${{ github.event.inputs.weeks }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GSC_SITE: ${{ secrets.GSC_SITE }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
