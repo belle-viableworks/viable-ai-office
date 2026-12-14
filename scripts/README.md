@@ -25,3 +25,16 @@ To move an agent from fixed shifts to wake-on-work: set its `wake` to `on_demand
 
 Try without changing anything: `python3 office_gate.py --dry-run` and `python3 office_health.py --dry-run`.
 Tests (offline, no network): `python3 tests/test_office.py`.
+
+## Website numbers (Belle, Dec 14: the office's Website tab)
+
+`website_numbers.py`, run nightly at 5:23 AM Manila by `.github/workflows/website-numbers.yml`. Pulls Search Console (impressions, clicks, CTR, position, top searches and pages) and GA4 (visitors, sessions, engaged sessions, visits sent by AI tools, lead events) into the Notion "Website numbers" table, one row per Mon to Sun week. A week is marked Complete 4 days after its Sunday (Google's data settles). No Claude tokens, $0.
+
+Secrets (repo Actions settings; only the repo owner can add them):
+- `GOOGLE_SA_JSON`: the whole JSON key of the read-only service account "office-numbers" (Viewer in GA4, Restricted in Search Console). Never put it in Notion, the Desk log or an email to a group.
+- `GA4_PROPERTY_ID`: the numeric GA4 property id.
+- `GSC_SITE`: the Search Console property, e.g. `sc-domain:viable-works.com` or `https://www.viable-works.com/`.
+- `NOTION_TOKEN`: as above.
+
+First run: Actions, "Website numbers", Run workflow, weeks = 8 (fills the sparklines). Without the secrets the job skips quietly.
+Try without writing: `python3 website_numbers.py --dry-run --weeks 2`. Tests: `python3 tests/test_website_numbers.py`.
