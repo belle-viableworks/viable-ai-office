@@ -1216,7 +1216,7 @@ const COMPASS_ID="42939dee8f06816586a0d0a85bacb59b";
 /* Notion escapes [ ] | $ ~ in text ("\\[Pick: ...\\]"), which made Your move lines read oddly and hid the pick buttons (Belle, Dec 9) */
 const txt=v=>String(v==null?"":v).replace(/<br\s*\/?>/g,"\n").replace(/\\([\[\]|$*_~#>()])/g,"$1");
 const OFFICE_URL="https://app.notion.com/p/42939dee8f068127a84ada1203e6e136";
-const SHIFTS={"Manager":"trig_01SuhmuTf9WYDZnr4c5uJqr3","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01M2Jps2Kzck78Px99FHZNFK","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
+const SHIFTS={"Manager":"trig_01SSmF9gQBzZMxEzwXWG3dMZ","Marketing manager":"trig_01X2XGxBzcWzD4QTGt3qdBva","Inbox":"trig_01FjjGg22d9QxrfWSeEe8hd3","Sales":"trig_011RmB3P15RKLsFWCVyFi2nj","Copywriter":"trig_01UMnXmvjNDqtx13NAhjzdKj","Researcher":"trig_014DyCfLAb3jDGanJt33wHJH","Outreach":"trig_01MddVEMvw6oxAkcrz7iBgdN","Figma designer":"trig_019fhdhmvmGviRGjCpPwyPHL","SEO/AEO specialist":"trig_01GoCuDT1tS9vnwUFPq17y2U","Editor":"trig_0199RRAuAsj7tb2BsAi1SjRL","Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
 /* agents with no weekly shift: a job given to them starts them right away (Nova, Dec 2) */
 const ONCALL_ONLY={"Meta ads":"trig_01L4voNTM7LhCFc5QrohqBee","Legal":"trig_01KG6v6AGDg9USR9kFAJi52n"};
 const onCallOnly=a=>!!(ONCALL_ONLY[a]&&mcp&&canShift);
@@ -3446,7 +3446,7 @@ function tierAProgress(){const D=journeyData(),w=el("div","lgoal tprog");const n
    Otto keeps the targets in Notion "Lead goals" and reviews them every Tuesday. */
 const V_LGOALS="view://43139dee-8f06-819b-b4f5-000cfee17f11",V_LLISTS="view://43139dee-8f06-818a-9f08-000c58d01b64";
 const DRIVE_LISTS="https://drive.google.com/drive/folders/1dDkv_ObNxQj36XK1B-qBkfwnAnxeelPR";
-const DESK_TRIG="trig_012DbdtXjqqyQyowRQatCTBR";/* desk check every 2 hours (Lean mode, Dec 9): works any New Work Order for the Core 6 */
+const DESK_TRIG="trig_0196i9Wf1dge1p7RWnU9zjVU";/* desk check every 2 hours (Lean mode, Dec 9): works any New Work Order for the Core 6 */
 let lgoals=[],llists=[];
 const tierCount=k=>leads.filter(x=>x.Tier===k&&!["Not a fit","Do not contact"].includes(x.Stage)).length;
 function tierGoals(){const rows=["A","B"].map(k=>lgoals.find(g=>plain(g.Tier)===k)).filter(Boolean);if(!rows.length)return null;
