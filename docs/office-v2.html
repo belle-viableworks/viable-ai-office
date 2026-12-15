@@ -2190,7 +2190,7 @@ async function decYes(d,choice){
   if(/^approve preview batch/i.test(String(w.Request||""))&&!/^not these/i.test(String(choice||""))&&mcp&&canShift){try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:AUTOPILOT});return"Your Email 1 drafts are being made now. They land in Gmail Drafts in about 30 minutes."}catch(e){}}
   const fast=await afterYes(w);return fast?who+" got your yes and starts now.":who+" got your yes and takes it from here next shift.";
 }
-const AUTOPILOT="trig_01WGDhbySoj22wzD9ACEX9wZ";/* Tier A outreach autopilot: approved batch -> Email 1 drafts */
+const AUTOPILOT="trig_015TuNwyDyhJoJfsSDSpr3BB";/* Tier A outreach autopilot: approved batch -> Email 1 drafts */
 /* X on a decision: closes it without making anyone redo it. Undo for a few seconds. */
 async function decDismiss(d){if(!mcp)return;const k=d.key;answered.add(k);renderAll();
   try{if(d.k==="lab"){await labSet(d.x,"Parked","Not interested (closed with X on the office).");undoToast("Closed. Vincent's idea is parked.",null);return}
@@ -2414,7 +2414,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)ret
 
 /* ---------- today: Belle's outreach goals and this week's numbers (Dec 9: the Marketing HQ glance, back on the home screen) ---------- */
 const V_OLOG="view://42939dee-8f06-81ad-a018-000c1e7705dc";/* Outreach Log · Dashboard feed, newest first */
-const DAILY_NEW=10;/* new Tier A emails a weekday: one preview batch (up to 10, Belle Dec 11) from the autopilot */
+const DAILY_NEW=5;/* new Tier A emails a weekday: one preview batch (up to 5, Belle Dec 15) from the autopilot */
 let olog=[];
 const dISO=x=>String(x||"").slice(0,10);
 const addDays=(iso,n)=>new Date(Date.parse(iso+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
@@ -3446,7 +3446,7 @@ function tierAProgress(){const D=journeyData(),w=el("div","lgoal tprog");const n
    Otto keeps the targets in Notion "Lead goals" and reviews them every Tuesday. */
 const V_LGOALS="view://43139dee-8f06-819b-b4f5-000cfee17f11",V_LLISTS="view://43139dee-8f06-818a-9f08-000c58d01b64";
 const DRIVE_LISTS="https://drive.google.com/drive/folders/1dDkv_ObNxQj36XK1B-qBkfwnAnxeelPR";
-const DESK_TRIG="trig_01VvwChTSikPSvumq4rFc5im";/* desk check 3 times a day, 9 AM, 1 PM, 5 PM Manila (Dec 14): works any New Work Order for the Core 6 */
+const DESK_TRIG="trig_01LJ9gHWDYvRgSkrqNsp8Wyb";/* 3 PM desk check + Vincent replies, weekdays (Dec 15): works any New Work Order for the Core 6 */
 let lgoals=[],llists=[];
 const tierCount=k=>leads.filter(x=>x.Tier===k&&!["Not a fit","Do not contact"].includes(x.Stage)).length;
 function tierGoals(){const rows=["A","B"].map(k=>lgoals.find(g=>plain(g.Tier)===k)).filter(Boolean);if(!rows.length)return null;
