@@ -2190,7 +2190,7 @@ async function decYes(d,choice){
   if(/^approve preview batch/i.test(String(w.Request||""))&&!/^not these/i.test(String(choice||""))&&mcp&&canShift){try{await mcp.callTool(CCR,"fire_trigger",{trigger_id:AUTOPILOT});return"Your Email 1 drafts are being made now. They land in Gmail Drafts in about 30 minutes."}catch(e){}}
   const fast=await afterYes(w);return fast?who+" got your yes and starts now.":who+" got your yes and takes it from here next shift.";
 }
-const AUTOPILOT="trig_01WGDhbySoj22wzD9ACEX9wZ";/* Tier A outreach autopilot: approved batch -> Email 1 drafts */
+const AUTOPILOT="trig_01Gjj2m1hyX7GdY4vMpBUhVh";/* Tier A outreach autopilot: approved batch -> Email 1 drafts */
 /* X on a decision: closes it without making anyone redo it. Undo for a few seconds. */
 async function decDismiss(d){if(!mcp)return;const k=d.key;answered.add(k);renderAll();
   try{if(d.k==="lab"){await labSet(d.x,"Parked","Not interested (closed with X on the office).");undoToast("Closed. Vincent's idea is parked.",null);return}
