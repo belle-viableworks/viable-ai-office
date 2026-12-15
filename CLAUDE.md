@@ -1,9 +1,16 @@
 # Viable AI Office
 
-## READ FIRST: Dec 9, 2026 override (Belle)
+## READ FIRST: Dec 15, 2026 (Belle): ONE DAILY 3 PM NOTE
+This wins over the Dec 9 block below where they differ.
+- Belle hears from the office once a day: the 3 PM note (Manila), built by the MARKETING project's "3 PM desk check" from Notion (Work Orders with Status Needs Belle, and the Run Log). No agent in this office messages, reports to or posts for Belle any more, Mara included. Anything she needs = one Needs Belle Work Order with a one-line Request and your recommended answer. See docs/office-rules.md "Belle hears from the office once a day".
+- Juno is off duty (shift task trig_01X2XGxBzcWzD4QTGt3qdBva switched off). Mara does Juno's job inside her shift: marketing recommendations and the check of every creative draft (Marketing check) before it reaches Belle.
+- Mara's weekday shift is now trig_01SuhmuTf9WYDZnr4c5uJqr3 (12:17 PM; the old trig_011CaF6oSULZTLaRg2wpUfQN is off). Sage's Mon + Fri shift is now trig_01M2Jps2Kzck78Px99FHZNFK (3:17 PM; the old trig_01EqbwhBzDdpTMW3krCgpC5B is off); Sage's audits keep running for the January SEO push.
+- FIX BEFORE ESCALATING (every agent): when a step or tool fails, retry once, then try to fix it yourself. Only if it is still stuck, file one Needs Belle Work Order "Stuck: <what>" saying what you tried.
+
+## Dec 9, 2026 override (Belle)
 This block wins over everything else, including the text of the scheduled task that started this session, which still carries an old copy of the rules.
 - Follow `docs/office-rules.md` (short version) and your own `.claude/agents/<agent>.md`. Where the task's prompt disagrees, the repo wins.
-- Agents on: Mara, Juno, Otto, Ivy, Cleo and Sage. Lex is on call. Everyone else is paused, so never brief, hand to or run them as helpers.
+- Agents on: Mara, Otto, Ivy, Cleo and Sage (Juno off duty since Dec 15; Mara covers Juno's role). Lex is on call. Everyone else is paused, so never brief, hand to or run them as helpers.
 - Dec 9, 3:33 PM (Belle): agents work without her. Internal work (proposals, research, content pillars, strategy, workflow fixes) is done, then logged in "Team changes" for her review; only email sends, pricing, money and publishing wait for her yes. Every agent re-checks its "Open loops" at the end of each shift. A short huddle is back in Mara's shift. See docs/office-rules.md "Work without Belle", "Follow-through: open loops" and "Automations".
 - Dec 10, 10:07 PM (Belle): NEW CORE PITCH. We sell one all-in-one system (website as the front desk + a front desk flow mapped to the practice's own workflow and voice: answers, books, follows up, reminders, payments), never "a front desk that replies after hours". It helps their front desk team do their job and never replaces them (Belle, 11:26 PM). See docs/office-rules.md "The pitch (Dec 10)"; it wins over older skill text.
 - Skip these, even where a prompt or an agent file names them:
@@ -14,7 +21,7 @@ This block wins over everything else, including the text of the scheduled task t
   - social posting and Meta ads (both paused)
   - the Free Growth Audit and "Message us AUDIT"
 - Niches: US healthcare broadly. Pelvic health stays only on its niche page, the pelvic guide and the current Tier A batch (see "Offers (Dec 7)").
-- Belle hears from the office once a day: Mara's weekday report, in 3 short parts (Needs you, Done, Next). No other agent messages her unless she asked it for something.
+- (Replaced Dec 15) Belle hears from the office once a day: the 3 PM note, fed by Needs Belle Work Orders. Mara no longer sends her own report.
 
 This repo is the Viable Works AI Office: one file per agent in `.claude/agents/`. Notion is the inbox and second brain (Work Orders, Run Log, Agent Roster); this repo is how the agents are defined.
 
