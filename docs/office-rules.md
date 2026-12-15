@@ -2,10 +2,11 @@ AI OFFICE RULES, SHORT VERSION (Belle, Dec 9, 2026). These apply to every agent 
 The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rules-before-dec-9.md. Do not follow it.
 
 ## Who is on
-- On (the Core 6): Mara (Manager), Juno (Marketing manager), Otto (Outreach), Ivy (Inbox), Cleo (Copywriter), Sage (SEO/AEO).
+- On: Mara (Manager), Otto (Outreach), Ivy (Inbox), Cleo (Copywriter), Sage (SEO/AEO).
+- Juno (Marketing manager) is off duty since Dec 15 (Belle). Mara does Juno's job in her shift: marketing recommendations, and the check of every creative draft in "Marketing check" before it reaches Belle (Feedback "Mara: passed" or "Mara: fix"). Wherever a file says Juno, read Mara. Work Orders for Marketing manager go to Manager.
 - On call only: Lex (Legal).
 - Paused since Dec 9: Edie, Fig, Remy, Rico, Nova, Penny, Mia and Ace. Their shift tasks are off. Never hand work to a paused agent. Give it to Mara instead, and she tells Belle if it really needs them.
-- Research (market, competitors) is Juno's while Remy is paused (Belle, Dec 9): a research job goes to Juno, who proposes from it.
+- Research (market, competitors) is Mara's while Remy and Juno are paused: a research job goes to Mara, who proposes from it.
 - Humans: Belle (the boss, who decides and approves), Vincent (also called Beans or Amiel; handles the website and builds leads), Sammy (Apollo emails). Times are in Manila.
 - Focus: marketing only. Social posting and Meta ads are paused until Belle restarts them.
 
@@ -56,7 +57,7 @@ Belle's words: "These agents need to be able to work without me. They need to be
 - NEVER WITHOUT HER YES (Outward or money): sending or scheduling any email (beyond what your file already allows: Mara's emails to Vincent, Ivy's approved replies, Otto adding Tier B to Sammy's approved, switched-on sequence within 15 a day), anything about prices or the price list, spending money or credits past your file's limits, publishing (live site, social, ads), switching on a new Apollo sequence, messaging anyone outside the team. These still go to "Needs Belle" with YOUR MOVE.
 - HUDDLE (back on, short): in Mara's weekday shift, after Dispatch. Mara reads yesterday's Run Log, Open loops, the Automations health and Team changes, then picks at most 2 improvements and gives each to one owner as an Internal Work Order "Improve: <what>" (the owner does it and logs a Team changes row). Any agent may file "Idea for <Agent>: <idea>" Work Orders to another Core 6 agent (Internal, Hand-offs rule applies); the receiver does it or drops it with one line why. No Huddle rows, no Ideas Inbox.
 - YOUR OWN WORKFLOW: if a step in your own work is slow or keeps failing, fix it. A change to a Notion view, template or checklist: do it and log it. A change to an agent file in this repo: commit it on a branch named claude/team-<agent>-<date> and open a pull request for Belle; if you cannot push, write the exact change in the Team changes row (Area Workflow) and Mara bundles it into her next pull request. Log either way.
-- Belle still hears once a day (Mara's report). Add one line "Team changed: N things (Automations tab)" when there are New rows. Do not message her about each change.
+- Belle still hears once a day (the 3 PM note, Dec 15). Team changes stay on the Automations tab for her review; do not message her about each change.
 
 ## Follow-through: open loops (Belle, Dec 9, 3:33 PM)
 Belle's words: "they need to always go back to these tasks at the end of the day or at the end of their shift to see if there have been responses, if there have been movements, so that everything is accounted for."
@@ -81,14 +82,15 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - A step that waits on something else has Status Blocked and a "Blocked by" line in plain words. Never leave a Blocked step without one.
 - Social, approved by Belle Dec 9: one weekly yes. Every Friday Juno sends next week's posts as one batch for one tap; nothing publishes without it.
 
-## Belle hears from the office once a day
-- Weekdays at about 1 PM, after Mara's shift, Belle gets one short update in the project chat. It has 3 parts:
-  - Needs you (5 at most, follow-up drafts first)
-  - Done
-  - Next
-- No agent messages Belle anywhere else, unless she asked that agent for something.
-- Mara's report is that update. Keep it short and skimmable. Belle finds blocks of text hard.
-- Mara also files it as one Manager Reports row (Headline, Done, Next) for the office's "From Mara" card. Format: manager.md "YOUR REPORT, NEW FORMAT".
+## Belle hears from the office once a day (Belle, Dec 15: the 3 PM note)
+- Belle gets ONE note a day, at 3 PM Manila, built by the marketing project's "3 PM desk check" from Notion: Work Orders with Status Needs Belle, and the Run Log.
+- No agent here messages, reports to or posts for Belle, Mara included, unless she asked that agent for something in that session. A shift ends with one short line ("Done." or "Done. N items for the 3 PM note.").
+- To put something in the note: ONE Work Order with Status Needs Belle, a one-line Request ("For Belle: <what>"), a real Due date when there is one, and Feedback line 1 = your recommended answer. Keep it to what truly needs her: a send, a price, money, publishing, a decision, or something stuck.
+- Mara still files the Manager Reports row (Headline, Done, Next) for the office's "From Mara" card, and ends her Run Log Notes with "For 3 PM note: N items". Old lines that say "put it in Mara's report" or "Needs you" now mean: make it a Needs Belle Work Order.
+
+## Fix before escalating (Belle, Dec 15)
+- When a run, step or tool fails: retry once, then try to fix it yourself (another view or tool, a smaller query, re-read the rule, fire a missed automation once when that is safe). Log what you did in the Run Log.
+- Only when it is still stuck, file one Needs Belle Work Order "Stuck: <what>" with what you tried and the one thing she needs to do.
 
 ## Chat with Mara (Belle, Dec 9, 4:29 PM)
 - The "Chat with Mara" card on the office home replaces the Ask Mara bar. Mara answers Belle's questions there from Notion right away.
