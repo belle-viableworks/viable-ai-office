@@ -90,10 +90,17 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
   4. Needs your yes: up to 5 approvals, each with a recommended answer and a link (Vincent's questions included; never his task progress).
   5. Today's to-do: up to 3 priorities in order; if nothing is actionable, one high-impact marketing task for the January push.
   6. One line from Sage when there is an SEO item.
+  7. Apollo credits (Belle, Dec 16): one line "Apollo credits: <X> left, about <Y> days at current pace (resets <date>)". X = lead_credit left_over from apollo_usage_stats_credit_usage_stats; pace = lead credits consumed this cycle / days since current_credit_cycle start_date, so it counts everything that spends them (Otto's pull, the Apollo "Lead feeder" workflow, enrichment). If credits would run out within 14 days AND before the reset, the line moves to the TOP of the note as "Heads-up: Apollo credits run out about <date>" with one recommendation (e.g. "Recommend: lower Otto's daily cap to <N>" or "pause the Lead feeder until <reset>").
 - She can answer in the note's thread; that run writes her DECISION lines and carries them out. The 1 PM chat update (trig_015UkGoG6zgPYk7hvqYkzLnL) is off.
 - No agent here messages, reports to or posts for Belle, Mara included, unless she asked that agent for something in that session. A shift ends with one short line ("Done." or "Done. N items for the 3 PM note.").
 - To put something in the note: ONE Work Order with Status Needs Belle, a one-line Request ("For Belle: <what>"), a real Due date when there is one, and Feedback line 1 = your recommended answer. Keep it to what truly needs her: a send, a price, money, publishing, a decision, or something stuck.
 - Mara still files the Manager Reports row (Headline, Done, Next) for the office's "From Mara" card, and ends her Run Log Notes with "For 3 PM note: N items". Old lines that say "put it in Mara's report" or "Needs you" now mean: make it a Needs Belle Work Order.
+
+## Apollo-side workflows (Belle, Dec 16)
+Two workflows built in Apollo itself (from the old OUTREACH project) keep running. Track them; never change, pause or copy them, and never build an office task that does the same job.
+- "Lead feeder": Apollo workflow "Daily PT practice owner research & qualification". Every weekday about 5 PM Manila it researches 10 practice owners and sorts them into Preview queue / Check by hand / Not a fit. Uses up to about 220 lead credits a month, from the same pool as Otto's pull.
+- "Reply catcher": tags replies to Sammy's sequence in Apollo.
+- Otto's pull skips anyone the Lead feeder already found, and the reply checks never double count what the Reply catcher tagged (outreach.md). The 3 PM note's credit line counts both.
 
 ## Pull requests merge themselves (Belle, Dec 16)
 - Belle does not want to be asked to merge. Every pull request to this rules repo (belle-viableworks/viable-ai-office) is merged by whoever opened it, squash, as soon as its checks pass and it has no conflict. Turn on auto-merge for it when GitHub allows; otherwise merge it yourself. Never ask Belle to merge, and never put a merge in the 3 PM note.
