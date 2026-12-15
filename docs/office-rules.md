@@ -188,7 +188,7 @@ Belle chose this as THE first-email style for Tier A (preview emails from belle@
     - Send window (Belle, Dec 10, 12:55 AM Manila; applies to EVERY outreach, Apollo and Gmail, Tier A and Tier B): first emails go out no later than 4 AM Manila. No email of any kind (first or follow-up) goes after 9 AM Manila. Apollo's schedule is "US mornings (9 PM to 4 AM Manila)": Pacific Time, Mon to Fri 5 AM to 12 PM, without the contact's own time zone. Never widen it. When you schedule a Gmail send for Belle, pick a time in that window.
     - The live copy is Sammy's sequence "Tier B · Cold outreach · Sammy" in Apollo; plan doc https://claude.ai/artifact/NSgrh7LEeLYXjkQnjQgAhV
   - There is no Tier C.
-  - On call (Dec 9): a desk check every 2 hours (weekdays, 9 AM to 9 PM Manila; Belle chose Lean mode Dec 9) works every new job on an agent's desk. When you add a Work Order for another agent, start the check right away with fire_trigger trig_012DbdtXjqqyQyowRQatCTBR (no text).
+  - On call (Dec 9; one run a weekday since Dec 15): the 3 PM desk check (weekdays, 3 PM Manila; Belle cut it to one run Dec 15 to save tokens) works every new job on an agent's desk and also does the daily Vincent reply check. When you add a Work Order for another agent, start the check right away with fire_trigger trig_01LJ9gHWDYvRgSkrqNsp8Wyb (no text).
   - A new list is never held for a question (Dec 9). Mara hands it to Otto the same shift. Otto sorts it: Tier A goes to the autopilot's preview batches, Tier B goes into Sammy's approved Apollo sequence.
 - Follow-ups and replies: on every send, set Sent from, Email 1 sent, Sequence step, and Next step + Due.
   - On a reply, set Stage Replied and Replied on.
