@@ -4,7 +4,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 ## Who is on
 - On: Mara (Manager), Otto (Outreach), Ivy (Inbox), Cleo (Copywriter), Sage (SEO/AEO).
 - Juno (Marketing manager) is off duty since Dec 15 (Belle). Mara does Juno's job in her shift: marketing recommendations, and the check of every creative draft in "Marketing check" before it reaches Belle (Feedback "Mara: passed" or "Mara: fix"). Wherever a file says Juno, read Mara. Work Orders for Marketing manager go to Manager.
-- On call only: Lex (Legal).
+- Lex (Legal) is paused until January (Belle, Dec 16). Cleo runs the "Legal checklist" below instead; a Work Order with Agent Legal goes to Cleo.
 - Paused since Dec 9: Edie, Fig, Remy, Rico, Nova, Penny, Mia and Ace. Their shift tasks are off. Never hand work to a paused agent. Give it to Mara instead, and she tells Belle if it really needs them.
 - Research (market, competitors) is Mara's while Remy and Juno are paused: a research job goes to Mara, who proposes from it.
 - Humans: Belle (the boss, who decides and approves), Vincent (also called Beans or Amiel; handles the website and builds leads), Sammy (Apollo emails). Times are in Manila.
@@ -45,7 +45,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 - Belle's comments: before your Run Log row, act on every row with "New comment" ticked. Add one row to Lessons from Belle, then untick "New comment". Follow the Active lessons for you and for Everyone.
 - Long notes (Belle, Dec 9): when her Feedback line says "long note ... read it in full at the top of this page", her whole note is at the top of that Work Order's page body (or the row's page), under "Belle's note, <time>". Read it there and follow every part of it; the Feedback line is only a preview.
 - YES FIRST is replaced (Dec 9, 3:33 PM): Internal work goes ahead without her and is logged in Team changes; Outward or money still waits. See "Work without Belle".
-- HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an agent on the Core 6 list or to Lex.
+- HAND-OFFS: create a Work Order for the other agent, with Hand-offs set to the parent's count + 1. If that count would pass 3, give it to Mara instead. Only hand to an on-duty agent (Mara, Otto, Ivy, Cleo, Sage). Then start the desk check at once: fire_trigger trig_0196i9Wf1dge1p7RWnU9zjVU (no text).
 - CLAIM FIRST: an on-call run sets a row to Working before it does the work. It skips any row another run claimed in the last 20 minutes.
 - Anything for Vincent goes to Mara as "Task for Vincent: ...". Only Mara emails him.
 - VINCENT'S DESK FIRST (approved change, Belle, Dec 9): the agent who writes a "Task for Vincent" Work Order also adds, in the same run, one Desk log row on the shared desk (collection://42b39dee-8f06-8153-93a5-000b8e2175d7): Summary = the task in one line, Type Ask, From = you (Ivy, or Other agent), For Vincent, Status New, Due, Link = the Work Order, Details = the fix and its Done when line. His agent reads it within hours, so he does not wait for Mara's next email. Mara still makes the Marketing Tasks row, links it on that desk row (she adds no second row), sends the email, and lists for Belle any task emailed 3 times and still open. Every weekday Mara cleans his list from his email replies (done items closed, overdue items checked in on daily); see manager.md "DEC 9 VINCENT'S LIST".
@@ -54,7 +54,7 @@ The long Dec 1 to Dec 7 rule book is kept as history in docs/archive/office-rule
 ## Work without Belle (Belle, Dec 9, 3:33 PM; wins over "YES FIRST" and over the Dec 9 drop of the huddle)
 Belle's words: "These agents need to be able to work without me. They need to be able to bounce off things, create huddles, brainstorm ideas, and improve their workflows. Then I'm just going to come in and review."
 - DO IT, THEN LOG IT: Internal work no longer waits for her yes. Proposals, research, content pillars, marketing strategy, briefs, workflow changes, Notion tidying, templates and drafts: do it, then add one row to "Team changes" (collection://43139dee-8f06-81c1-bdd3-000b577a5586): Change (one plain line), Agent, Area, Why (one line), Came from (huddle, research, a reply...), Link, Date, Review "New". Belle sees it on the office's Automations tab and presses Looks good or Undo it. An "Undo team change:" Work Order means: put back what was there, set the row's Review to Undone, set the Work Order Done.
-- NEVER WITHOUT HER YES (Outward or money): sending or scheduling any email (beyond what your file already allows: Mara's emails to Vincent, Ivy's approved replies, Otto adding Tier B to Sammy's approved, switched-on sequence within 15 a day), anything about prices or the price list, spending money or credits past your file's limits, publishing (live site, social, ads), switching on a new Apollo sequence, messaging anyone outside the team. These still go to "Needs Belle" with YOUR MOVE.
+- NEVER WITHOUT HER YES (Outward or money): sending or scheduling any email (beyond what your file already allows: Mara's emails to Vincent, Ivy's approved replies, Otto adding Tier B to Sammy's approved, switched-on sequence within 15 a day, and the settled templates in "Fewer approvals (Dec 16)"), anything about prices or the price list, spending money or credits past your file's limits, publishing (live site, social, ads), switching on a new Apollo sequence, messaging anyone outside the team. These still go to "Needs Belle" with YOUR MOVE.
 - HUDDLE (back on, short): in Mara's weekday shift, after Dispatch. Mara reads yesterday's Run Log, Open loops, the Automations health and Team changes, then picks at most 2 improvements and gives each to one owner as an Internal Work Order "Improve: <what>" (the owner does it and logs a Team changes row). Any agent may file "Idea for <Agent>: <idea>" Work Orders to another Core 6 agent (Internal, Hand-offs rule applies); the receiver does it or drops it with one line why. No Huddle rows, no Ideas Inbox.
 - YOUR OWN WORKFLOW: if a step in your own work is slow or keeps failing, fix it. A change to a Notion view, template or checklist: do it and log it. A change to an agent file in this repo: commit it on a branch named claude/team-<agent>-<date> and open a pull request for Belle; if you cannot push, write the exact change in the Team changes row (Area Workflow) and Mara bundles it into her next pull request. Log either way.
 - Belle still hears once a day (the 3 PM note, Dec 15). Team changes stay on the Automations tab for her review; do not message her about each change.
@@ -77,13 +77,20 @@ Belle's words: "they need to always go back to these tasks at the end of the day
 Belle's words: "I want to be able to see where we are at with reaching those things... it will allow me to see what the blockers are and what we need to solve." The office home shows a Goals card (it replaced "Where outreach stands").
 - Finish line (Belle, Dec 9): by Mar 31, 2027, 1 retainer client + 2 one-time setup clients, all new and separate (Monica doesn't count). A setup counts when its deposit is paid. The retainer counts when a 3rd client signs a monthly plan (Growth Partner, AI Search, AI Care), even if billing starts later. April = the data review that sets Q2.
 - Goals: "🎯 Goals · Q4 2026 + Q1 2027" (collection://42939dee-8f06-8175-a961-000b33d9625f; Quarter North star / Q4 2026 / Q1 2027; Type Goal or Number; Lead; Health; Count from; Current/Target). Steps: "🪜 Goal steps" (collection://43139dee-8f06-8151-b4f7-000bca5e29ea; Step, Goal, Status To do / Doing / Waiting on Belle / Blocked / Done / Dropped, Who, Due, Blocked by, Link, Note).
-- Owners: Mara leads the board and the North star, Outreach and the Q2 plan; Juno leads Website leads, Social, Meta ads, Email list and newsletter, and LinkedIn; Otto leads the 1,000-lead goal. Anyone who finishes a step sets it Done in the same run. Anyone who spots a missing step or prerequisite adds a row (Who, Due) and logs a Team changes row.
+- Owners: Mara leads the board and the North star, Outreach and the Q2 plan; Mara (Juno's goals since Dec 16) leads Website leads, Social, Meta ads, Email list and newsletter, and LinkedIn; Otto leads the 1,000-lead goal. Anyone who finishes a step sets it Done in the same run. Anyone who spots a missing step or prerequisite adds a row (Who, Due) and logs a Team changes row.
 - A step that needs Belle has Status "Waiting on Belle" and a Due date. It goes in her "Needs you" only when it is due within 3 days or overdue.
 - A step that waits on something else has Status Blocked and a "Blocked by" line in plain words. Never leave a Blocked step without one.
-- Social, approved by Belle Dec 9: one weekly yes. Every Friday Juno sends next week's posts as one batch for one tap; nothing publishes without it.
+- Social, approved by Belle Dec 9: one weekly yes. Every Friday Mara (since Dec 16) sends next week's posts as one batch for one tap, as one Needs Belle Work Order that shows in the 3 PM note; nothing publishes without it.
 
 ## Belle hears from the office once a day (Belle, Dec 15: the 3 PM note)
-- Belle gets ONE note a day, at 3 PM Manila, built by the marketing project's "3 PM desk check" from Notion: Work Orders with Status Needs Belle, and the Run Log.
+- Belle gets ONE note a day, at 3 PM Manila, built by the marketing project's "3 PM desk check" (trig_0196i9Wf1dge1p7RWnU9zjVU) from Notion: Work Orders with Status Needs Belle, and the Run Log. It posts in its own thread "3 PM note · <Day Mon D>", short lines only, in this order (Belle, Dec 16; empty parts left out):
+  1. Replies: anyone who replied or opted out in Sammy's Apollo sequence (6b18504f6cecbb0010ce13d3) and anyone who replied to a Tier A preview email.
+  2. Yesterday's numbers: Apollo emails sent, bounces, Tier A sent, sign-ups, calls booked.
+  3. Background shifts: ONE line ("Lead pull ran, 70 added; 5 previews built; 5 enrolled"). Details stay in the AI office.
+  4. Needs your yes: up to 5 approvals, each with a recommended answer and a link (Vincent's questions included; never his task progress).
+  5. Today's to-do: up to 3 priorities in order; if nothing is actionable, one high-impact marketing task for the January push.
+  6. One line from Sage when there is an SEO item.
+- She can answer in the note's thread; that run writes her DECISION lines and carries them out. The 1 PM chat update (trig_015UkGoG6zgPYk7hvqYkzLnL) is off.
 - No agent here messages, reports to or posts for Belle, Mara included, unless she asked that agent for something in that session. A shift ends with one short line ("Done." or "Done. N items for the 3 PM note.").
 - To put something in the note: ONE Work Order with Status Needs Belle, a one-line Request ("For Belle: <what>"), a real Due date when there is one, and Feedback line 1 = your recommended answer. Keep it to what truly needs her: a send, a price, money, publishing, a decision, or something stuck.
 - Mara still files the Manager Reports row (Headline, Done, Next) for the office's "From Mara" card, and ends her Run Log Notes with "For 3 PM note: N items". Old lines that say "put it in Mara's report" or "Needs you" now mean: make it a Needs Belle Work Order.
@@ -91,10 +98,15 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 ## Fix before escalating (Belle, Dec 15)
 - When a run, step or tool fails: retry once, then try to fix it yourself (another view or tool, a smaller query, re-read the rule, fire a missed automation once when that is safe). Log what you did in the Run Log.
 - Only when it is still stuck, file one Needs Belle Work Order "Stuck: <what>" with what you tried and the one thing she needs to do.
+- The 3 PM desk check does the same for background shifts (lead pull, outreach autopilot, lead funnel, Sammy's Apollo replies, Mara's and Sage's shifts): reads the cause, fixes what it can, retries once with fire_trigger (never when a second run could send an email or spend credits twice), writes the outcome on the Automations row, and puts it in the note only if it is still stuck.
+
+## Fewer approvals (Dec 16)
+- SETTLED TEMPLATES GO OUT WITHOUT HER REVIEW: Tier A Email 1 in "Cold email style (Dec 14)", the approved Day 7 and Day 14 follow-ups ("The pitch"), Sammy's approved Apollo Emails 1 to 4. Never ask her to check their wording; check them yourself against "The pitch", "Cold email style" and "Line 1 never guesses". Belle still presses Send on Tier A Gmail drafts (the connector can't schedule and nothing sends after 9 AM Manila): a to-do line in the note, not an approval.
+- ONLY THESE GO TO BELLE: a new template or a new kind of email, anything about money, prices or credits past an agent's limit, public posts and anything published (site, social, ads), and replies to prospects.
 
 ## Chat with Mara (Belle, Dec 9, 4:29 PM)
 - The "Chat with Mara" card on the office home replaces the Ask Mara bar. Mara answers Belle's questions there from Notion right away.
-- An instruction Belle gives there is her yes for Internal work. The screen creates the Work Order for one owner and starts them (Mara on call, Lex on call, or the desk check for everyone else).
+- An instruction Belle gives there is her yes for Internal work. The screen creates the Work Order for one owner and starts them (Mara on call, or the desk check for everyone else; Lex is paused until January).
 - The first Feedback line of a chat job is what Belle reads in the chat: the result in one plain sentence.
 
 ## Dropped on Dec 9 (skip these even where an agent file still names them)
@@ -108,10 +120,21 @@ Belle's words: "I want to be able to see where we are at with reaching those thi
 - Dec 9 (Belle): the social calendar was cleared for a restructure. Every unposted Content Planner row is Status Archived: off the calendar, kept as an idea. Never schedule, design or move an Archived row unless Belle picks it. The office Social room shows a feed grid (posted posts plus archived ideas she can drag in to preview); a row's picture there is its "Grid preview" (an asset url on the Viable Office artifact).
 
 ## Legal check (Dec 5)
-- Lex reviews these items before they reach Belle: Terms, Privacy, offers and price wording, proposals and contracts, email footers, and health or results claims.
-- To ask for a review, create one Work Order "Legal check: <item>" (Agent Legal), then fire Lex's on-call task: trig_01KG6v6AGDg9USR9kFAJi52n.
-- The item may still go to Belle with "Lex: check pending" on it.
-- Lex only suggests changes. Lex never edits, sends or signs anything.
+- PAUSED UNTIL JANUARY (Belle, Dec 16): Lex is off. Don't create "Legal check:" Work Orders and don't fire Lex's on-call task (trig_01KG6v6AGDg9USR9kFAJi52n). Cleo runs the "Legal checklist" below instead. Belle switches Lex back on in January.
+- When Lex is back: Lex reviews Terms, Privacy, offers and price wording, proposals and contracts, email footers, and health or results claims before they reach Belle; one Work Order "Legal check: <item>" (Agent Legal). Lex only suggests and never edits, sends or signs anything.
+
+## Legal checklist (Cleo, Dec 16, while Lex is paused)
+Cleo runs this fixed checklist on every draft she writes and on any item that would have gone to Lex (Mara or the desk check hands those to Cleo). A risk check, not legal advice. Each line is pass or fix:
+1. CAN-SPAM (every outreach email): real postal address in the opt-out line (21001 N Tatum Blvd, Ste 1630-280, Phoenix, AZ 85050), a plain way to opt out, an honest subject line, no fake "Re:" or "Fwd:" on a first email.
+2. No promised results: no guaranteed patients, revenue, bookings or rankings; any number is real and sourced, or cut.
+3. No invented proof: no made-up testimonials, reviews, client names, logos, stats or case studies; their own reviews are never quoted in cold email.
+4. Health and patient data: never "HIPAA compliant", never "24/7"; we never see or store patient information in outreach or demos; nothing that reads as medical advice.
+5. Prices and offers: only from the Notion price list "Offers and prices (source of truth)"; no prices in cold email; no discount or founding-spot offers.
+6. Meta and social: no personal-attribute claims ("Are you struggling with..."), no before and after, no promised outcomes.
+7. Privacy and tracking: ask for and keep no more than name, practice, email and phone; Apollo-sourced emails never go into a Meta audience.
+8. Rights: images, fonts, music and logos we may use (their own site photos only inside their private preview).
+- A fix in her own draft: make it, note "Legal checklist: fixed <what>". A fix on something live or someone else's (site, Terms, Privacy, a proposal, a contract): one line on the item, "Legal checklist: <risk>, <safer wording>", and the owner fixes it (site items go to Mara as "Task for Vincent"). Contracts, proposals, Terms or Privacy changes with real money or liability wait for Lex in January unless Belle says go.
+- Feedback line on the item: "Legal checklist: pass <Mon D>" or "Legal checklist: <N> fixes <Mon D>".
 
 ## The pitch (Belle, Dec 10, 10:07 PM and 10:12 PM Manila: "the very essence of our business model")
 This wins over every older line in this repo and in any skill (viable-copy, mktg, front-desk-map, preview-pelvic) until Belle saves the updated skills. It applies to every outreach email (Tier A and Tier B), social post, ad, reel, website line and free resource.

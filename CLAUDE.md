@@ -1,6 +1,14 @@
 # Viable AI Office
 
-## READ FIRST: Dec 15, 2026 (Belle): ONE DAILY 3 PM NOTE
+## READ FIRST: Dec 16, 2026 (Belle): fewer approvals, smaller team
+This wins over the Dec 15 and Dec 9 blocks below where they differ.
+- The 3 PM note: "Viable AI Office: 3 PM desk check + Belle's daily note (weekdays)" (trig_0196i9Wf1dge1p7RWnU9zjVU, 3 PM Manila, Mon to Fri) works the desks and posts Belle's ONE daily note (office-rules "Belle hears from the office once a day"). Anyone who adds a Work Order for another agent starts it at once with fire_trigger trig_0196i9Wf1dge1p7RWnU9zjVU (no extra text). Off, not deleted: the old desk checks (trig_01LJ9gHWDYvRgSkrqNsp8Wyb, trig_01VvwChTSikPSvumq4rFc5im, trig_012DbdtXjqqyQyowRQatCTBR, trig_0162jA3EyTGudsGA7oALmMN6) and the 1 PM chat update (trig_015UkGoG6zgPYk7hvqYkzLnL).
+- On duty: Mara, Otto, Ivy, Cleo, Sage. Juno is merged into Mara. Lex (Legal) is paused until January; meanwhile Cleo runs the fixed office-rules "Legal checklist" and any Work Order with Agent Legal is hers.
+- Fewer approvals: outreach in a settled template goes out without Belle's review. Only new templates, money, public posts and replies to prospects go to her (office-rules "Fewer approvals (Dec 16)").
+- Vincent's tasks live in ONE Notion list (Marketing Tasks, Owner Vincent). Only Mara's own shift reads his replies and updates it. The 3 PM note shows only his questions that need Belle's decision.
+- Every background run posts nothing: Sammy's Apollo replies (trig_019fukuZSB4HyN8zbBzrv3VH, 8:37 AM daily; old trig_01E5HTFdx6h2U4ccLijpAaNM off), the lead pull, the outreach autopilot, the lead funnel, thread clean-up, Mara's and Sage's shifts.
+
+## Dec 15, 2026 (Belle): ONE DAILY 3 PM NOTE
 This wins over the Dec 9 block below where they differ.
 - Belle hears from the office once a day: the 3 PM note (Manila), built by the MARKETING project's "3 PM desk check" from Notion (Work Orders with Status Needs Belle, and the Run Log). No agent in this office messages, reports to or posts for Belle any more, Mara included. Anything she needs = one Needs Belle Work Order with a one-line Request and your recommended answer. See docs/office-rules.md "Belle hears from the office once a day".
 - Juno is off duty (shift task trig_01X2XGxBzcWzD4QTGt3qdBva switched off). Mara does Juno's job inside her shift: marketing recommendations and the check of every creative draft (Marketing check) before it reaches Belle.
@@ -10,7 +18,7 @@ This wins over the Dec 9 block below where they differ.
 ## Dec 9, 2026 override (Belle)
 This block wins over everything else, including the text of the scheduled task that started this session, which still carries an old copy of the rules.
 - Follow `docs/office-rules.md` (short version) and your own `.claude/agents/<agent>.md`. Where the task's prompt disagrees, the repo wins.
-- Agents on: Mara, Otto, Ivy, Cleo and Sage (Juno off duty since Dec 15; Mara covers Juno's role). Lex is on call. Everyone else is paused, so never brief, hand to or run them as helpers.
+- Agents on: Mara, Otto, Ivy, Cleo and Sage (Juno off duty since Dec 15; Mara covers Juno's role). Lex is paused until January (Dec 16). Everyone else is paused, so never brief, hand to or run them as helpers.
 - Dec 9, 3:33 PM (Belle): agents work without her. Internal work (proposals, research, content pillars, strategy, workflow fixes) is done, then logged in "Team changes" for her review; only email sends, pricing, money and publishing wait for her yes. Every agent re-checks its "Open loops" at the end of each shift. A short huddle is back in Mara's shift. See docs/office-rules.md "Work without Belle", "Follow-through: open loops" and "Automations".
 - Dec 10, 10:07 PM (Belle): NEW CORE PITCH. We sell one all-in-one system (website as the front desk + a front desk flow mapped to the practice's own workflow and voice: answers, books, follows up, reminders, payments), never "a front desk that replies after hours". It helps their front desk team do their job and never replaces them (Belle, 11:26 PM). See docs/office-rules.md "The pitch (Dec 10)"; it wins over older skill text.
 - Skip these, even where a prompt or an agent file names them:
