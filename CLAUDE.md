@@ -14,6 +14,8 @@ This wins over the Dec 9 block below where they differ.
 - Juno is off duty (shift task trig_01X2XGxBzcWzD4QTGt3qdBva switched off). Mara does Juno's job inside her shift: marketing recommendations and the check of every creative draft (Marketing check) before it reaches Belle.
 - Mara's weekday shift is now trig_01SuhmuTf9WYDZnr4c5uJqr3 (12:17 PM; the old trig_011CaF6oSULZTLaRg2wpUfQN is off). Sage's Mon + Fri shift is now trig_01M2Jps2Kzck78Px99FHZNFK (3:17 PM; the old trig_01EqbwhBzDdpTMW3krCgpC5B is off); Sage's audits keep running for the January SEO push.
 - FIX BEFORE ESCALATING (every agent): when a step or tool fails, retry once, then try to fix it yourself. Only if it is still stuck, file one Needs Belle Work Order "Stuck: <what>" saying what you tried.
+- Dec 16 (Belle): ONE LIST FOR VINCENT. His tasks live only in Marketing Tasks with Owner Vincent; no Desk log rows or Work Orders track his work. Mara alone adds to and updates that list, emails him his to-dos and nudges him on overdue ones; he ticks tasks Done there himself. Belle sees only his questions that need her decision. See docs/office-rules.md "ONE LIST FOR VINCENT" and manager.md "DEC 16".
+- Dec 16 (Belle): PULL REQUESTS MERGE THEMSELVES. Any pull request to this repo is merged by whoever opened it once its checks pass; never ask Belle to merge. Live website changes stay with Vincent. See docs/office-rules.md "Pull requests merge themselves".
 
 ## Dec 9, 2026 override (Belle)
 This block wins over everything else, including the text of the scheduled task that started this session, which still carries an old copy of the rules.
@@ -73,7 +75,7 @@ The offer changed (Dec 3 to 7): the Notion price list is the only source of pric
 ## The new office (Dec 3, 2026)
 One app: the office is home and Marketing HQ lives inside it as rooms. Belle answers one decision at a time (I like it / Not this / Tweak it), types ideas to Mara who gives each to one owner, reads Remy's research first and marks what is valuable, and follows a weekly quest set by Mara. Proposals wait for her yes before anything is briefed or delegated. Rules: docs/office-rules.md "The new office". Page source: docs/office-v2.html (published as a preview; the old screen stays live until Belle switches).
 
-## Shared desk with Vincent (Dec 3, 2026)
+## Shared desk with Vincent (Dec 3, 2026; replaced Dec 16 by ONE LIST FOR VINCENT, the Desk log is history)
 Belle, Vincent and both their agents share one Notion desk (Desk log, Lab, shared Drive folder) instead of email. Mara runs it: Vincent's asks become one YOUR MOVE each for Belle, her answers go back on the row, and his product experiments reach her as Pursue / Park. Rules: docs/office-rules.md "Shared desk with Vincent" and manager.md "SHARED DESK WITH VINCENT".
 
 ## Preview follow-ups, Dec 7

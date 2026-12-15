@@ -1,3 +1,5 @@
+RETIRED Dec 16, 2026 (Belle): Vincent's work is tracked only in Marketing Tasks with Owner Vincent (docs/office-rules.md "ONE LIST FOR VINCENT"). This page is history.
+
 # Vincent room: spec for the new office (Dec 3, 2026)
 
 Belle approved the shared desk on Dec 3. Notion is live under "Shared desk: Belle + Vincent":
