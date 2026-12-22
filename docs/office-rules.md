@@ -71,7 +71,16 @@ Belle's words: "they need to always go back to these tasks at the end of the day
 ## Automations (Belle, Dec 9, 3:33 PM)
 - Every scheduled task the office runs is a row in "Automations" (collection://43139dee-8f06-8190-a87d-000be088358f): Automation, Agent, Kind, When, What it does, Follows up on, Trigger (trig_ id), Run Log name, Max gap hours, Status, Health, Checked, Improve. The office's Automations tab reads it and asks the scheduler whether each one fired.
 - Anyone who creates, changes or switches off a scheduled task updates its row in the same run (new task = new row).
+- ONE-TIME TASKS NEED AN OPEN THREAD (Mara, Dec 22): a one-time task runs in the thread that set it, and it does not run if that thread is resolved (the Dec 22 holiday pause for Sammy's sequence missed its 8 AM run this way). So: never resolve a thread that still owns a one-time task that has not run yet; write the thread's title in the row's "Follows up on"; and Mara checks every one-time row due in the next 3 days: thread open, and after its time, the result at the source (for example Apollo active true or false). If the thread is resolved, message it and ask it to reopen itself. Never start a task early to test it when it sends or restarts emails.
 - Mara checks them all once a day (manager.md "AUTOMATIONS"). Any agent who notices one of its own runs went wrong writes "PROBLEM: <what>" in Health.
+
+## Do not contact (Belle, Dec 10; written up by Mara, Dec 22)
+Anyone who says "no thanks", "stop", "unsubscribe" or anything like it, in any inbox, is out of all outreach. Whoever finds the reply does all of this in the same run (the legal limit is 10 business days; ours is the same day):
+1. Apollo: finish the contact in every sequence, mark them unsubscribed and add them to the "Do not contact" list. Other people at the same practice stay out too if the reply speaks for the practice.
+2. Notion Leads: Stage "Do not contact", Reply type "Do not contact", Replied on = the reply date, Next step cleared. Keep the row (never delete it), so the duplicate check blocks a re-add.
+3. Outreach Log: every open follow-up for them set to "Not needed", and any unsent Gmail draft to them listed for Belle to delete.
+4. No reply to them, unless Belle asks for one. No Work Order for a plain "no thanks"; count it in the Run Log row ("Opt-outs: N").
+Every lead pull, list import, funnel run and preview batch skips anyone on either list, matched by email, website domain and practice name. They also stay out of any Meta audience file.
 
 ## Goals: Q4 2026 + Q1 2027 (Belle, Dec 9)
 Belle's words: "I want to be able to see where we are at with reaching those things... it will allow me to see what the blockers are and what we need to solve." The office home shows a Goals card (it replaced "Where outreach stands").
